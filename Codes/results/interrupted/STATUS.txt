@@ -1,0 +1,2 @@
+Process exited with code 143 (SIGTERM) during cell 31, id 9. The cause is unknown.
+Run excluded as incomplete. All partial files retained. Use ../formal for the complete, independently restarted timing run.

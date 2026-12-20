@@ -1,0 +1,52 @@
+\documentclass[11pt,letterpaper]{article}
+\input{preamble}
+\input{algorithms/layout}
+\title{Random Graph Isomorphism\\in Linear Expected Time\\at Every Edge Probability}
+\author{Xuda Ye}
+\affil{Department of Mathematics, Purdue University}
+\hypersetup{pdfauthor={Xuda Ye}}
+\date{\today}
+
+\begin{document}
+\linespread{1.065}\selectfont
+\thispagestyle{empty}
+\maketitle
+\pagestyle{fancy}
+
+\input{sections/01-introduction}
+\clearpage
+\input{sections/02-lower}
+\Needspace{14\baselineskip}
+\input{sections/03-comparison}
+\Needspace{12\baselineskip}
+\input{sections/04-kernel}
+\Needspace{14\baselineskip}
+\input{sections/05-sparse}
+\Needspace{12\baselineskip}
+\input{sections/06-refinement}
+\Needspace{12\baselineskip}
+\input{sections/07-components}
+\Needspace{14\baselineskip}
+\input{sections/08-time}
+
+\clearpage
+\input{sections/09-experiments}
+
+\section*{Declaration of AI use}
+\addcontentsline{toc}{section}{Declaration of AI use}
+The author used OpenAI Codex to help develop the algorithm and its
+proof, write and run the experimental code, and prepare this manuscript.
+The author takes full responsibility for the paper.
+
+\clearpage
+\appendix
+\input{appendices/a-constant}
+\Needspace{16\baselineskip}
+\input{appendices/b-independent}
+
+\clearpage
+\phantomsection
+\addcontentsline{toc}{section}{References}
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}

@@ -1,0 +1,25 @@
+format,n,c,group,g_route,g_decline,h_route,h_decline,rejected_by,pairs,total,share
+words,131072,0.5,A,kernel,,kernel,,,1,1,1.0
+words,262144,0.5,A,kernel,,kernel,,,1,1,1.0
+words,131072,0.5,B,kernel,,kernel,,canonical edges,1,1,1.0
+words,262144,0.5,B,kernel,,kernel,,canonical edges,1,1,1.0
+words,131072,0.5,C,kernel,,none,,order and size,1,1,1.0
+words,262144,0.5,C,kernel,,none,,order and size,1,1,1.0
+words,131072,1.0,A,kernel,,kernel,,,1,1,1.0
+words,262144,1.0,A,kernel,,kernel,,,1,1,1.0
+words,131072,1.0,B,kernel,,kernel,,canonical edges,1,1,1.0
+words,262144,1.0,B,kernel,,kernel,,canonical edges,1,1,1.0
+words,131072,1.0,C,kernel,,none,,order and size,1,1,1.0
+words,262144,1.0,C,kernel,,none,,order and size,1,1,1.0
+words,131072,3.0,A,kernel,,kernel,,,1,1,1.0
+words,262144,3.0,A,kernel,,kernel,,,1,1,1.0
+words,131072,3.0,B,kernel,,none,,kernel sizes,1,1,1.0
+words,262144,3.0,B,kernel,,none,,kernel names,1,1,1.0
+words,131072,3.0,C,kernel,,none,,order and size,1,1,1.0
+words,262144,3.0,C,kernel,,none,,order and size,1,1,1.0
+words,131072,6.0,A,refine,unresolved kernel,refine,unresolved kernel,,1,1,1.0
+words,262144,6.0,A,kernel,,kernel,,,1,1,1.0
+words,131072,6.0,B,refine,unresolved kernel,refine,unresolved kernel,two rounds,1,1,1.0
+words,262144,6.0,B,kernel,,kernel,,canonical edges,1,1,1.0
+words,131072,6.0,C,refine,unresolved kernel,none,,order and size,1,1,1.0
+words,262144,6.0,C,kernel,,none,,order and size,1,1,1.0

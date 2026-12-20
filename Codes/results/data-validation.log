@@ -1,0 +1,9 @@
+PASS pilot Julia 1.13.5, source checksums and all input bytes regenerated from 48 source seeds
+PASS 144 saved answers, 48 positive witnesses, all labels, negative switch certificates, offsets and 864 timing rows
+C negatives independently certified: 48 by size, 0 by degree sequence, 48 of 48 total
+PASS preflight Julia 1.13.5, source checksums and all input bytes regenerated from 8 source seeds
+PASS 24 saved answers, 8 positive witnesses, all labels, negative switch certificates, offsets and 24 timing rows
+C negatives independently certified: 8 by size, 0 by degree sequence, 8 of 8 total
+PASS formal Julia 1.13.5, source checksums and all input bytes regenerated from 1080 source seeds
+PASS 3240 saved answers, 1080 positive witnesses, all labels, negative switch certificates, offsets and 9720 timing rows
+C negatives independently certified: 1076 by size, 4 by degree sequence, 1080 of 1080 total

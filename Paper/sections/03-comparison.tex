@@ -1,0 +1,216 @@
+\section{Canonical labeling and comparison}\label{sec:compare}
+
+A canonical labeling algorithm with a good average bound on $G$ need
+not have a good bound on $H$. We arrange the comparison so that $G$
+bounds the work we are willing to do on $H$. The bounds depend on
+isomorphism invariants such as the orders of connected components.
+
+\subsection{Comparing invariants}
+
+% PP Pseudo-Proofs/model.md#model::lem::exact_comparison
+% PP Pseudo-Proofs/linear.md#linear::def::algorithm
+An integer color is invariant if every isomorphism carries a vertex to
+one of the same color. A color class is called a cell. We order the
+cells by color. An ordered list of cell sizes is an invariant even
+when the order of the vertices inside the cells depends on the input.
+
+In Algorithm~\ref{alg:comparison}, \textsc{Check} records its argument
+on $G$ and compares it with the next recorded value on $H$.
+A mismatch rejects the pair immediately, even inside a subroutine.
+Otherwise \textsc{Check} returns its argument. For a condition this
+is just its truth value.
+
+The symbol $\bot$ means that the current procedure has declined.
+If \textsc{Kernel} returns $\bot$, we keep the checks and start
+\textsc{Select} from scratch. It returns an ordered partition
+$\mathcal P$ or $\bot$. The latter calls for general canonization by
+\textsc{Exact}. The run on $H$ can reach this call on the whole graph
+only if the run on $G$ has already done so.
+
+The argument $X$ of \textsc{Order} is local.
+\textsc{SortedEdges} applies the given numbering to the original
+edge list and sorts the result.
+
+\input{algorithms/01-comparison}
+
+The input may give an edge stream with an end marker, or neighbor lists
+with lengths or delimiters. Each entry occupies a constant number of
+words. We assume valid inputs. For an edge stream, store the edges while
+counting incidences. Prefix sums give offsets for filling both directions
+of the neighbor lists in a second pass over the stored edges. For
+neighbor lists take the entries $v$ in row $u$ with $u<v$ as the edge
+records and rebuild both incidences together. In either representation
+link each incidence to its reverse. An edge count may be supplied but
+is unnecessary. Allocate space for the second input according to $n,m$,
+irrespective of any larger length in its header. The cutoffs on the second
+input bound the cost of reading and preparing both graphs by $O(n+m)$,
+including all initialization. If the orders differ the pair is rejected
+on reading the second order.
+
+When $2m>\binom n2$, building the complement by a quadratic scan costs
+$O(n+m)$. In either orientation a numbering that canonizes the working
+graph canonizes the original graph, since the choice depends only on
+$n,m$. Under a numbering, store the smaller endpoint of each original
+edge first and sort the edges by two stable counting passes.
+
+If all checks are invariant and the returned copies are canonical,
+isomorphic inputs pass every check and give equal lists. Conversely,
+equal lists give the isomorphism in Algorithm~\ref{alg:comparison}.
+The entire output for $G$ is available even if the first check on $H$
+rejects. We prove the required properties of the subroutines below.
+
+\subsection{Ranking integer lists}
+
+A rank in a collection is the position of a value among the distinct
+values in a specified order. All collections compared in one ranking
+use the same order. The ranks within a graph are sufficient for the
+algorithm. A rank by itself need not identify a value across unrelated
+graphs.
+
+% PP Pseudo-Proofs/records.md#records::lem::lists
+\begin{lemma}\label{lem:lists}
+A collection of $a$ integer lists of total length $P$, with entries in
+$\{1,\ldots,M\}$, can be ranked in order of length and then
+lexicographically in $O(a+P+M)$ operations. This includes sorting the
+entries of each list if the lists represent multisets.
+\end{lemma}
+
+\begin{proof}
+For multisets, sort all entries by list index and then by value within
+each list, using stable counting passes in increasing order of key
+significance. For every entry store its list length, its position, its
+value and its address. Sort these records by length, position and value
+in that order of priority. The first two fields are bounded by $P$.
+
+For lists of length $h$ write $a_h$ for their number. At each position
+of these lists replace the values occurring there by consecutive ranks
+and write them back at the saved addresses. The new alphabet for that
+position has size at most $a_h$. This preserves every lexicographic
+comparison between lists of the same length.
+
+Process each nonempty group of equal lengths from the last position
+to the first. Initially the empty suffix has one rank. At a position
+sort the $a_h$ pairs consisting of the current symbol and the rank of
+the following suffix. Two counting passes take $O(a_h)$ time, including
+initialization. The new ranks order the suffixes beginning at this
+position. Induction gives the ranks for length $h$. Include a single
+rank for empty lists when present and offset the ranks by the number
+of distinct shorter lists. The total work after the initial sorts is
+linear since $\sum_h(h+1)a_h=P+a$.
+\end{proof}
+
+A fixed number of additional integer fields may be included by further
+counting passes. For example, when refining a cell by a multiset of
+neighbor colors we rank the multiset and then rank the pair consisting
+of the old color and this rank. The first coordinate keeps different
+old cells distinct.
+
+\subsection{Exact labeling on a small set}
+
+% PP Pseudo-Proofs/model.md#model::lem::relations
+% PP Pseudo-Proofs/records.md#records::lem::local_ranks
+\begin{lemma}\label{lem:exact}
+On $u$ vertices, a graph with vertex colors, or a set with colors on
+vertices and ordered pairs, admits deterministic canonical labeling
+in time bounded by a nondecreasing function
+\begin{equation}\label{eq:exact}
+                         f(u)=\exp\bigl(O(\log^j(u+2))\bigr)
+\end{equation}
+for a fixed integer $j\Ge3$. The input colors may be arbitrary word
+ranks. The cost includes local compression and recovery of the order
+in the original indexing.
+\end{lemma}
+
+\begin{proof}
+Keep the original indices and color dictionaries on the word machine.
+Number just the participating vertices locally. For each kind of color
+replace the values used by their ranks among these values. Even
+pairwise comparisons of the $O((u+1)^2)$ slots take only polynomial
+time in $u$. For a graph use adjacency as a two-valued pair color. The canonical
+copy must retain the vertex and pair colors in the new order.
+
+For every ordered pair create a point carrying its color and two new
+intermediate points of distinct types. Join the pair point through
+the first intermediate point to the first endpoint and through the
+second to the second endpoint. This also records diagonal pairs.
+Use distinct types for original vertices and pair points and include
+the appropriate color rank in each type. Every isomorphism of the
+colored structure extends to this graph, and the two endpoint roles
+show that its restriction recovers exactly the structure with locally ranked colors.
+
+Encode the types by positive integers in a fixed order. Give each
+constructed point of type $i$ exactly $i+2$ private leaves. The
+nonleaves are precisely the constructed points and the leaf counts
+recover their types. The resulting graph has $O((u+1)^4)$ vertices.
+
+By \citet[Theorem~5]{Wiebking20}, a binary relation on a finite set
+admits computation of a canonical labeling coset in quasipolynomial
+time. Apply this result to adjacency. All representatives give the
+same labeled relation. Use any one to read the original vertices in
+order of their new labels. Compressing the colors preserved
+their order and was injective on the values used. The resulting order
+therefore canonizes the original colored instance. The empty instance
+has the empty order.
+
+Only local indices and ranks of $O(\log(u+2))$ bits enter the bit
+computation. A polynomial overhead for encoding, decoding and sequential
+tape simulation is absorbed in \eqref{eq:exact}, enlarging the fixed
+constants if necessary. No array of the order of the ambient graph is
+initialized for a local call.
+\end{proof}
+
+We call this procedure \textsc{Exact}. When components computed with
+separate local alphabets are compared, we put their original global
+colors back before comparing the records. Two one-vertex components
+with different global colors illustrate why this is necessary.
+
+\subsection{Probability estimates}
+
+% PP Pseudo-Proofs/model.md#model::def::scales
+% PP Pseudo-Proofs/model.md#model::lem::budget
+The graph procedures use the two integers
+\begin{equation}\label{eq:scales}
+         b=\lceil\log(n+2)\rceil,\qquad
+         \ell=\max(2,\lceil\log b\rceil).
+\end{equation}
+The lower bound $j\Ge3$ in Lemma~\ref{lem:exact} is for convenience.
+Increasing this exponent leaves the algorithm unchanged.
+Call an event \emph{negligible}
+if its probability is at most $\exp(-\Omega(b^{j+2}))$ uniformly in
+the range under discussion. A polynomial number of such bounds with
+uniform constants can be summed. Multiplication by $\exp(O(b^j))$
+still gives $o(1)$. For any fixed $c>0$, \eqref{eq:exact} also gives
+\begin{equation}\label{eq:tiny}
+            u\Le\exp(O(\ell^c))\quad\Longrightarrow\quad f(u)=n^{o(1)},
+\end{equation}
+since $\ell^{cj}=o(\log n)$. All time bounds are asymptotic. The
+thresholds below separate the estimates for large $n$ and may give very
+large constants. For example, if a local call costs at most $n$ for
+$n\Ge n_0$, its cost for $n<n_0$ is bounded by the fixed value $f(n_0)$.
+Correctness on these smaller inputs follows from the same deterministic
+arguments.
+
+% PP Pseudo-Proofs/model.md#model::lem::tails
+\begin{lemma}\label{lem:tails}
+If $Z$ is a sum of independent indicators or a Poisson variable with
+mean $\mu$, then
+\begin{equation*}
+ \Pr(Z\Le\mu/2)\Le e^{-\mu/8},\qquad
+ \Pr(Z\Ge t)\Le(e\mu/t)^t \quad(t\Ge\mu,\ t>0).
+\end{equation*}
+For a binomial variable with $h\Ge1$ trials and success probability
+$0<q<1$, the largest point mass is $O(1/\sqrt{hq(1-q)})$.
+\end{lemma}
+
+\begin{proof}
+For real $s$ we have $\mathbb E\bigl[e^{sZ}\bigr]\Le
+\exp(\mu(e^s-1))$. Apply Markov's inequality with $s=-\ln 2$ or
+$s=\ln(t/\mu)$, treating the degenerate cases directly.
+For the last assertion use Fourier inversion on the integers.
+The modulus of the characteristic function at $x\in[-\pi,\pi]$ is
+\begin{equation*}
+   \bigl(1-4q(1-q)\sin^2(x/2)\bigr)^{h/2}
+       \Le \exp\bigl(-2hq(1-q)x^2/\pi^2\bigr).
+\end{equation*}
+Integrating and dividing by $2\pi$ gives the bound.
+\end{proof}

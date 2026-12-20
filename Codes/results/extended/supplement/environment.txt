@@ -1,0 +1,13 @@
+UTC start = 2026-12-20T00:57:14.679
+Julia = 1.13.5 (/home/xuda/.julia/juliaup/julia-1.13.5+0.x64.linux.gnu/bin)
+Julia threads = 1, interactive = 0, GC = 1
+OPENBLAS_NUM_THREADS = 1
+CPU = AMD Ryzen 9 9950X3D 16-Core Processor / znver5
+OS = Linux 7.3.9-arch1-1 x86_64-linux-gnu
+RAM bytes = 64633647104
+Cpus_allowed_list:	4
+Working directory = /data/projects/Graph-Linear/Codes
+Command = /home/xuda/.julia/juliaup/julia-1.13.5+0.x64.linux.gnu/bin/julia --startup-file=no --threads=1 --gcthreads=1 extend.jl formal results
+stage = formal, max exponent = 20, G per cell = 30, repeats = 3
+root seed = 20261221, grid seed = 20261221999999999
+inputs and answers use unsigned 32-bit little-endian words, vertex ids start at 0

@@ -1,0 +1,27 @@
+\begingroup
+\small
+\setlength{\tabcolsep}{3.8pt}
+\renewcommand{\arraystretch}{1.26}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcl@{}}
+\toprule
+\textbf{Source} & \textbf{Edge probability} & \textbf{Time and guarantee}\\
+\midrule
+Babai and Ku\v{c}era \citep{BK79}
+  & \multirow{2}{*}{$p=1/2$} & $O(n^2)$ in expectation\\
+Babai, Erd\H{o}s and Selkow \citep{BES80}
+  & & $O(n^2)$ with high probability\\
+\midrule
+Verbitsky and Zhukovskii \citep[Theorem~1]{VZ25}
+  & $p=O(1/n)$ & $O(n\log n)$ with high probability\\
+\midrule
+Verbitsky and Zhukovskii \citep[Corollary~2]{VZ25}
+  & \multirow{2}{*}{All $p\in[0,1]$} & \multirow{2}{*}{Polynomial with high probability}\\
+Anastos, Kwan and Moore \citep[Theorem~1.4]{AKM25}
+  & & \\
+\midrule
+\multirow{2}{*}{\textbf{Theorem~\ref{thm:main}}}
+  & \multirow{2}{*}{All $p\in[0,1]$} & $O(n+pn^2)$ in expectation\\
+  & & and with probability $\Ge 1-e^{-(\log n)^4}$\\
+\bottomrule
+\end{tabular*}
+\endgroup

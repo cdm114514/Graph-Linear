@@ -1,0 +1,26 @@
+% PP Pseudo-Proofs/kernel.md#kernel::def::messages
+% PP Pseudo-Proofs/kernel.md#kernel::lem::queue
+\begin{algorithm}[!htbp]
+\caption{Nonbacktracking messages from the seeds}\label{alg:messages}
+\Fn{\FMessages{$J,S,R$}}{
+  Initialize an empty FIFO queue\;
+  \lForEach{$v\in V(J)$}{$L_v\gets()$}
+  \ForEach{seed $s\in S$ in increasing name order}{
+    \lForEach{arc $a$ leaving $s$}{\FEnqueue{$a,1,s$}}
+  }
+  \While{the queue is nonempty}{
+    $(a,t,s)\gets$ \FDequeue{}\;
+    $v\gets$ the head of $a$\;
+    \lIf{$v\in S$ or $|L_v|=2$}{\KwContinue}
+    Append $(t,s)$ to $L_v$\;
+    \lIf{$t=R$}{\KwContinue}
+    \eIf{$|L_v|=1$}{
+      $a_v\gets$ the reverse arc of $a$\;
+      \lForEach{arc $a'\ne a_v$ leaving $v$}{\FEnqueue{$a',t+1,s$}}
+    }{
+      \FEnqueue{$a_v,t+1,s$}\;
+    }
+  }
+  \KwRet the seed names on $S$ and the lists $L_v$ elsewhere, with distinct tags\;
+}
+\end{algorithm}

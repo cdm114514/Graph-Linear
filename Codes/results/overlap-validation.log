@@ -1,0 +1,4 @@
+PASS identical code digests and frozen sampling design
+PASS 31 matching inputs files (all preserved bytes including the partial cell)
+PASS 31 matching answers files (all preserved bytes including the partial cell)
+PASS same seeds, graph properties, decisions and solver diagnostics for all 8180 overlapping rows

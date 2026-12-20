@@ -1,0 +1,17 @@
+Julia 1.13.5, threads=1, GC=1
+PASS file formats, examples, invalid inputs, early stop, JSON and witness rejection
+PASS long path, bicenters, cycles with trees, loops and parallel paths, regular pairs and complements
+PASS all routes including forced full search
+PASS ternary rotations through length 9, 1000 colored relations, 1000 multigraph message checks
+PASS n=0 labeled=1 classes=1 all four modes
+PASS n=1 labeled=1 classes=1 all four modes
+PASS n=2 labeled=2 classes=2 all four modes
+PASS n=3 labeled=8 classes=4 all four modes
+PASS n=4 labeled=64 classes=11 all four modes
+PASS n=5 labeled=1024 classes=34 all four modes
+PASS n=6 labeled=32768 classes=156 all four modes
+PASS 135472 exhaustive canonicalizations
+PASS 947 random pairs in four modes, 441 positives and 227 certified switches
+PASS all 947 decisions independently confirmed by --edges
+PASS generation, switch certificates, exact input archive and missing-switch sentinel
+ALL CHECKS PASSED

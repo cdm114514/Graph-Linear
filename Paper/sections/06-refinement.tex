@@ -1,0 +1,274 @@
+\section{Refinement by selected color classes}\label{sec:selection}
+
+We now turn to the second procedure of Algorithm~\ref{alg:comparison}.
+A full round of color refinement costs $O(n+m)$. Even a slowly growing
+number of such rounds would exceed the desired time if each round read
+all the edges. We will use only two full rounds. In every later round of
+this section we select whole cells with a small total degree.
+
+\subsection{The selection rule}
+
+% PP Pseudo-Proofs/refinement.md#refinement::def::select
+For an ordered partition $\mathcal P$ and a union $A$ of its cells,
+\textsc{Refine}$(\mathcal P,A)$ gives each vertex its old color
+together with the multiset of colors of its neighbors in $A$. It
+ranks these signatures by Lemma~\ref{lem:lists} and returns the
+resulting ordered partition. A full round
+uses the entire vertex set. Starting from one color, the first full
+round records degrees and the second records neighbor degrees.
+
+Fix $\delta=10^{-10}$. At scale $z$ the size test requires that at
+most $\delta n$ vertices belong to cells of size greater than $n/z$.
+We square $z$ after each selection, stopping at $n$. Thus the last
+test counts precisely the vertices in nonsingleton cells.
+
+\input{algorithms/04-selection}
+
+% PP Pseudo-Proofs/refinement.md#refinement::lem::cost
+\begin{lemma}\label{lem:select-cost}
+Algorithm~\ref{alg:selection} is invariant and takes $O(n\ell+m)$ time,
+including on failure. For sufficiently large $n$ every requested
+selection after a passed size test is possible and satisfies
+\begin{equation}\label{eq:select}
+          n/\ell\Le |A|\Le 2n/\ell,\qquad
+          \sum_{v\in A}\deg(v)\Le 8m/\ell.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Degree is constant on each cell after the first round. By the degree
+sum at least half the vertices have degree at most $4m/n$. At most
+$\delta n$ vertices are excluded by the size restriction, so enough
+eligible vertices remain. The last cell contributes at most $n/z\Le
+n/\ell$ vertices. The degree restriction gives the second inequality.
+The selection uses only invariant ranks, sizes and degrees.
+
+Scan the incidences of the selected vertices, appending their colors
+at their neighbors. Lemma~\ref{lem:lists} ranks the signatures in
+$O(n+m/\ell)$ time in a restricted round. Finding the cells costs
+$O(n)$ in color order, and each of the first two rounds costs $O(n+m)$.
+If the initial scale is less than $n$, it is at least two. After
+$\ell$ squarings the uncapped value would be at least
+$2^{2^\ell}\Ge2^b\Ge n$. Thus there are at most $\ell$ restricted
+rounds, giving the claimed cost even for a partial run.
+\end{proof}
+
+% PP Pseudo-Proofs/refinement.md#refinement::thm::selection
+\begin{proposition}\label{prop:selection}
+Let the edges be independent with probabilities in
+$[D\ell/n,1-D\ell/n]$. Except with probability $\exp(-\Omega(n))$,
+Algorithm~\ref{alg:selection} succeeds and leaves at most $\delta n$
+vertices in nonsingleton cells.
+\end{proposition}
+
+This is an asymptotic statement. The size tests are designed for the
+limit as $\ell$ tends to infinity. In particular, some estimates below
+require $2/\ell<\delta/2$. The assertion for unequal probabilities
+concerns only this part of the algorithm. In the next section all edges
+again have the same probability.
+
+\subsection{Independent changes of a fixed graph}
+
+% PP Pseudo-Proofs/refinement.md#refinement::def::flips
+Put $q=D\ell/n$ and take $n$ large enough that $q<1/2$. Start with a
+fixed graph and independently reverse each adjacency bit with probability
+$q$, once per unordered pair. We call a reversal a flip. A uniform bound
+for every starting graph suffices. Indeed, to realize edge probabilities
+$p_e$ in the stated interval, first put edge $e$ in the starting graph
+independently with probability $(p_e-q)/(1-2q)$, then perform the flips.
+
+% PP Pseudo-Proofs/refinement.md#refinement::lem::atom
+\begin{lemma}\label{lem:atom}
+For a sum of $a\Ge1$ independent Bernoulli variables of parameter $q$,
+each with a prescribed sign, the largest point mass is at most
+\begin{equation*}
+             \min\bigl\{e^{-c\min(aq,1)},\,C_1/\sqrt{aq}\bigr\}
+\end{equation*}
+for absolute constants $c,C_1>0$. Integer translation does not affect
+the bound.
+\end{lemma}
+
+\begin{proof}
+At least $a/2$ summands have the same sign. Condition on all the other
+summands. Up to sign and translation the remaining sum is binomial
+with at least $a/2$ trials. Lemma~\ref{lem:tails} gives the second
+bound since $1-q\Ge1/2$.
+
+For the first bound apply Fourier inversion to the original sum.
+Changing a sign conjugates that factor in the characteristic function,
+so the modulus of the product is at most
+$\exp(-2aq(1-q)\sin^2(x/2))$. On the half of $[-\pi,\pi]$ with
+$|x|\Ge\pi/2$ this is at most $e^{-aq/2}$. Its normalized integral
+over the full interval is at most $(1+e^{-aq/2})/2$, which gives the
+claim.
+\end{proof}
+
+\subsection{The first size test}
+
+The partition used for a test depends on the very edges whose
+probabilities we wish to bound. To handle this dependence we record
+just some of the cells and certain unions of cells. A record assigns
+each vertex a cell index, a group index or a blank. We use disjoint
+ranges for cells and groups. Within each recorded cell pair
+consecutive vertices in their input numbering, leaving the last one
+out if necessary. This convention serves only to count events. For each
+fixed record we bound the probability of necessary equalities without
+conditioning on refinement producing that record.
+
+% PP Pseudo-Proofs/refinement.md#refinement::lem::start
+\begin{lemma}\label{lem:first-test}
+After the two full rounds the size test at $z=\ell^6$ fails with
+probability at most $\exp(-\Omega(n))$ uniformly over starting graphs.
+\end{lemma}
+
+\begin{proof}
+Let $w=\lfloor(D\ell)^{1/100}\rfloor$. Suppose at least half the
+vertices belong to degree cells of size greater than $n/w$.
+Record these cells in at most $(1+w)^n$ ways. After discarding at
+most one vertex per cell, keep exactly $\lfloor n/8\rfloor$ pairs
+by a fixed rule. This is possible since there are at most $w$ cells.
+
+Reveal all flips except those between the retained endpoints and the
+other vertices. For each pair, equality of degrees prescribes a value
+of a signed sum of at least $n$ independent flips. The pairs use disjoint
+random edges. By Lemma~\ref{lem:atom} the probability, summed over
+records, is at most
+\begin{equation*}
+              (1+w)^n\bigl(C_1/\sqrt{D\ell}\bigr)^{\lfloor n/8\rfloor}
+                 \Le \exp(-\Omega(n)),
+\end{equation*}
+since $1/100<1/16$.
+
+We may therefore consider outcomes on which at least half the vertices
+are in degree cells of size at most $n/w$. Collect whole such cells until
+their union reaches size $n/w$, start another group and repeat.
+Each completed group has size between $n/w$ and $2n/w$.
+Stop when completed groups first cover at least $\delta n/8$ vertices.
+For large $n$ they cover at most $\delta n/4$ and number at least
+$\delta w/16$.
+
+If the size test fails, more than $3\delta n/4$ vertices outside these
+groups lie in second-round cells of size greater than $n/\ell^6$.
+Those cells lie wholly outside the groups because the second round
+refines degree. Record these cells and the groups. There are at most
+$(1+w+\ell^6)^n$ records. Pairing in the recorded cells gives at least
+$\delta n/4$ disjoint pairs for large $n$, since at most $\ell^6$
+vertices are lost.
+
+Equal second-round colors require equal counts of neighbors in each
+group, a union of degree cells. For a fixed record all pair and group
+tests involve disjoint sets of edges. For a pair and a group of size
+$a$ the difference in the counts is an integer translate of a signed
+sum of $2a$ independent flip indicators. Each probability is at most
+$e^{-c}$ by Lemma~\ref{lem:atom}, since $qn/w\Ge1$. Thus the probability
+for a record is at most $\exp(-\Omega(\delta^2 n w))$. Summing proves
+the lemma since $w/\log\ell$ tends to infinity.
+\end{proof}
+
+\subsection{Equal counts in small groups}
+
+When the column groups are small, most pairs may have equal counts
+into any one of them. The additional information we will use is that
+many edges across the two sets of vertices must have flipped. If the
+two starting counts agree, exactly one flip destroys equality. The
+following estimate uses this observation for all the groups at once.
+
+% PP Pseudo-Proofs/refinement.md#refinement::lem::rectangles
+\begin{lemma}\label{lem:rectangles}
+Let $\ell^6\Le z<n$. Fix disjoint $P,W$ of sizes at least
+$\delta n/4$ and $n/(2\ell)$ respectively. Split $P$ into pairs
+and $W$ into groups of size between $n/z$ and $2n/z$. The
+probability that every pair has equal neighbor counts in every group
+and at least $q|P||W|/2$ edges between $P$ and $W$ flip is at most
+\begin{equation*}
+                         \exp(-\delta D n\ln z/128).
+\end{equation*}
+\end{lemma}
+
+\begin{proof}
+For one pair and a group of size $a$, let $Z$ count flips among
+the $2a$ possible edges and let $E$ denote equality of the final
+counts. Put $x=z^{1/4}$ and $v=2aqx$. Uniformly in $z$,
+\begin{equation*}
+       v\Le4D\ell z^{-3/4}=o(1),\qquad
+       \frac{2v^2}{aq}\Le16D\ell z^{-1/2}=o(1).
+\end{equation*}
+The contribution from $i$ flips to $\mathbb E\bigl[x^Z\bigr]$ is
+at most $\binom{2a}{i}(qx)^i\Le v^i/i!$. If the two starting counts
+agree, the term $i=1$ is absent on $E$, giving
+\begin{equation*}
+       \mathbb E\bigl[x^Z\mathbf 1_E\bigr]
+           \Le 1+\sum_{i\Ge2}v^i/i!\Le e^{2v^2}\Le e^{aq}.
+\end{equation*}
+If the starting counts differ, the term $i=0$ is absent on $E$,
+giving at most $e^v-1\Le1$ for large $n$.
+
+The sets of edges for distinct choices of a pair and a group are
+disjoint. Multiplying the bounds gives at most $e^{q|P||W|/2}$,
+since there are $|P|/2$ pairs. On the event in the statement the
+product of the weighted indicators is at least $x^{q|P||W|/2}$.
+Its probability is at most
+\begin{equation*}
+   \exp\bigl(-(\ln z/8-1/2)q|P||W|\bigr)
+       \Le \exp(-\delta D n\ln z/128).
+\end{equation*}
+Here $\ln z/8-1/2\Ge\ln z/16$ for large $n$, and
+$q|P||W|\Ge\delta Dn/8$.
+\end{proof}
+
+% PP Pseudo-Proofs/refinement.md#refinement::lem::square
+\begin{lemma}\label{lem:square}
+Except with probability $\exp(-\Omega(n))$ the following holds for
+every integer $\ell^6\Le z<n$ and every partition into cells.
+If $A$ is a union of cells each of size at most $n/z$ and
+$n/\ell\Le |A|\Le 2n/\ell$, refinement by $A$ passes the size test at
+$z'=\min(n,z^2)$.
+\end{lemma}
+
+\begin{proof}
+For every two disjoint sets $P,W$ of the sizes in
+Lemma~\ref{lem:rectangles}, require at least $q|P||W|/2$ flips between
+them. By Lemma~\ref{lem:tails} the probability of any violation is at most
+\begin{equation*}
+                 3^n\exp(-\delta Dn/64)=\exp(-\Omega(n)).
+\end{equation*}
+The three choices per vertex are membership in one of the two sets
+or in neither.
+
+Suppose the new test fails. For large $n$, $2/\ell<\delta/2$.
+Thus more than $\delta n/2$ vertices outside $A$ belong to new cells
+of size greater than $n/z'$. Each such cell lies wholly outside $A$
+and has at least two vertices. Pairing within these cells retains at
+least half their vertices as endpoints. Let $P$ be the set of endpoints,
+so $|P|\Ge\delta n/4$.
+
+Combine whole selected cells into groups, ending each group as soon
+as its size reaches $n/z$. Each group has size at most $2n/z$.
+Omit the last incomplete group. The union $W$ of the completed groups
+has size at least $n/\ell-n/z\Ge n/(2\ell)$. For every pair of
+vertices in our record, equality of the new signatures requires equal
+counts into each such group.
+
+Record just the large outside cells and the completed groups. There
+are at most $z'$ cells and $z$ groups, hence at most
+\begin{equation*}
+                     (1+z+z')^n\Le \exp(3n\ln z)
+\end{equation*}
+records. Each fixed record determines its pairs and groups.
+Intersect its count equalities with the flip requirement on its own
+sets $P,W$. Lemma~\ref{lem:rectangles} bounds this joint probability
+under the original flip law. Since $\delta D/128>3$, summing over
+the records and then over $z$ gives an exponentially small bound.
+Adding the probability of violating a flip requirement proves the
+claim. This argument does not condition on the old partition.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:selection}]
+For large $n$ the initial scale is $\ell^6$. Fix the starting graph.
+By Lemma~\ref{lem:first-test} the initial test passes outside an event
+of exponentially small probability. By Lemma~\ref{lem:select-cost} the
+next selection, when needed, satisfies \eqref{eq:select}. On the event
+of Lemma~\ref{lem:square} this guarantees the next test and hence every
+test up to $z=n$. The last test gives the claimed bound on the union of
+nonsingleton cells. Average the uniform estimate over the starting graph.
+\end{proof}

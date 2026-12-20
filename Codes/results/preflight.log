@@ -1,0 +1,9 @@
+Julia 1.13.5, stage=preflight, grid=8, warming up
+2026-12-20T00:27:43.671  preflight  1/8  n=131072  c=1.0  samples=1  seconds=0.57  total=0.59  peak_MiB=528
+2026-12-20T00:27:43.906  preflight  2/8  n=131072  c=0.5  samples=1  seconds=0.19  total=0.83  peak_MiB=531
+2026-12-20T00:27:44.898  preflight  3/8  n=131072  c=6.0  samples=1  seconds=0.99  total=1.82  peak_MiB=629
+2026-12-20T00:27:45.373  preflight  4/8  n=131072  c=3.0  samples=1  seconds=0.47  total=2.29  peak_MiB=644
+2026-12-20T00:27:47.127  preflight  5/8  n=262144  c=6.0  samples=1  seconds=1.75  total=4.05  peak_MiB=880
+2026-12-20T00:27:48.341  preflight  6/8  n=262144  c=3.0  samples=1  seconds=1.21  total=5.26  peak_MiB=973
+2026-12-20T00:27:48.678  preflight  7/8  n=262144  c=0.5  samples=1  seconds=0.34  total=5.6  peak_MiB=973
+2026-12-20T00:27:49.153  preflight  8/8  n=262144  c=1.0  samples=1  seconds=0.47  total=6.07  peak_MiB=973

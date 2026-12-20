@@ -1,0 +1,41 @@
+format,n,c,group,id,flag,mean_ns,ratio_to_median,gc_fraction,jit,g_route,g_decline,h_route,h_decline,rejected_by
+words,1024,3.0,A,2,slow,1.35531524e6,1.6182766384607021,0.05011689137847122,0,refine,unresolved kernel,refine,unresolved kernel,
+words,1024,3.0,A,4,slow,1.37624868e6,1.64327163292016,0.09562996516976376,0,refine,unresolved kernel,refine,unresolved kernel,
+words,1024,3.0,A,5,slow,1.3765704133333333e6,1.6436557896991744,0.057731416591732455,0,refine,unresolved kernel,refine,unresolved kernel,
+words,1024,3.0,A,6,slow,1.3183260933333333e6,1.5741107719813558,0.062185363000274184,0,refine,unresolved kernel,refine,unresolved kernel,
+words,1024,3.0,A,8,slow,1.3653931066666667e6,1.630309836133731,0.07033902021652703,0,refine,unresolved kernel,refine,unresolved kernel,
+words,1024,3.0,A,10,slow,1.3724121466666665e6,1.6386907265134636,0.07025626150340786,0,refine,unresolved kernel,refine,unresolved kernel,
+words,1024,3.0,A,13,slow,1.3475242e6,1.6089739628549051,0.06073312820652869,0,refine,unresolved kernel,refine,unresolved kernel,
+words,1024,3.0,A,14,slow,1.496118133333333e6,1.7863984349137598,0.1621810256338047,0,refine,unresolved kernel,refine,unresolved kernel,
+words,1024,3.0,A,17,slow,1.3387866133333333e6,1.5985410894082874,0.05542347022372378,0,refine,unresolved kernel,refine,unresolved kernel,
+words,1024,3.0,A,18,slow,1.37436708e6,1.6410249605349756,0.0673755951721428,0,refine,unresolved kernel,refine,unresolved kernel,
+words,1024,3.0,A,22,slow,1.3395424533333334e6,1.5994435792337647,0.06436666474096768,0,refine,unresolved kernel,refine,unresolved kernel,
+words,1024,3.0,A,27,slow,1.3544357733333334e6,1.6172265356366748,0.07643675841875527,0,refine,unresolved kernel,refine,unresolved kernel,
+words,2048,3.0,A,2,slow,3.0044429487179485e6,1.858117395135262,0.0726203991481846,0,refine,unresolved kernel,refine,unresolved kernel,
+words,2048,3.0,A,5,slow,3.025824435897436e6,1.871340915747967,0.07203087087441216,0,refine,unresolved kernel,refine,unresolved kernel,
+words,2048,3.0,A,6,slow,2.9550824871794875e6,1.8275900948063752,0.05825670170671707,0,refine,unresolved kernel,refine,unresolved kernel,
+words,2048,3.0,A,8,slow,3.152556871794872e6,1.9497194197463124,0.0866226305618692,0,refine,unresolved kernel,refine,unresolved kernel,
+words,2048,3.0,A,18,slow,3.421093692307692e6,2.115797773020455,0.14326363947159979,0,refine,unresolved kernel,refine,unresolved kernel,
+words,2048,3.0,A,26,slow,3.0844020512820506e6,1.9075686251668265,0.0670327324383532,0,refine,unresolved kernel,refine,unresolved kernel,
+words,2048,3.0,A,27,slow,3.0208116410256415e6,1.8682407199684128,0.0506972934952598,0,refine,unresolved kernel,refine,unresolved kernel,
+words,2048,3.0,A,29,slow,3.0884059230769235e6,1.910044845869609,0.07290980607197484,0,refine,unresolved kernel,refine,unresolved kernel,
+words,1024,3.0,C,2,slow,684771.5069444444,1.65984936537172,0.05433252943244035,0,refine,unresolved kernel,none,,order and size
+words,1024,3.0,C,4,slow,756591.0694444445,1.8339361286613194,0.14066274095629633,0,refine,unresolved kernel,none,,order and size
+words,1024,3.0,C,5,slow,706924.7430555555,1.713547620230535,0.07567224638666994,0,refine,unresolved kernel,none,,order and size
+words,1024,3.0,C,6,slow,676497.6319444445,1.6397939366211938,0.07223869419186497,0,refine,unresolved kernel,none,,order and size
+words,1024,3.0,C,8,slow,703502.1805555556,1.7052515124983092,0.08269519499436125,0,refine,unresolved kernel,none,,order and size
+words,1024,3.0,C,10,slow,700515.451388889,1.6980118413648677,0.07264196577470607,0,refine,unresolved kernel,none,,order and size
+words,1024,3.0,C,13,slow,689449.625,1.6711888723560226,0.0696778910182645,0,refine,unresolved kernel,none,,order and size
+words,1024,3.0,C,14,slow,695618.5069444445,1.6861419109633518,0.07714129107624194,0,refine,unresolved kernel,none,,order and size
+words,1024,3.0,C,17,slow,684510.3958333334,1.6592164460582353,0.07757612885049012,0,refine,unresolved kernel,none,,order and size
+words,1024,3.0,C,18,slow,716804.3819444445,1.737495334429389,0.09250420105803119,0,refine,unresolved kernel,none,,order and size
+words,1024,3.0,C,22,slow,672791.3819444445,1.6308101856210109,0.06296676969548065,0,refine,unresolved kernel,none,,order and size
+words,1024,3.0,C,27,slow,673988.1180555555,1.6337110096979481,0.06750090147999539,0,refine,unresolved kernel,none,,order and size
+words,2048,3.0,C,2,slow,1.5508318333333333e6,1.8415335282211824,0.06974537464177379,0,refine,unresolved kernel,none,,order and size
+words,2048,3.0,C,5,slow,1.547427652777778e6,1.837491237822939,0.06563968692451255,0,refine,unresolved kernel,none,,order and size
+words,2048,3.0,C,6,slow,1.519638125e6,1.8044925941039636,0.06010734737697284,0,refine,unresolved kernel,none,,order and size
+words,2048,3.0,C,8,slow,1.7254317222222222e6,2.0488619712551945,0.12375365733748246,0,refine,unresolved kernel,none,,order and size
+words,2048,3.0,C,18,slow,1.567928875e6,1.861835391250966,0.05406222410581106,0,refine,unresolved kernel,none,,order and size
+words,2048,3.0,C,26,slow,1.621427e6,1.9253616800251097,0.07398823005222492,0,refine,unresolved kernel,none,,order and size
+words,2048,3.0,C,27,slow,1.621577e6,1.9255397973575603,0.07010913518822177,0,refine,unresolved kernel,none,,order and size
+words,2048,3.0,C,29,slow,1.5656115138888888e6,1.8590836433880564,0.0680095456843545,0,refine,unresolved kernel,none,,order and size

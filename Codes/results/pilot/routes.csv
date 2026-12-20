@@ -1,0 +1,115 @@
+format,n,c,group,g_route,g_decline,h_route,h_decline,rejected_by,pairs,total,share
+words,1024,0.5,A,kernel,,kernel,,,3,3,1.0
+words,4096,0.5,A,kernel,,kernel,,,3,3,1.0
+words,16384,0.5,A,kernel,,kernel,,,3,3,1.0
+words,65536,0.5,A,kernel,,kernel,,,3,3,1.0
+words,1024,0.5,B,kernel,,kernel,,canonical edges,3,3,1.0
+words,4096,0.5,B,kernel,,kernel,,canonical edges,3,3,1.0
+words,16384,0.5,B,kernel,,kernel,,canonical edges,3,3,1.0
+words,65536,0.5,B,kernel,,kernel,,canonical edges,3,3,1.0
+words,1024,0.5,C,kernel,,none,,order and size,3,3,1.0
+words,4096,0.5,C,kernel,,none,,order and size,3,3,1.0
+words,16384,0.5,C,kernel,,none,,order and size,3,3,1.0
+words,65536,0.5,C,kernel,,none,,order and size,3,3,1.0
+words,1024,1.0,A,kernel,,kernel,,,3,3,1.0
+words,4096,1.0,A,kernel,,kernel,,,3,3,1.0
+words,16384,1.0,A,kernel,,kernel,,,3,3,1.0
+words,65536,1.0,A,kernel,,kernel,,,3,3,1.0
+words,1024,1.0,B,kernel,,kernel,,canonical edges,3,3,1.0
+words,4096,1.0,B,kernel,,kernel,,canonical edges,3,3,1.0
+words,16384,1.0,B,kernel,,kernel,,canonical edges,3,3,1.0
+words,65536,1.0,B,kernel,,kernel,,canonical edges,3,3,1.0
+words,1024,1.0,C,kernel,,none,,order and size,3,3,1.0
+words,4096,1.0,C,kernel,,none,,order and size,3,3,1.0
+words,16384,1.0,C,kernel,,none,,order and size,3,3,1.0
+words,65536,1.0,C,kernel,,none,,order and size,3,3,1.0
+words,1024,3.0,A,kernel,,kernel,,,2,3,0.6666666666666666
+words,1024,3.0,A,refine,unresolved kernel,refine,unresolved kernel,,1,3,0.3333333333333333
+words,4096,3.0,A,kernel,,kernel,,,3,3,1.0
+words,16384,3.0,A,kernel,,kernel,,,3,3,1.0
+words,65536,3.0,A,kernel,,kernel,,,3,3,1.0
+words,1024,3.0,B,kernel,,none,,kernel names,2,3,0.6666666666666666
+words,1024,3.0,B,refine,unresolved kernel,none,,kernel names,1,3,0.3333333333333333
+words,4096,3.0,B,kernel,,kernel,,canonical edges,2,3,0.6666666666666666
+words,4096,3.0,B,kernel,,none,,kernel names,1,3,0.3333333333333333
+words,16384,3.0,B,kernel,,kernel,,canonical edges,1,3,0.3333333333333333
+words,16384,3.0,B,kernel,,none,,kernel names,2,3,0.6666666666666666
+words,65536,3.0,B,kernel,,kernel,,canonical edges,1,3,0.3333333333333333
+words,65536,3.0,B,kernel,,none,,kernel names,1,3,0.3333333333333333
+words,65536,3.0,B,kernel,,none,,kernel sizes,1,3,0.3333333333333333
+words,1024,3.0,C,kernel,,none,,order and size,2,3,0.6666666666666666
+words,1024,3.0,C,refine,unresolved kernel,none,,order and size,1,3,0.3333333333333333
+words,4096,3.0,C,kernel,,none,,order and size,3,3,1.0
+words,16384,3.0,C,kernel,,none,,order and size,3,3,1.0
+words,65536,3.0,C,kernel,,none,,order and size,3,3,1.0
+words,1024,6.0,A,refine,unresolved kernel,refine,unresolved kernel,,3,3,1.0
+words,4096,6.0,A,refine,unresolved kernel,refine,unresolved kernel,,3,3,1.0
+words,16384,6.0,A,refine,unresolved kernel,refine,unresolved kernel,,3,3,1.0
+words,65536,6.0,A,refine,unresolved kernel,refine,unresolved kernel,,3,3,1.0
+words,1024,6.0,B,refine,unresolved kernel,refine,unresolved kernel,two rounds,3,3,1.0
+words,4096,6.0,B,refine,unresolved kernel,refine,unresolved kernel,two rounds,3,3,1.0
+words,16384,6.0,B,refine,unresolved kernel,none,,kernel names,2,3,0.6666666666666666
+words,16384,6.0,B,refine,unresolved kernel,refine,unresolved kernel,two rounds,1,3,0.3333333333333333
+words,65536,6.0,B,refine,unresolved kernel,none,,kernel names,2,3,0.6666666666666666
+words,65536,6.0,B,refine,unresolved kernel,refine,unresolved kernel,two rounds,1,3,0.3333333333333333
+words,1024,6.0,C,refine,unresolved kernel,none,,order and size,3,3,1.0
+words,4096,6.0,C,refine,unresolved kernel,none,,order and size,3,3,1.0
+words,16384,6.0,C,refine,unresolved kernel,none,,order and size,3,3,1.0
+words,65536,6.0,C,refine,unresolved kernel,none,,order and size,3,3,1.0
+text_json,1024,0.5,A,kernel,,kernel,,,3,3,1.0
+text_json,4096,0.5,A,kernel,,kernel,,,3,3,1.0
+text_json,16384,0.5,A,kernel,,kernel,,,3,3,1.0
+text_json,65536,0.5,A,kernel,,kernel,,,3,3,1.0
+text_json,1024,0.5,B,kernel,,kernel,,canonical edges,3,3,1.0
+text_json,4096,0.5,B,kernel,,kernel,,canonical edges,3,3,1.0
+text_json,16384,0.5,B,kernel,,kernel,,canonical edges,3,3,1.0
+text_json,65536,0.5,B,kernel,,kernel,,canonical edges,3,3,1.0
+text_json,1024,0.5,C,kernel,,none,,order and size,3,3,1.0
+text_json,4096,0.5,C,kernel,,none,,order and size,3,3,1.0
+text_json,16384,0.5,C,kernel,,none,,order and size,3,3,1.0
+text_json,65536,0.5,C,kernel,,none,,order and size,3,3,1.0
+text_json,1024,1.0,A,kernel,,kernel,,,3,3,1.0
+text_json,4096,1.0,A,kernel,,kernel,,,3,3,1.0
+text_json,16384,1.0,A,kernel,,kernel,,,3,3,1.0
+text_json,65536,1.0,A,kernel,,kernel,,,3,3,1.0
+text_json,1024,1.0,B,kernel,,kernel,,canonical edges,3,3,1.0
+text_json,4096,1.0,B,kernel,,kernel,,canonical edges,3,3,1.0
+text_json,16384,1.0,B,kernel,,kernel,,canonical edges,3,3,1.0
+text_json,65536,1.0,B,kernel,,kernel,,canonical edges,3,3,1.0
+text_json,1024,1.0,C,kernel,,none,,order and size,3,3,1.0
+text_json,4096,1.0,C,kernel,,none,,order and size,3,3,1.0
+text_json,16384,1.0,C,kernel,,none,,order and size,3,3,1.0
+text_json,65536,1.0,C,kernel,,none,,order and size,3,3,1.0
+text_json,1024,3.0,A,kernel,,kernel,,,2,3,0.6666666666666666
+text_json,1024,3.0,A,refine,unresolved kernel,refine,unresolved kernel,,1,3,0.3333333333333333
+text_json,4096,3.0,A,kernel,,kernel,,,3,3,1.0
+text_json,16384,3.0,A,kernel,,kernel,,,3,3,1.0
+text_json,65536,3.0,A,kernel,,kernel,,,3,3,1.0
+text_json,1024,3.0,B,kernel,,none,,kernel names,2,3,0.6666666666666666
+text_json,1024,3.0,B,refine,unresolved kernel,none,,kernel names,1,3,0.3333333333333333
+text_json,4096,3.0,B,kernel,,kernel,,canonical edges,2,3,0.6666666666666666
+text_json,4096,3.0,B,kernel,,none,,kernel names,1,3,0.3333333333333333
+text_json,16384,3.0,B,kernel,,kernel,,canonical edges,1,3,0.3333333333333333
+text_json,16384,3.0,B,kernel,,none,,kernel names,2,3,0.6666666666666666
+text_json,65536,3.0,B,kernel,,kernel,,canonical edges,1,3,0.3333333333333333
+text_json,65536,3.0,B,kernel,,none,,kernel names,1,3,0.3333333333333333
+text_json,65536,3.0,B,kernel,,none,,kernel sizes,1,3,0.3333333333333333
+text_json,1024,3.0,C,kernel,,none,,order and size,2,3,0.6666666666666666
+text_json,1024,3.0,C,refine,unresolved kernel,none,,order and size,1,3,0.3333333333333333
+text_json,4096,3.0,C,kernel,,none,,order and size,3,3,1.0
+text_json,16384,3.0,C,kernel,,none,,order and size,3,3,1.0
+text_json,65536,3.0,C,kernel,,none,,order and size,3,3,1.0
+text_json,1024,6.0,A,refine,unresolved kernel,refine,unresolved kernel,,3,3,1.0
+text_json,4096,6.0,A,refine,unresolved kernel,refine,unresolved kernel,,3,3,1.0
+text_json,16384,6.0,A,refine,unresolved kernel,refine,unresolved kernel,,3,3,1.0
+text_json,65536,6.0,A,refine,unresolved kernel,refine,unresolved kernel,,3,3,1.0
+text_json,1024,6.0,B,refine,unresolved kernel,refine,unresolved kernel,two rounds,3,3,1.0
+text_json,4096,6.0,B,refine,unresolved kernel,refine,unresolved kernel,two rounds,3,3,1.0
+text_json,16384,6.0,B,refine,unresolved kernel,none,,kernel names,2,3,0.6666666666666666
+text_json,16384,6.0,B,refine,unresolved kernel,refine,unresolved kernel,two rounds,1,3,0.3333333333333333
+text_json,65536,6.0,B,refine,unresolved kernel,none,,kernel names,2,3,0.6666666666666666
+text_json,65536,6.0,B,refine,unresolved kernel,refine,unresolved kernel,two rounds,1,3,0.3333333333333333
+text_json,1024,6.0,C,refine,unresolved kernel,none,,order and size,3,3,1.0
+text_json,4096,6.0,C,refine,unresolved kernel,none,,order and size,3,3,1.0
+text_json,16384,6.0,C,refine,unresolved kernel,none,,order and size,3,3,1.0
+text_json,65536,6.0,C,refine,unresolved kernel,none,,order and size,3,3,1.0

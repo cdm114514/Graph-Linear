@@ -1,0 +1,24 @@
+% PP Pseudo-Proofs/refinement.md#refinement::def::select
+% PP Pseudo-Proofs/refinement.md#refinement::lem::cost
+\begin{algorithm}[!htbp]
+\caption{Refinement by whole color classes}\label{alg:selection}
+\Fn{\FSelect{$G$}}{
+  $\mathcal P\gets\{V(G)\}$\;
+  \lFor{$i\gets1$ \KwTo $2$}{$\mathcal P\gets$ \FRefine{$\mathcal P,V(G)$}}
+  $z\gets\min(n,\ell^6)$\;
+  \While{\KwTrue}{
+    $t\gets\sum_{C\in\mathcal P,\ |C|>n/z}|C|$\;
+    \lIf{$t>\delta n$}{\KwRet{$\bot$}}
+    \lIf{$z=n$}{\KwRet{$\mathcal P$}}
+    $A\gets\varnothing$\;
+    \ForEach{cell $C\in\mathcal P$ in color order}{
+      \lIf{$|C|>n/z$ or the common degree in $C$ exceeds $4m/n$}{\KwContinue}
+      $A\gets A\cup C$\;
+      \lIf{$|A|\Ge n/\ell$}{\KwBreak}
+    }
+    \lIf{$|A|<n/\ell$}{\KwRet{$\bot$}}
+    $\mathcal P\gets$ \FRefine{$\mathcal P,A$}\;
+    $z\gets\min(n,z^2)$\;
+  }
+}
+\end{algorithm}

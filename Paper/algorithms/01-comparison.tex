@@ -1,0 +1,34 @@
+% PP Pseudo-Proofs/linear.md#linear::def::algorithm
+% PP Pseudo-Proofs/linear.md#linear::cor::joint
+\begin{algorithm}[!htbp]
+\caption{Canonical labeling and comparison}\label{alg:comparison}
+\Fn{\FOrder{$X$}}{
+  \lIf{$|V(X)|\Le1$}{\KwRet the unique numbering}
+  \lIf{\FCheck{$2|E(X)|>\binom n2$}}{$X\gets\overline X$}
+  $\pi\gets$ \FKernel{$X$}\;
+  \lIf{$\pi\ne\bot$}{\KwRet{$\pi$}}
+  $\mathcal P\gets$ \FSelect{$X$}\;
+  \eIf{\FCheck{$\mathcal P\ne\bot$}}{
+    \KwRet{\FFinish{$X,\mathcal P$}}\;
+  }{
+    \KwRet{\FExact{$X$}}\;
+  }
+}
+\BlankLine
+\Fn{\FCompare{$G,H$}}{
+  Read $G$ into neighbor lists, obtaining $n$ and $m$\;
+  $\pi_G\gets$ \FOrder{$G$} \tcp*[r]{record checks}
+  $L\gets$ \FEdges{$G,\pi_G$}\;
+  \KwOutput{$L,\pi_G$}\;
+  \lIf{the order read from $H$ differs from $n$}{\KwReject}
+  \ForEach{entry of $H$ in input order}{
+    \lIf{this is edge $m+1$ or neighbor entry $2m+1$}{\KwReject}
+    Store the entry and update the count\;
+  }
+  \lIf{$|E(H)|\ne m$}{\KwReject}
+  Form the neighbor lists of $H$\;
+  $\pi_H\gets$ \FOrder{$H$} \tcp*[r]{compare checks}
+  \lIf{\FEdges{$H,\pi_H$} $\ne L$}{\KwReject}
+  \KwRet the isomorphism $\sigma(i)=\pi_H^{-1}\bigl(\pi_G(i)\bigr)$ for $i\in[n]$\;
+}
+\end{algorithm}

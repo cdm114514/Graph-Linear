@@ -1,0 +1,63 @@
+\section{Two rounds at constant density}\label{sec:constant}
+
+% PP Pseudo-Proofs/refinement.md#refinement::prop::two_rounds
+For $p=1/3$ just as for $p=1/2$, the expected length of the canonical
+edge list is quadratic in $n$. We give a short proof that two full rounds
+of refinement already suffice for the expected time bound at any fixed
+density. We use the argument of \citet{CP08} based on deleting two
+vertices. The implied constants in this appendix may depend on $p$.
+
+\begin{proposition}\label{prop:constant}
+Fix $0<p<1$. Starting from one color on $G\sim G(n,p)$, the probability
+that any two vertices still have the same color after two full rounds
+is at most $\exp(-\Omega(\sqrt n))$.
+\end{proposition}
+
+\begin{proof}
+Fix distinct vertices $x,y$. First expose the graph obtained by deleting
+them. We claim that outside an event of probability
+$\exp(-\Omega(\sqrt n))$ each degree class of this graph has size
+at most $C_p\sqrt n$ for some constant $C_p$.
+
+To see this, split the $n-2$ vertices into two nearly equal sets and
+condition first on the graph induced on each set. On a fixed side the
+remaining increments of the degrees are independent binomial variables,
+since different vertices use disjoint sets of crossing edges.
+By Lemma~\ref{lem:tails} the conditional probability of reaching any
+prescribed degree is at most $C/\sqrt n$ for a constant $C$ depending
+on $p$. On that side the number reaching this degree has mean at most
+$C\sqrt n$. Apply Lemma~\ref{lem:tails} at $4eC\sqrt n$ and sum over
+both sides and all degrees. This proves the claim without requiring
+independence between the sides.
+
+Fix the exposed graph. If the second-round colors of $x,y$ agree,
+their degrees agree. The contributions of the edge $xy$, if present,
+then cancel in comparing neighbor degrees, as do those of all common
+neighbors. An exposed vertex of degree $k$ adjacent to exactly one of
+$x,y$ contributes on that side with degree $k+1$. Hence in every
+nonempty exposed degree class $B$ we must have
+\begin{equation*}
+           \sum_{v\in B}
+           \bigl(\mathbf 1_{\{xv\in E(G)\}}-
+                 \mathbf 1_{\{yv\in E(G)\}}\bigr)=0.
+\end{equation*}
+The sums for distinct classes are independent given the exposed graph.
+Even after fixing every term but one in a class, the probability of
+the required value is at most $p^2+(1-p)^2<1$, the largest atom of
+the difference of two independent Bernoulli variables. We have used
+the equality of the final degrees as an implication only.
+
+On the event in the claim there are at least a constant times $\sqrt n$
+nonempty classes. Multiplying their bounds and adding the exceptional
+probability gives $\exp(-\Omega(\sqrt n))$ for the pair. Summing over
+all pairs preserves this bound.
+\end{proof}
+
+Keep the input checks of Algorithm~\ref{alg:comparison} and replace
+\textsc{Order} by the following procedure on the original graph.
+Run two full rounds and check whether the partition is discrete.
+If so, order the vertices by color. Otherwise call \textsc{Exact}.
+Thus a general call on $H$ requires one on $G$ as well.
+The two rounds cost $O(n+m)$, and the
+probability in Proposition~\ref{prop:constant} absorbs the entire cost
+in \eqref{eq:exact}. This gives Theorem~\ref{thm:main} at fixed $p$.

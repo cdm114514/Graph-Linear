@@ -1,0 +1,5 @@
+Additional sizes 2^19 and 2^20, stopped at the author's request on 2026-12-20 UTC.
+The supplemental grid is incomplete. Its 348 timing records and preflight data are
+preserved separately. The last sample may be incomplete. No supplemental or
+preflight rows enter Figure 3 or the formal summaries in ../formal.
+The paper uses ../formal/summary.csv, format words, group A, 2^10 through 2^18.

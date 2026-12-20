@@ -1,0 +1,380 @@
+\section{Random leaves in the sparse range}\label{sec:sparse}
+
+The kernel procedure suffices even when the average degree tends
+slowly to infinity. A bound on the size of
+the kernel alone would not give this result. Instead we show that,
+apart from a small set of vertices near short cycles, two messages
+determine the position of a branch vertex.
+
+% PP Pseudo-Proofs/pairing.md#pairing::def::range
+For the probability estimates fix
+\begin{equation}\label{eq:cutoffs}
+                      D=10^{15},\qquad L=b^{j+3}.
+\end{equation}
+Here $j$ is the fixed exponent in Lemma~\ref{lem:exact}.
+Neither $D$ nor $L$ enters the choice of procedure.
+
+% PP Pseudo-Proofs/seeds.md#seeds::thm::sparse
+\begin{proposition}\label{prop:sparse}
+For $G\sim G(n,p)$ with $0\Le np\Le D\ell$, a decline by
+Algorithm~\ref{alg:kernel} is negligible.
+\end{proposition}
+
+% PP Pseudo-Proofs/pairing.md#pairing::lem::small
+The maximum degree of $G$ exceeds $L$ with probability at most
+$n(eD\ell/L)^L$ by Lemma~\ref{lem:tails}.
+This is negligible. If $np\Le1/16$, a core of size $a$ spans at least
+$a$ edges. Thus
+\begin{equation*}
+ \Pr(|C|\Ge L)
+ \Le \sum_{a=L}^n\binom na\binom{\binom a2}{a}p^a
+ \Le \sum_{a=L}^{\infty}(e^2np/2)^a
+ \Le \exp(-\Omega(L)).
+\end{equation*}
+With at most $L$ core vertices the product in the first test is at most
+$L(1+L)^{3r+2}=\exp(O(\ell^3))=n^{o(1)}$. The second test also passes
+since $L\Le 2^{\ell^{10}}$ for large $n$. In the rest of the section
+assume $1/16\Le np\Le D\ell$.
+
+The two radii in \eqref{eq:radii} serve different purposes. We compare
+marked trees only out to distance $r$. Even the test for cycles out
+to distance $3r$ costs just $\exp(O(\ell^3))$ per candidate when
+$\Delta\Le L$. We will show that candidates are rare enough to pay
+for this work. At the larger distance $R$ a single branch of a tree
+ball has so many vertices that it is very likely to contain a candidate.
+Messages travel this far without a separate search from each seed.
+
+\subsection{Short cycles in the kernel}
+
+% PP Pseudo-Proofs/pairing.md#pairing::lem::uniform
+Condition on $C$ and the degrees within $G[C]$. The graph on $C$ is
+uniform over simple realizations of these degrees. Indeed, every
+realization has minimum degree at least two when $C$ is nonempty.
+The condition on the exterior is exactly that it be a forest with
+at most one attachment to $C$ from each tree. This condition is the
+same for all realizations, and their edge counts agree.
+
+We use a uniform pairing of distinct half-edges, with the prescribed
+number at each vertex. We need only a coarse lower bound on the
+probability that the pairing is simple.
+
+% PP Pseudo-Proofs/pairing.md#pairing::lem::simple
+\begin{lemma}\label{lem:simple}
+For sufficiently large $L$, consider degrees at most $L$ on at most
+$n$ vertices with even sum $M>3L^4$. A uniform pairing is simple
+with probability at least
+$\exp(-O(L^2\log n))$. Given simplicity the graph is uniform over
+simple realizations.
+\end{lemma}
+
+\begin{proof}
+Count a loop and an unordered pair of parallel nonloop edges as one
+defect each. For degrees $d_v$ their respective expected counts are
+\begin{equation*}
+    \frac{\sum_v\binom{d_v}{2}}{M-1}=O(L),\qquad
+    \frac{2\sum_{v<w}\binom{d_v}{2}\binom{d_w}{2}}
+              {(M-1)(M-3)}=O(L^2).
+\end{equation*}
+At least half the pairings have at most $cL^2$ defects for an absolute
+constant $c$. In any such pairing take an offending edge $xy$, allowing
+$x=y$. Choose a nonloop edge $ab$ whose endpoints lie outside the
+closed neighborhoods of $x$ and $y$. At most $2L(L+1)$ edges meet
+those neighborhoods and at most $cL^2$ are loops. For large $L$ their
+sum is less than $M/2$, so an eligible edge exists. Re-pair the four half-edges to give $xa$ and $yb$. The two
+new edges are distinct and create no defects. At least one defect
+disappears.
+
+Make the choices by a fixed rule. From a final simple pairing there
+are $O(M^2)$ choices per reverse step, since we choose just two pairs
+and a re-pairing. Including the number of steps, at most $M^{O(L^2)}$
+initial pairings lead to each final pairing. Now $M\Le nL$. This proves
+the probability bound. Each simple realization has $\prod_v d_v!$
+pairings, proving uniformity.
+\end{proof}
+
+% PP Pseudo-Proofs/pairing.md#pairing::lem::cycles
+\begin{lemma}\label{lem:cycles}
+In the pairing for the core degrees, all at most $L$, suppress vertices
+of degree two before conditioning on simplicity. For integers $q,t\Ge1$
+the probability of $t$ vertex-disjoint cycles of lengths at most $q$
+in the resulting kernel is at most
+\begin{equation}\label{eq:cycles}
+                       \frac{\bigl(q(3L)^q\bigr)^t}{t!}.
+\end{equation}
+Loops and pairs of parallel edges count as cycles of lengths one and two.
+\end{lemma}
+
+\begin{proof}
+Let $h$ be the number of branch half-edges. If $h=0$ there is nothing
+to prove. Following each such half-edge through degree-two vertices
+induces a matching on these $h$ half-edges. Components consisting
+only of degree-two vertices use none of them. Every permutation of
+the branch half-edges preserves the original pairing law and permutes
+the induced matching accordingly. Thus the latter matching is uniform.
+
+Fix an ordered list of $t$ cycle lengths of sum $w$. Disjoint cycles
+use $w$ branch vertices, so $3w\Le h$. For each vertex position specify
+the ordered incoming and outgoing half-edges at one branch vertex.
+There are at most $(hL)^w$ specifications since
+$\sum_v d_v(d_v-1)\Le hL$ over branch vertices. A valid specification
+requires $w$ disjoint matched pairs, with probability
+\begin{equation*}
+              \prod_{i=0}^{w-1}\frac{1}{h-2i-1}\Le(3/h)^w.
+\end{equation*}
+There are at most $q^t$ lists and $w\Le qt$. Every family of the required
+kind supplies at least $t!$ ordered descriptions. Dividing the expected
+number of descriptions by $t!$ proves \eqref{eq:cycles}.
+\end{proof}
+
+% PP Pseudo-Proofs/pairing.md#pairing::prop::balls
+\begin{lemma}\label{lem:balls}
+Outside a negligible event, at most $\exp(O(\ell^9))$ branch vertices
+have a ball of radius $4R$ in $J$ that contains a cycle.
+\end{lemma}
+
+\begin{proof}
+Discard internal degree sequences of maximum degree above $L$. Their
+total probability is negligible by the degree estimate above.
+For each remaining sequence with at most $L^4$ branch vertices the
+conclusion already holds. Otherwise the sum of the core degrees
+exceeds $3L^4$. Take
+\begin{equation*}
+               q=8R+1,\qquad t=\lceil\exp(c_0\ell^9)\rceil.
+\end{equation*}
+By \eqref{eq:radii} and \eqref{eq:cutoffs},
+$\log(q(3L)^q)=O(\ell^9)$. Choose $c_0$ large enough that
+$t!\Ge(t/e)^t$ makes the bound in Lemma~\ref{lem:cycles} at most
+$\exp(-\Omega(t\ell^9))$. Conditioning the original core pairing
+on simplicity costs at most a factor $\exp(O(L^2\log n))$ by
+Lemma~\ref{lem:simple}. Both $L^2\log n$ and $b^{j+2}$ are
+$\exp(O(\ell))$, so the resulting probability is negligible.
+
+An edge of a ball of radius $4R$ outside a breadth-first tree rooted
+at its center gives a cycle of length at most $q$ inside the ball.
+A maximal vertex-disjoint family of cycles of length at most $q$ meets every such cycle. Each
+center in question is therefore within distance $4R$ of a vertex on
+a selected cycle. With fewer than $t$ selected cycles this accounts
+for at most $tq(1+L)^{4R+1}=\exp(O(\ell^9))$ centers. The estimates are
+uniform in the degree sequence, so we may average over it and over $C$.
+\end{proof}
+
+\subsection{The conditional distribution of the leaves}
+
+% PP Pseudo-Proofs/seeds.md#seeds::def::exposure
+We return to the original law of $G$. We will use Lemma~\ref{lem:balls}
+only by adding its exceptional probability at the end. In particular
+we do not condition on the maximum degree of $G$ when exposing the
+leaf counts.
+Let $I$ be the set of isolated vertices of the graph induced on
+$[n]\setminus C$. Reveal $C$, the graphs induced on $C$ and on its
+complement, and every edge to $C$ from the exterior outside $I$.
+This fixes $I$ and $J$, leaving only the edges from $I$ to the core
+unknown.
+
+% PP Pseudo-Proofs/seeds.md#seeds::lem::isolated
+\begin{lemma}\label{lem:isolated}
+Except on a negligible event, $|I|\Ge n e^{-2D\ell}/2$.
+\end{lemma}
+
+\begin{proof}
+Let $X_v$ indicate that $v$ is isolated in the entire graph and let
+$X=\sum_v X_v$. Then $|I|\Ge X$ and
+$\mathbb E\bigl[X\bigr]=n(1-p)^{n-1}\Ge n e^{-2D\ell}$ for large $n$.
+
+For nonnegative functions $g_v$ of the independent edges incident to $v$,
+\begin{equation*}
+       \mathbb E\bigl[\prod_v g_v\bigr]
+       \Le\prod_v \mathbb E\bigl[g_v^2\bigr]^{1/2}.
+\end{equation*}
+Integrate one edge at a time. Only two factors can involve that edge,
+and Cauchy--Schwarz replaces them by their root mean squares in that
+coordinate. Repetition gives the displayed inequality.
+Taking $g_v=2^{-X_v/2}$ now gives
+\begin{equation*}
+ \mathbb E\bigl[2^{-X/2}\bigr]
+ \Le \prod_v \bigl(1-\Pr(X_v=1)/2\bigr)^{1/2}
+ \Le \exp\bigl(-\mathbb E\bigl[X\bigr]/4\bigr).
+\end{equation*}
+By Markov's inequality the probability of $X\Le\mathbb E\bigl[X\bigr]/2$
+is at most $\exp(-(1-\ln2)\mathbb E\bigl[X\bigr]/4)$, which is
+negligible since $n e^{-2D\ell}=n^{1-o(1)}$.
+\end{proof}
+
+% PP Pseudo-Proofs/seeds.md#seeds::lem::occupancy
+\begin{lemma}\label{lem:leaves}
+Fix revealed data with $|I|\Ge n e^{-2D\ell}/2$. To bound the probability
+of any event determined by the numbers of leaf neighbors of the branch
+vertices, one may use independent Poisson variables of common mean
+\begin{equation*}
+                     \mu=\frac{|I|p}{1-p+|C|p}
+\end{equation*}
+and multiply the resulting probability by $O(\sqrt n)$.
+For a Poisson variable $Y$ of this mean put $\pi=\Pr(Y>0)$ and
+$\rho=\Pr(Y\Ge\ell^5)$. These are the mark and candidate probabilities
+in this experiment. Then
+\begin{equation}\label{eq:marks}
+ \min(\pi,1-\pi)\Ge e^{-O(\ell)},\qquad
+ e^{-O(\ell^6)}\Le\rho\Le e^{-\Omega(\ell^5\log\ell)}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Fix a possible exposure. With the revealed edges held fixed, a
+completion has core $C$ exactly when each vertex of $I$ has at most
+one neighbor in $C$. Two neighbors would put that vertex in the core.
+Conversely, any allowed choices add only isolated vertices or leaves
+to the rest of the exposed graph and leave its core unchanged.
+In particular $J$ is fixed. The restriction is separate for each
+vertex of $I$ and these vertices use disjoint sets of unknown edges.
+Thus the choices are conditionally independent. For one vertex the
+probabilities of no neighbor and of
+any particular neighbor in $C$ are respectively
+\begin{equation*}
+            \frac{1-p}{1-p+|C|p},\qquad
+            \frac{p}{1-p+|C|p}.
+\end{equation*}
+Every leaf adjacent to a branch vertex arises in this way. The counts
+in the $|C|+1$ categories are multinomial. Take independent Poisson
+counts with means equal to $|I|$ times the respective probabilities.
+By their product mass formula, conditioning their sum to equal $|I|$
+gives exactly the multinomial law. The sum is Poisson with mean $|I|$,
+so Stirling's formula bounds the reciprocal probability of this
+conditioning by $O(\sqrt n)$.
+
+Since $1/16\Le np\Le D\ell$, we have $e^{-O(\ell)}\Le\mu\Le2D\ell$.
+The two mark probabilities are $1-e^{-\mu}$ and $e^{-\mu}$.
+For the candidate probability use the mass at $\ell^5$ for the lower
+bound and Lemma~\ref{lem:tails} for the upper bound. In particular
+\begin{equation*}
+          e^{-\mu}\frac{\mu^{\ell^5}}{(\ell^5)!}
+              \Ge \exp(-O(\ell^6)),
+\end{equation*}
+giving \eqref{eq:marks}.
+\end{proof}
+
+% PP Pseudo-Proofs/seeds.md#seeds::lem::first
+In the independent experiment the candidate count is dominated by a
+binomial variable with $n$ trials and probability $\rho$. By
+\eqref{eq:marks}, its mean is $o(n e^{-\ell^5})$. The threshold
+$n e^{-\ell^5}=n^{1-o(1)}$ therefore gives a negligible upper tail
+by Lemma~\ref{lem:tails}, even after the factor in Lemma~\ref{lem:leaves}.
+Averaging and using Lemma~\ref{lem:isolated} gives the same conclusion
+for $G$. Separately we have $\Delta\Le L$ outside a negligible event.
+Since $(1+L)^{3r+2}=\exp(O(\ell^3))$, the first test passes outside
+a negligible event.
+
+\subsection{Distinct marked trees}
+
+% PP Pseudo-Proofs/seeds.md#seeds::lem::type
+The candidate test is deliberately omitted from the next comparison.
+We first bound the probability of any repeated type among all centers
+with the requisite tree balls. We may then select candidates using the
+very same leaf counts.
+
+\begin{lemma}\label{lem:marktype}
+Fix a rooted tree of height $h\in\{r-1,r\}$ in which every vertex
+at depth less than $h$ has at least two children. Mark its vertices
+independently with probability $\pi$ satisfying \eqref{eq:marks}.
+The probability of any specified unordered rooted marked type is at most
+$\exp(-\Omega(2^{h-\lfloor r/2\rfloor}))$.
+\end{lemma}
+
+\begin{proof}
+Put $h_0=\lfloor r/2\rfloor$. Let $a_i$ be the supremum of the
+probabilities of individual types for trees of height $i$ satisfying
+the branching condition. At depth $h_0$ in a tree of height $h_0$
+there are at least $2^{h_0}$ vertices, and the type specifies the
+number marked there. Lemma~\ref{lem:tails} gives
+\begin{equation*}
+        a_{h_0}\Le O\bigl((2^{h_0}\pi(1-\pi))^{-1/2}\bigr)\Le1/4
+\end{equation*}
+for large $n$. For $i>h_0$ leave unexposed just the subtrees at two
+fixed children of the root. From the prescribed multiset of child
+types remove the types already seen. At most two assignments to the
+two unexposed children remain, and their marked subtrees are independent.
+Hence $a_i\Le2a_{i-1}^2$. Iterating $2a_i\Le(2a_{i-1})^2$ proves the
+claim.
+\end{proof}
+
+% PP Pseudo-Proofs/seeds.md#seeds::lem::distinct
+\begin{lemma}\label{lem:distinct}
+Outside a negligible event the marked balls of radius $r$ at all branch
+vertices having a tree ball of radius $3r$ have distinct rooted types.
+\end{lemma}
+
+\begin{proof}
+Fix the revealed data in Lemma~\ref{lem:leaves} and use the independent
+experiment. For disjoint balls, expose one and apply
+Lemma~\ref{lem:marktype} to the other. The branching condition holds
+since $J$ has minimum degree at least three.
+
+For centers at distance at most $2r$ both balls lie in the tree ball
+of radius $3r$ about the first center. At each center just one branch
+points along the path between them. A rooted isomorphism must take
+at least one branch pointing away from the path to another pointing
+away. These two subtrees are disjoint, have height $r-1$ and satisfy
+the branching condition. The same comparison applies to them.
+
+For each of at most $n^2$ pairs of centers there are at most $n^2$
+choices of branches. The bound
+\begin{equation*}
+             n^4\exp\bigl(-\Omega(2^{r-1-\lfloor r/2\rfloor})\bigr)
+\end{equation*}
+remains negligible after multiplication by $O(\sqrt n)$ because
+$r=\ell^2$ and $b^{j+2}=\exp(O(\ell))$. Apply
+Lemmas~\ref{lem:leaves} and~\ref{lem:isolated}.
+\end{proof}
+
+\subsection{Locating a vertex between two seeds}
+
+% PP Pseudo-Proofs/seeds.md#seeds::lem::reach
+\begin{lemma}\label{lem:locate}
+Except on a negligible event, if the first test passes, every branch
+vertex with a tree ball of radius $4R$ has a color unique in the whole
+kernel after Algorithm~\ref{alg:messages}.
+\end{lemma}
+
+\begin{proof}
+Fix such a vertex $v$ in the revealed kernel. In each incident branch
+there are at least $2^{R-1}$ vertices at distance $R$. In the independent
+experiment of Lemma~\ref{lem:leaves}, the probability that any such
+branch at any center has no candidate at distance $R$ is at most
+\begin{equation*}
+                    n^2\exp(-\rho\,2^{R-1}).
+\end{equation*}
+Here $R=\ell^8$ and $\rho\Ge\exp(-O(\ell^6))$. The bound remains
+negligible after restoring the conditioning and averaging as before.
+Each candidate so found has a tree ball of radius $3r$, since
+$R+3r\Le4R$. By Lemma~\ref{lem:distinct} they are all seeds outside
+a further negligible event.
+
+The result is automatic for a seed. Each incident branch supplies a
+walk from a seed of length $R$. If $v$ is not a seed,
+Lemma~\ref{lem:queue} gives a message on every incoming arc,
+of which $v$ retains two. Every nonbacktracking walk of
+length at most $R$ ending at $v$ stays in its tree ball and is a simple
+path there. Thus the recorded sources are distinct seeds on different
+branches. The first path followed by the reverse of the second is the
+unique path between those seeds in the ball.
+
+If $w$ anywhere in $J$ has the same color, it gives a walk between
+the same seeds with the same two lengths. The walk is nonbacktracking
+even at $w$, since the two incoming arcs there are distinct. It starts
+within distance $R$ of $v$ and has length at most $2R$, so it lies
+in the tree ball about $v$. It must be the same path. The recorded
+length from the first seed fixes the position on this path, giving
+$w=v$.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:sparse}]
+The case $np\Le1/16$ was settled at the start of the section.
+Otherwise the first test passes outside a negligible event.
+When it passes and the conclusions of Lemmas~\ref{lem:balls}
+and~\ref{lem:locate} hold, all vertices left in $Q$ have a cycle in their
+ball of radius $4R$. Thus
+\begin{equation*}
+                      |Q|\Le\exp(O(\ell^9))\Le 2^{\ell^{10}}
+\end{equation*}
+for large $n$. The second test passes as well. A union bound suffices
+because the two lemmas give bounds under the original graph law.
+\end{proof}

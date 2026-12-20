@@ -1,0 +1,8 @@
+format,n,c,group,id,flag,mean_ns,ratio_to_median,gc_fraction,jit,g_route,g_decline,h_route,h_decline,rejected_by
+words,4096,0.5,B,1,slow,2.57058e6,2.1431173793726335,0.545514371594478,0,kernel,,kernel,,canonical edges
+words,1024,1.0,B,1,gc,653329.3333333334,1.0,0.5475125357910354,0,kernel,,kernel,,canonical edges
+words,1024,1.0,B,2,gc,697029.0,1.0668876544142107,0.592743869575967,0,kernel,,kernel,,canonical edges
+words,1024,3.0,B,2,slow,1.3670816666666667e6,2.2688809016561677,0.3680099579517927,0,refine,unresolved kernel,none,,kernel names
+words,4096,3.0,B,1,slow,6.170699333333333e6,2.02292608283397,0.4906471973084845,0,kernel,,kernel,,canonical edges
+words,1024,3.0,C,2,slow,672922.3333333334,1.636658075719779,0.0,0,refine,unresolved kernel,none,,order and size
+words,4096,3.0,C,1,slow,3.5271386666666665e6,1.516181350570591,0.5158631888208535,0,kernel,,none,,order and size

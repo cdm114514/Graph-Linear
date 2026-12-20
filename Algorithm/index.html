@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="随机生成两张图，逐步观察图同构判定、规范标号和顶点映射。">
+  <title>图同构演示 · Graph Linear</title>
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="engine.js"></script>
+  <script defer src="replay.js"></script>
+  <script defer src="drawing.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="wrap mast">
+    <div class="identity">
+      <img src="mark.svg" alt="" width="37" height="37">
+      <b>Graph Linear</b>
+      <h1 data-en="Graph isomorphism">图同构演示</h1>
+    </div>
+    <nav aria-label="菜单" data-label="菜单|Menu">
+      <button id="examples" class="nav-item" aria-haspopup="dialog"><i data-icon="grid"></i><span data-en="Examples">示例图对</span></button>
+      <button id="help" class="nav-item" aria-haspopup="dialog" data-tip="算法说明|Algorithm guide"><i data-icon="book"></i><span data-en="Guide">算法说明</span></button>
+      <a class="nav-item paper" href="../Paper/main.pdf#page=7" target="_blank" rel="noopener"><span data-en="Paper">论文</span><i data-icon="external"></i></a>
+      <button id="lang" lang="en" data-tip="Switch to English|切换到中文">EN</button>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <div id="stage">
+    <section class="board" id="panelG" aria-labelledby="headG">
+      <header class="board-head">
+        <h2 id="headG"><em>G</em><span data-en="Source">源图</span></h2>
+        <span class="counts" id="statsG"></span>
+        <span class="overlay" hidden></span>
+        <div class="board-actions">
+          <button class="icon-btn" id="editG" data-tip="编辑 G 的边表|Edit G’s edge list"><i data-icon="pencil"></i></button>
+          <button class="icon-btn" id="expandG" data-tip="放大 G|Expand G"><i data-icon="expand"></i></button>
+        </div>
+      </header>
+      <div class="drawing" id="drawingG">
+        <svg viewBox="0 0 600 360" role="group" data-label="图 G 的顶点和边|Graph G, vertices and edges" id="graphG"></svg>
+        <div class="inspect" hidden></div>
+      </div>
+      <div class="controls ctl-g">
+        <label for="n" class="math" data-tip="顶点数，范围 1 至 64|Vertices, from 1 to 64">n</label>
+        <div class="stepper">
+          <button id="minus" data-tip="减少顶点数|Decrease vertex count"><i data-icon="minus"></i></button>
+          <input id="n" type="number" step="1" min="1" max="64" value="14" inputmode="numeric" data-label="顶点数|Number of vertices">
+          <button id="plus" data-tip="增加顶点数|Increase vertex count"><i data-icon="plus"></i></button>
+        </div>
+        <label for="p" class="math" data-tip="每条边独立出现的概率|Independent edge probability">p</label>
+        <input type="range" id="prob" min="0" max="1" value=".21" step=".01" data-label="边概率滑块|Edge probability slider">
+        <input type="number" id="p" min="0" max="1" value="0.21" step="any" inputmode="decimal" data-label="边概率|Edge probability">
+        <button class="btn draw-btn" id="drawG" data-tip="按 n 和 p 重抽 G，同时更新 H|Resample G using n and p and rebuild H"><i data-icon="refresh"></i><span data-en="Sample G">重新抽取</span></button>
+      </div>
+    </section>
+    <div class="comparison" id="indicator" aria-hidden="true">≅<sup>?</sup></div>
+    <section class="board right" id="panelH" aria-labelledby="headH">
+      <header class="board-head">
+        <h2 id="headH"><em>H</em><span data-en="Target">对照图</span></h2>
+        <span class="counts" id="statsH"></span>
+        <span class="overlay" hidden></span>
+        <div class="board-actions">
+          <button class="icon-btn" id="editH" data-tip="编辑 H 的边表|Edit H’s edge list"><i data-icon="pencil"></i></button>
+          <button class="icon-btn" id="expandH" data-tip="放大 H|Expand H"><i data-icon="expand"></i></button>
+        </div>
+      </header>
+      <div class="drawing" id="drawingH">
+        <svg viewBox="0 0 600 360" role="group" data-label="图 H 的顶点和边|Graph H, vertices and edges" id="graphH"></svg>
+        <div class="inspect" hidden></div>
+      </div>
+      <div class="controls ctl-h">
+        <label for="kind" class="kind-label" data-en="Build H">构造方式</label>
+        <div class="select wide">
+          <i data-icon="shuffle" id="kind-icon"></i>
+          <select id="kind" data-label="H 的构造方式|How to generate H">
+            <option value="shuffle" data-en="Random relabeling">随机重标号</option>
+            <option value="random" data-en="Independent sample">独立随机图</option>
+            <option value="count" data-en="Same edge count">同边数重抽</option>
+            <option value="switch" data-en="Degree-preserving switch">保度换边</option>
+            <option value="flip" data-en="Flip one edge">翻转一条边</option>
+            <option value="complement" data-en="Complement of G">G 的补图</option>
+            <option value="manual" data-en="Custom edge list">自定义边表</option>
+          </select>
+          <i data-icon="down"></i>
+        </div>
+        <div class="h-prob" hidden>
+          <label for="ph" class="math">p<sub>H</sub></label>
+          <input type="number" id="ph" min="0" max="1" step="any" value="0.21" inputmode="decimal" data-label="H 的边概率|Edge probability for H">
+        </div>
+        <button class="btn draw-btn" id="drawH" data-tip="保留 G，重新构造 H|Keep G and rebuild H"><i data-icon="refresh"></i><span data-en="Rebuild H">重建 H</span></button>
+      </div>
+    </section>
+  </div>
+  <section id="player" data-label="演示控制和说明|Playback and explanation">
+    <div class="transport">
+      <button id="play" class="btn primary"><i data-icon="play"></i><span data-en="Start">开始演示</span></button>
+      <div class="moves">
+        <button id="home" class="icon-btn" data-tip="回到开头 (Home)|Back to start (Home)"><i data-icon="restart"></i></button>
+        <button id="prev" class="icon-btn" data-tip="上一步 (←)|Previous step (←)"><i data-icon="prev"></i></button>
+        <button id="next" class="icon-btn" data-tip="下一步 (→)|Next step (→)"><i data-icon="next"></i></button>
+        <button id="end" class="icon-btn" data-tip="直接看结论 (End)|Jump to result (End)"><i data-icon="end"></i></button>
+      </div>
+      <div class="timeline">
+        <div class="track">
+          <div id="ticks"></div>
+          <input id="progress" type="range" min="0" max="1" step="1" value="0" data-label="回放进度|Playback progress">
+        </div>
+        <span id="number" dir="ltr">0 / 0</span>
+      </div>
+      <div class="select plain speed">
+        <select id="speed" data-tip="播放速度|Playback speed">
+          <option value="0.5">0.5×</option><option value="1" selected>1×</option>
+          <option value="1.5">1.5×</option><option value="2">2×</option><option value="4">4×</option>
+        </select>
+        <i data-icon="down"></i>
+      </div>
+      <div class="select plain route">
+        <i data-icon="route"></i>
+        <select id="route" data-tip="算法路线|Algorithm mode">
+          <option value="auto" data-en="Automatic">自动路线</option>
+          <option value="kernel" data-en="Kernel">核分解</option>
+          <option value="refine" data-en="Refinement">颜色细化</option>
+          <option value="paper" data-en="Paper cutoffs">论文阈值</option>
+        </select>
+        <i data-icon="down"></i>
+      </div>
+    </div>
+    <div class="caption">
+      <div class="step-text" aria-live="polite" aria-atomic="true">
+        <div id="subline"></div>
+        <h2 id="step-title"></h2>
+        <div id="explain"></div>
+      </div>
+      <div class="detail-actions">
+        <button id="result" class="btn" hidden><i data-icon="table"></i><span data-en="Evidence">查看证据</span></button>
+        <button id="steps" class="text-btn" aria-controls="guide-list"><i data-icon="list"></i><span data-en="Steps">查看步骤</span></button>
+      </div>
+    </div>
+    <div id="extra" hidden></div>
+    <div id="guide-list" hidden></div>
+  </section>
+  <footer>
+    <span><i data-icon="drag"></i><span data-en="Drag to reposition. Select a vertex to inspect its neighbors.">拖动顶点调整布局，点选顶点查看邻居。</span></span>
+    <span class="shortcuts"><kbd data-en="Space">空格</kbd><span data-en="Play / pause">播放或暂停</span><kbd>←</kbd><kbd>→</kbd><span data-en="Step">单步</span></span>
+  </footer>
+  <noscript>请启用 JavaScript。Enable JavaScript to run this demo.</noscript>
+</main>
+<dialog id="modal" aria-labelledby="modal-title">
+  <header><h2 id="modal-title"></h2><button class="icon-btn" id="close" data-tip="关闭|Close"><i data-icon="close"></i></button></header>
+  <div id="modal-body"></div>
+</dialog>
+<div id="toast" role="status" hidden></div>
+</body>
+</html>

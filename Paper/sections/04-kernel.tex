@@ -1,0 +1,277 @@
+\section{Naming the branch vertices of the 2-core}\label{sec:kernel}
+
+Consider a graph obtained by subdividing each edge of a multigraph and
+attaching a rooted tree at each resulting vertex. Once the original
+vertices have been ordered, a path can be described by its two endpoints
+and the sequence of trees along it. We will use this description twice.
+It gives a small relation to be canonized and it lets us recover an
+order of all the vertices afterwards.
+
+In Sections~\ref{sec:kernel}--\ref{sec:finish}, $G$ denotes the graph
+supplied to the procedures and $m$ its edge count. The probability
+estimates concern a sample from the stated law before the choice
+between the input and its complement. We account for this choice in
+Section~\ref{sec:time}.
+
+\subsection{The decomposition}
+
+% PP Pseudo-Proofs/kernel.md#kernel::def::core
+% PP Pseudo-Proofs/kernel.md#kernel::lem::decomposition
+For an integer $k\Ge1$ the $k$-core is the graph left by repeatedly
+deleting vertices of current degree less than $k$. Any set inducing
+minimum degree at least $k$ survives every deletion, so the final graph
+is unique. Write $C$ for the vertex set of the $2$-core.
+
+Every component outside $C$ is a tree with at most one edge to $C$.
+Indeed, a cycle would survive. With two edges to $C$, the path joining
+their exterior endpoints, together with the two edges, would enlarge
+the core. This argument also applies when the exterior endpoints
+coincide. A tree with no attachment is a free tree. At a core vertex
+regard the vertex itself and all the trees attached there as one tree
+rooted at that vertex.
+
+Recall that a branch vertex has degree at least three in $G[C]$.
+Set aside components of $G[C]$ that are cycles. In the remaining
+components replace each maximal path with internal vertices of core
+degree two by an edge between its branch endpoints. The endpoints may
+coincide. Direct edges between branch vertices remain. The resulting
+\emph{kernel} $J$ is a multigraph of minimum degree at least three
+if nonempty. Write $\Delta$ for its maximum degree, taking zero for
+the empty kernel and counting a loop twice.
+
+Degree counters and a queue give the core in $O(n+m)$ time.
+From each unused branch incidence follow the unique continuation at
+every vertex of degree two until the next branch incidence. Mark both
+ends of each traversed edge. This finds every suppressed path, including
+returning paths, up to reversal. The remaining core edges give the cycles.
+Searching the exterior finds the trees. This decomposition is preserved
+by every isomorphism.
+
+For each suppressed path we retain the trees rooted at its internal
+vertices in order. Figure~\ref{fig:paths} shows how reversing a kernel
+edge can change the order of these trees.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=.9cm,y=.78cm]
+  \node[gi root,label={[gi label]left:$x$}] (px) at (0,0) {};
+  \node[gi root,label={[gi label]right:$y$}] (py) at (4,0) {};
+  \node[gi point] (pt) at (2,1.25) {};
+  \node[gi point] (ptl) at (2,2.05) {};
+  \node[gi point] (pb) at (1.25,-1.2) {};
+  \node[gi point] (pc) at (2.75,-1.2) {};
+  \node[gi point] (pcl) at (2.75,-2) {};
+  \draw[gi edge] (px)--(py) (px)--(pt)--(py) (px)--(pb)--(pc)--(py);
+  \draw[gi edge,Copper] (pt)--(ptl) (pc)--(pcl);
+  \draw[gi arrow] (5.05,0)--(6.65,0);
+  \node[gi root,label={[gi label]left:$x$}] (qx) at (7.7,0) {};
+  \node[gi root,label={[gi label]right:$y$}] (qy) at (11.7,0) {};
+  \draw[gi edge] (qx)--(qy);
+  \draw[gi edge] (qx) .. controls (8.8,1.65) and (10.6,1.65) .. (qy);
+  \draw[gi edge] (qx) .. controls (8.8,-1.65) and (10.6,-1.65) .. (qy);
+  \node[gi label,above] at (9.7,1.25) {$(B)$};
+  \node[gi label,above] at (9.7,0) {$()$};
+  \node[gi label,below] at (9.7,-1.25) {$(A,B)$};
+\end{tikzpicture}
+\caption{The three paths from $x$ to $y$ become parallel edges.
+Here $A$ denotes a root alone and $B$ a root with one leaf.
+The direct edge has an empty word. Reading the lower path from $y$
+gives $(B,A)$.}
+\label{fig:paths}
+\end{figure}
+
+\subsection{Two tests}
+
+% PP Pseudo-Proofs/kernel.md#kernel::def::seeds
+Fix
+\begin{equation}\label{eq:radii}
+                      r=\ell^2,\qquad R=\ell^8.
+\end{equation}
+For each branch vertex count its neighbors of degree one in $G$ before
+peeling. Mark the vertex by one bit recording whether this count is
+positive. A candidate has at least $\ell^5$ such neighbors. The bit suffices
+for the comparison of local trees.
+
+A ball in $J$ is the rooted multigraph induced by the vertices within
+the stated distance of its center. In particular a tree ball has no
+loop or pair of parallel edges. The first test in
+Algorithm~\ref{alg:kernel} limits the total work for looking at balls.
+Among candidates with a tree ball of radius $3r$ we compare the rooted
+trees of radius $r$ with their vertex marks. A candidate of a type
+occurring just once in this comparison is a \emph{seed}. Order the
+seeds by type and give them consecutive names.
+The seeds supply invariant colors for the other branch vertices by
+Algorithm~\ref{alg:messages} below. A singleton color is one occurring
+just once in the kernel. Our second test limits the number of branch
+vertices whose color is not a singleton.
+
+% PP Pseudo-Proofs/kernel.md#kernel::def::trial
+\input{algorithms/02-kernel}
+
+We begin with the comparison of marked trees.
+
+% PP Pseudo-Proofs/records.md#records::lem::forest
+% PP Pseudo-Proofs/records.md#records::lem::necklaces
+\begin{lemma}\label{lem:trees}
+A forest of rooted trees with marks from a fixed finite alphabet can
+be ranked at its roots and traversed canonically in time linear in
+its size. The same bound holds for free trees and for cycles with
+rooted trees attached.
+\end{lemma}
+
+\begin{proof}
+Group the vertices of the rooted forest by depth from their respective
+roots. Starting at the deepest level, rank the mark of a vertex and
+the multiset of ranks of its children. At each depth use one common
+ranking for the whole level and save the ordered child lists.
+Lemma~\ref{lem:lists} charges the size of the level and the next deeper
+one. Induction shows that equal ranks at the same depth characterize
+isomorphic rooted subtrees. All roots occur at depth zero.
+Preorder traversal in child rank order is canonical since permuting
+equal children exchanges identical consecutive subtrees.
+
+In each free tree peel the leaves in simultaneous layers until one
+vertex or one edge remains. Use the last vertex as root, or subdivide
+the last edge by a specially marked root. Delete the artificial root
+from the resulting order and restore the edge. The layers are invariant
+and can be found by degree counters in linear time.
+
+For cycles, rank all attached rooted trees together. In each direction
+of a cycle take a least cyclic rotation of the word of ranks by the
+linear algorithm of \citet{Shiloach81}. Retain the smaller word and
+rank all the retained words by Lemma~\ref{lem:lists}. Equal minima give
+the same sequence of rooted tree types. Traverse the attached trees
+in the chosen cyclic order, retaining the root positions for the
+cycle edges. The total word length is the number of cycle vertices.
+\end{proof}
+
+\subsection{Two incoming messages}
+
+% PP Pseudo-Proofs/kernel.md#kernel::def::messages
+Each kernel edge, even a loop, gives two opposite arcs. A walk is
+nonbacktracking if no arc is followed immediately by its opposite.
+For each arc take the least pair
+\begin{equation*}
+                   (\text{walk length},\ \text{seed name})
+\end{equation*}
+in lexicographic order among nonbacktracking walks starting at a seed,
+ending with that arc and of length at most $R$. If there is no such
+walk the arc has no message. Each seed keeps its name. At each
+nonseed take the two least messages on distinct incoming arcs,
+or all messages if fewer arrive. Equal pairs on
+two arcs count twice. Use different tags for names and lists.
+
+\input{algorithms/03-messages}
+
+% PP Pseudo-Proofs/kernel.md#kernel::lem::queue
+\begin{lemma}\label{lem:queue}
+Algorithm~\ref{alg:messages} computes these invariant colors in $O(n+m)$
+time.
+\end{lemma}
+
+\begin{proof}
+The queue is ordered by length and, at equal length, by seed name.
+This holds at initialization. Processing one length in name order
+appends the next length in name order. A walk visiting a seed after
+its start and before its last arc can be shortened by starting at that
+seed. Its suffix remains nonbacktracking and has the same last arc.
+Thus at a seed the initial outgoing messages suffice.
+
+For any outgoing arc of a nonseed, only the opposite incoming arc
+is forbidden. The first arrival is thus best for every outgoing arc
+except its opposite. The next arrival on a different arc is best for
+the saved opposite. Each outgoing arc is used at most once by this
+rule, so successive arrivals are indeed on distinct arcs. No extension
+of length greater than $R$ is needed. Induction on length now proves
+that each reachable arc receives its minimum, since the last arc of
+a prefix determines which continuations are allowed. The order of
+tied arrivals can change the saved arc but cannot change any outgoing
+minimum or the list of pairs.
+
+Only a first arrival scans an entire adjacency list. The second takes
+constant time, and the queue has one insertion at most per arc.
+Rank the resulting lists by Lemma~\ref{lem:lists}, using $R=O(n)$
+and at most $n$ seed names.
+\end{proof}
+
+\subsection{Completing the order}
+
+% PP Pseudo-Proofs/kernel.md#kernel::prop::completion
+\begin{proposition}\label{prop:kernel}
+Algorithm~\ref{alg:kernel} takes $O(n+m)$ time on every input, including
+when it declines. Both tests are invariant. When it succeeds, it
+returns a canonical labeling.
+\end{proposition}
+
+\begin{proof}
+With no candidates the first test passes immediately. Otherwise
+multiply with a cap at $n+1$. Searching a ball of radius $3r$, including
+the boundary incidences needed to test for extra edges, costs
+$O((1+\Delta)^{3r+2})$. Use one visited array with a fresh timestamp
+per search. A failed first test avoids all searches. On passing, the
+total size of the searches and of the copies of trees to be ranked
+is $O(n)$. Lemmas~\ref{lem:trees} and~\ref{lem:queue} give the seed names
+and the kernel colors in linear time.
+
+Let $Q$ consist of the branch vertices with nonsingleton colors.
+Check its cardinality before ordering the vertices in it. The test
+against $2^{\ell^{10}}$ can compare bit lengths before forming the
+power, so no integer larger than $n+1$ is needed for this cutoff.
+Both checks depend only on invariant data. On passing, first order
+the branch vertices outside $Q$ by color.
+
+Rank the rooted trees at all core vertices together. For a path between
+distinct branch vertices record, in each direction, the word of rooted
+ranks of its internal vertices. For a returning path keep a single
+word, the smaller of the two directions. For each ordered pair of
+branch vertices group the corresponding words into a multiset. In
+particular a loop contributes to a diagonal pair. A pair with no
+connecting path in the decomposition gets the empty multiset.
+A direct edge contributes one occurrence of the empty word.
+
+Only nonempty multisets require records. Group by endpoints using
+counting passes and rank first the words and then the multisets by
+Lemma~\ref{lem:lists}. Each path contributes each internal vertex at
+most twice. The number of words and the total length are $O(n+m)$.
+Keep the rank dictionaries. During this grouping, set aside the records
+with both endpoints in $Q$, using local indices there.
+
+For a vertex in $Q$ use its kernel color, its rooted rank and its
+list of nonempty records to already ordered branch vertices, indexed
+by their positions in that order. The reverse words are determined by
+the forward ones. Obtain the lists by sorting just the nonempty records
+by vertex and position. Write each position and multiset rank as two
+consecutive entries, then rank the resulting tuples together.
+On $Q$ itself use the multiset ranks as ordered-pair colors, with a
+reserved value for the empty multiset. The only dense table needed has
+$|Q|^2$ entries. Since $|Q|\Le2^{\ell^{10}}$, building the table
+and applying Lemma~\ref{lem:exact} to append an order of $Q$ costs
+$n^{o(1)}$ by \eqref{eq:tiny}. This estimate applies even if the
+cutoff permits all branch vertices to enter $Q$.
+
+After all branch vertices, visit their attached trees in branch order,
+omitting the already listed roots. Orient nonloops from the smaller
+endpoint in the final order. Sort paths by their final endpoint numbers
+and then by word rank in the chosen direction using stable counting
+passes. Visit each internal vertex with its attached tree.
+Finally append the ordered cycle components and the free trees, in
+separate groups as in Lemma~\ref{lem:trees}. For an empty kernel only
+the last two groups remain.
+
+The records on the already ordered branch vertices are fixed by their
+invariant order. Isomorphisms preserve the rank dictionaries since each
+ranking acts on the same collection of values on isomorphic inputs.
+Together with these records and dictionaries, the labeled relation on
+$Q$ determines all path multisets and attached tree types. In particular,
+every color-preserving automorphism on $Q$ extends to an automorphism
+of $G$. Fix the other branch vertices, match paths of equal words
+between corresponding endpoints and use rooted isomorphisms on all
+matched trees. Keep the separate cycle components and free trees fixed.
+
+It follows that any order returned by \textsc{Exact} giving this labeled
+relation yields the same ordered graph. Ties in the restoration exchange
+pieces with the same internal records and attachments. Reversing a
+tied loop also leaves the sequence of tree types unchanged. Recording
+the original vertices as we visit them gives the required numbering
+within the linear bound.
+\end{proof}

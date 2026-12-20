@@ -1,0 +1,9 @@
+No errors detected in compressed data of Graph-Linear-measurements.zip.
+1.6M	Graph-Linear-measurements.zip
+PASS all unzipped content checksums
+PASS n=1024 c=3.0 sources=30, identical SHA-256 for the inputs and answers
+A  n=1024  c=3.0  id=1  isomorphic=true  route=kernel  saved certificate valid  identical output=true
+B  n=1024  c=3.0  id=1  isomorphic=false  route=kernel  saved certificate valid  identical output=true
+C  n=1024  c=3.0  id=1  isomorphic=false  route=kernel  saved certificate valid  identical output=true
+PASS formal  9720 valid timings, 108 cells, 72 paired ratios and all available mean / doubling intervals
+PASS restored inputs, answers, witness replay and formal statistics

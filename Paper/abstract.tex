@@ -1,0 +1,10 @@
+Given only two simple graphs $G,H$, our deterministic algorithm outputs
+a canonical copy of $G$ and its labeling, and either finds an isomorphism
+from $G$ to $H$ or reports that none exists.
+The algorithm reads the input lists and may stop reading $H$ on rejection.
+For $G\sim G(n,p)$ the worst running time over all $H$ of order $n$
+is $O(n+pn^2)$ word operations in expectation and with probability at
+least $1-\exp(-(\log n)^4)$, uniformly in $p$. This is linear in the
+number of vertices plus the expected number of edges of $G$.
+For $p=\Theta(1/n)$, even exact decision against an arbitrary second
+graph requires linear expected time.

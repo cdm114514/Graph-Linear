@@ -1,0 +1,41 @@
+% PP Pseudo-Proofs/kernel.md#kernel::def::trial
+% PP Pseudo-Proofs/kernel.md#kernel::prop::completion
+\begin{algorithm}[!htbp]
+\caption{Ordering the branch vertices}\label{alg:kernel}
+\Fn{\FKernel{$G$}}{
+  Find the $2$-core and retain the attached trees, free trees and cycle components\;
+  $J\gets$ the kernel obtained by suppressing degree-two paths\;
+  $A\gets\varnothing$\;
+  \ForEach{$v\in V(J)$}{
+    $t\gets$ the number of leaf neighbors of $v$ in $G$ before peeling\;
+    Mark $v$ if and only if $t>0$\;
+    \lIf{$t\Ge\ell^5$}{insert $v$ into $A$}
+  }
+  \lIf{\FCheck{$|A|(1+\Delta)^{3r+2}>n$}}{\KwRet{$\bot$}}
+  \ForEach{$v\in A$}{
+    \If{the radius-$3r$ ball at $v$ in $J$ is a tree}{
+      Retain $v$ and its marked radius-$r$ tree\;
+    }
+  }
+  Rank the retained trees by rooted type\;
+  $S\gets$ the retained candidates of unique type, named in rank order\;
+  $c\gets$ \FMessages{$J,S,R$}\;
+  $Q\gets\{v\in V(J): c(v)\text{ occurs more than once}\}$\;
+  \lIf{\FCheck{$|Q|$} $>2^{\ell^{10}}$}{\KwRet{$\bot$}}
+  Order $V(J)\setminus Q$ by color and rank the trees at all core vertices\;
+  \ForEach{kernel edge from $x$ to $y$}{
+    $w\gets$ the word of tree ranks along the interior of its path from $x$ to $y$\;
+    \eIf{$x=y$}{
+      Record the smaller of $w$ and its reversal at $(x,x)$\;
+    }{
+      Record $w$ at $(x,y)$ and its reversal at $(y,x)$\;
+    }
+  }
+  Group words by ordered endpoint pair and rank the nonempty multisets by content\;
+  Color each $v\in Q$ by $c(v)$, its tree rank and its records to ordered vertices\;
+  Color each pair in $Q$ by its multiset rank, reserving a rank for no paths\;
+  Append the order from \FExact{the colored relation on $Q$}\;
+  Restore the paths, trees and cycles in record order\;
+  \KwRet the resulting numbering\;
+}
+\end{algorithm}

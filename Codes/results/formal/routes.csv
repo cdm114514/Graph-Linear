@@ -1,0 +1,155 @@
+format,n,c,group,g_route,g_decline,h_route,h_decline,rejected_by,pairs,total,share
+words,1024,0.5,A,kernel,,kernel,,,30,30,1.0
+words,2048,0.5,A,kernel,,kernel,,,30,30,1.0
+words,4096,0.5,A,kernel,,kernel,,,30,30,1.0
+words,8192,0.5,A,kernel,,kernel,,,30,30,1.0
+words,16384,0.5,A,kernel,,kernel,,,30,30,1.0
+words,32768,0.5,A,kernel,,kernel,,,30,30,1.0
+words,65536,0.5,A,kernel,,kernel,,,30,30,1.0
+words,131072,0.5,A,kernel,,kernel,,,30,30,1.0
+words,262144,0.5,A,kernel,,kernel,,,30,30,1.0
+words,1024,0.5,B,kernel,,kernel,,canonical edges,30,30,1.0
+words,2048,0.5,B,kernel,,kernel,,canonical edges,30,30,1.0
+words,4096,0.5,B,kernel,,kernel,,canonical edges,30,30,1.0
+words,8192,0.5,B,kernel,,kernel,,canonical edges,30,30,1.0
+words,16384,0.5,B,kernel,,kernel,,canonical edges,30,30,1.0
+words,32768,0.5,B,kernel,,kernel,,canonical edges,30,30,1.0
+words,65536,0.5,B,kernel,,kernel,,canonical edges,30,30,1.0
+words,131072,0.5,B,kernel,,kernel,,canonical edges,30,30,1.0
+words,262144,0.5,B,kernel,,kernel,,canonical edges,30,30,1.0
+words,1024,0.5,C,kernel,,none,,degree histogram,2,30,0.06666666666666667
+words,1024,0.5,C,kernel,,none,,order and size,28,30,0.9333333333333333
+words,2048,0.5,C,kernel,,none,,order and size,30,30,1.0
+words,4096,0.5,C,kernel,,none,,order and size,30,30,1.0
+words,8192,0.5,C,kernel,,none,,order and size,30,30,1.0
+words,16384,0.5,C,kernel,,none,,order and size,30,30,1.0
+words,32768,0.5,C,kernel,,none,,order and size,30,30,1.0
+words,65536,0.5,C,kernel,,none,,order and size,30,30,1.0
+words,131072,0.5,C,kernel,,none,,order and size,30,30,1.0
+words,262144,0.5,C,kernel,,none,,order and size,30,30,1.0
+words,1024,1.0,A,kernel,,kernel,,,30,30,1.0
+words,2048,1.0,A,kernel,,kernel,,,30,30,1.0
+words,4096,1.0,A,kernel,,kernel,,,30,30,1.0
+words,8192,1.0,A,kernel,,kernel,,,30,30,1.0
+words,16384,1.0,A,kernel,,kernel,,,30,30,1.0
+words,32768,1.0,A,kernel,,kernel,,,30,30,1.0
+words,65536,1.0,A,kernel,,kernel,,,30,30,1.0
+words,131072,1.0,A,kernel,,kernel,,,30,30,1.0
+words,262144,1.0,A,kernel,,kernel,,,30,30,1.0
+words,1024,1.0,B,kernel,,kernel,,canonical edges,27,30,0.9
+words,1024,1.0,B,kernel,,none,,kernel sizes,3,30,0.1
+words,2048,1.0,B,kernel,,kernel,,canonical edges,29,30,0.9666666666666667
+words,2048,1.0,B,kernel,,none,,kernel sizes,1,30,0.03333333333333333
+words,4096,1.0,B,kernel,,kernel,,canonical edges,30,30,1.0
+words,8192,1.0,B,kernel,,kernel,,canonical edges,30,30,1.0
+words,16384,1.0,B,kernel,,kernel,,canonical edges,30,30,1.0
+words,32768,1.0,B,kernel,,kernel,,canonical edges,29,30,0.9666666666666667
+words,32768,1.0,B,kernel,,none,,kernel sizes,1,30,0.03333333333333333
+words,65536,1.0,B,kernel,,kernel,,canonical edges,30,30,1.0
+words,131072,1.0,B,kernel,,kernel,,canonical edges,30,30,1.0
+words,262144,1.0,B,kernel,,kernel,,canonical edges,30,30,1.0
+words,1024,1.0,C,kernel,,none,,degree histogram,1,30,0.03333333333333333
+words,1024,1.0,C,kernel,,none,,order and size,29,30,0.9666666666666667
+words,2048,1.0,C,kernel,,none,,degree histogram,1,30,0.03333333333333333
+words,2048,1.0,C,kernel,,none,,order and size,29,30,0.9666666666666667
+words,4096,1.0,C,kernel,,none,,order and size,30,30,1.0
+words,8192,1.0,C,kernel,,none,,order and size,30,30,1.0
+words,16384,1.0,C,kernel,,none,,order and size,30,30,1.0
+words,32768,1.0,C,kernel,,none,,order and size,30,30,1.0
+words,65536,1.0,C,kernel,,none,,order and size,30,30,1.0
+words,131072,1.0,C,kernel,,none,,order and size,30,30,1.0
+words,262144,1.0,C,kernel,,none,,order and size,30,30,1.0
+words,1024,3.0,A,kernel,,kernel,,,18,30,0.6
+words,1024,3.0,A,refine,unresolved kernel,refine,unresolved kernel,,12,30,0.4
+words,2048,3.0,A,kernel,,kernel,,,22,30,0.7333333333333333
+words,2048,3.0,A,refine,unresolved kernel,refine,unresolved kernel,,8,30,0.26666666666666666
+words,4096,3.0,A,kernel,,kernel,,,30,30,1.0
+words,8192,3.0,A,kernel,,kernel,,,30,30,1.0
+words,16384,3.0,A,kernel,,kernel,,,30,30,1.0
+words,32768,3.0,A,kernel,,kernel,,,30,30,1.0
+words,65536,3.0,A,kernel,,kernel,,,30,30,1.0
+words,131072,3.0,A,kernel,,kernel,,,30,30,1.0
+words,262144,3.0,A,kernel,,kernel,,,30,30,1.0
+words,1024,3.0,B,kernel,,kernel,,canonical edges,10,30,0.3333333333333333
+words,1024,3.0,B,kernel,,none,,kernel names,5,30,0.16666666666666666
+words,1024,3.0,B,kernel,,none,,kernel sizes,3,30,0.1
+words,1024,3.0,B,refine,unresolved kernel,none,,kernel names,8,30,0.26666666666666666
+words,1024,3.0,B,refine,unresolved kernel,none,,kernel sizes,2,30,0.06666666666666667
+words,1024,3.0,B,refine,unresolved kernel,refine,unresolved kernel,two rounds,2,30,0.06666666666666667
+words,2048,3.0,B,kernel,,kernel,,canonical edges,9,30,0.3
+words,2048,3.0,B,kernel,,none,,kernel names,8,30,0.26666666666666666
+words,2048,3.0,B,kernel,,none,,kernel sizes,5,30,0.16666666666666666
+words,2048,3.0,B,refine,unresolved kernel,none,,kernel names,4,30,0.13333333333333333
+words,2048,3.0,B,refine,unresolved kernel,none,,kernel sizes,2,30,0.06666666666666667
+words,2048,3.0,B,refine,unresolved kernel,refine,unresolved kernel,two rounds,2,30,0.06666666666666667
+words,4096,3.0,B,kernel,,kernel,,canonical edges,12,30,0.4
+words,4096,3.0,B,kernel,,none,,kernel names,17,30,0.5666666666666667
+words,4096,3.0,B,kernel,,none,,kernel sizes,1,30,0.03333333333333333
+words,8192,3.0,B,kernel,,kernel,,canonical edges,18,30,0.6
+words,8192,3.0,B,kernel,,none,,kernel names,6,30,0.2
+words,8192,3.0,B,kernel,,none,,kernel sizes,6,30,0.2
+words,16384,3.0,B,kernel,,kernel,,canonical edges,21,30,0.7
+words,16384,3.0,B,kernel,,none,,kernel names,2,30,0.06666666666666667
+words,16384,3.0,B,kernel,,none,,kernel sizes,7,30,0.23333333333333334
+words,32768,3.0,B,kernel,,kernel,,canonical edges,18,30,0.6
+words,32768,3.0,B,kernel,,none,,kernel names,6,30,0.2
+words,32768,3.0,B,kernel,,none,,kernel sizes,6,30,0.2
+words,65536,3.0,B,kernel,,kernel,,canonical edges,18,30,0.6
+words,65536,3.0,B,kernel,,none,,kernel names,6,30,0.2
+words,65536,3.0,B,kernel,,none,,kernel sizes,6,30,0.2
+words,131072,3.0,B,kernel,,kernel,,canonical edges,18,30,0.6
+words,131072,3.0,B,kernel,,none,,kernel names,8,30,0.26666666666666666
+words,131072,3.0,B,kernel,,none,,kernel sizes,4,30,0.13333333333333333
+words,262144,3.0,B,kernel,,kernel,,canonical edges,17,30,0.5666666666666667
+words,262144,3.0,B,kernel,,none,,kernel names,5,30,0.16666666666666666
+words,262144,3.0,B,kernel,,none,,kernel sizes,8,30,0.26666666666666666
+words,1024,3.0,C,kernel,,none,,order and size,18,30,0.6
+words,1024,3.0,C,refine,unresolved kernel,none,,order and size,12,30,0.4
+words,2048,3.0,C,kernel,,none,,order and size,22,30,0.7333333333333333
+words,2048,3.0,C,refine,unresolved kernel,none,,order and size,8,30,0.26666666666666666
+words,4096,3.0,C,kernel,,none,,order and size,30,30,1.0
+words,8192,3.0,C,kernel,,none,,order and size,30,30,1.0
+words,16384,3.0,C,kernel,,none,,order and size,30,30,1.0
+words,32768,3.0,C,kernel,,none,,order and size,30,30,1.0
+words,65536,3.0,C,kernel,,none,,order and size,30,30,1.0
+words,131072,3.0,C,kernel,,none,,order and size,30,30,1.0
+words,262144,3.0,C,kernel,,none,,order and size,30,30,1.0
+words,1024,6.0,A,refine,unresolved kernel,refine,unresolved kernel,,30,30,1.0
+words,2048,6.0,A,refine,unresolved kernel,refine,unresolved kernel,,30,30,1.0
+words,4096,6.0,A,refine,unresolved kernel,refine,unresolved kernel,,30,30,1.0
+words,8192,6.0,A,refine,unresolved kernel,refine,unresolved kernel,,30,30,1.0
+words,16384,6.0,A,refine,unresolved kernel,refine,unresolved kernel,,30,30,1.0
+words,32768,6.0,A,refine,unresolved kernel,refine,unresolved kernel,,30,30,1.0
+words,65536,6.0,A,refine,unresolved kernel,refine,unresolved kernel,,30,30,1.0
+words,131072,6.0,A,refine,unresolved kernel,refine,unresolved kernel,,30,30,1.0
+words,262144,6.0,A,kernel,,kernel,,,30,30,1.0
+words,1024,6.0,B,refine,unresolved kernel,refine,unresolved kernel,canonical edges,10,30,0.3333333333333333
+words,1024,6.0,B,refine,unresolved kernel,refine,unresolved kernel,two rounds,20,30,0.6666666666666666
+words,2048,6.0,B,refine,unresolved kernel,none,,kernel names,5,30,0.16666666666666666
+words,2048,6.0,B,refine,unresolved kernel,refine,unresolved kernel,canonical edges,3,30,0.1
+words,2048,6.0,B,refine,unresolved kernel,refine,unresolved kernel,two rounds,22,30,0.7333333333333333
+words,4096,6.0,B,refine,unresolved kernel,none,,kernel names,19,30,0.6333333333333333
+words,4096,6.0,B,refine,unresolved kernel,refine,unresolved kernel,canonical edges,2,30,0.06666666666666667
+words,4096,6.0,B,refine,unresolved kernel,refine,unresolved kernel,two rounds,9,30,0.3
+words,8192,6.0,B,refine,unresolved kernel,none,,kernel names,17,30,0.5666666666666667
+words,8192,6.0,B,refine,unresolved kernel,refine,unresolved kernel,two rounds,13,30,0.43333333333333335
+words,16384,6.0,B,refine,unresolved kernel,none,,kernel names,24,30,0.8
+words,16384,6.0,B,refine,unresolved kernel,refine,unresolved kernel,two rounds,6,30,0.2
+words,32768,6.0,B,refine,unresolved kernel,none,,kernel names,23,30,0.7666666666666667
+words,32768,6.0,B,refine,unresolved kernel,refine,unresolved kernel,two rounds,7,30,0.23333333333333334
+words,65536,6.0,B,refine,unresolved kernel,none,,kernel names,11,30,0.36666666666666664
+words,65536,6.0,B,refine,unresolved kernel,refine,unresolved kernel,canonical edges,2,30,0.06666666666666667
+words,65536,6.0,B,refine,unresolved kernel,refine,unresolved kernel,two rounds,17,30,0.5666666666666667
+words,131072,6.0,B,refine,unresolved kernel,none,,kernel names,8,30,0.26666666666666666
+words,131072,6.0,B,refine,unresolved kernel,refine,unresolved kernel,two rounds,22,30,0.7333333333333333
+words,262144,6.0,B,kernel,,kernel,,canonical edges,22,30,0.7333333333333333
+words,262144,6.0,B,kernel,,none,,kernel names,8,30,0.26666666666666666
+words,1024,6.0,C,refine,unresolved kernel,none,,order and size,30,30,1.0
+words,2048,6.0,C,refine,unresolved kernel,none,,order and size,30,30,1.0
+words,4096,6.0,C,refine,unresolved kernel,none,,order and size,30,30,1.0
+words,8192,6.0,C,refine,unresolved kernel,none,,order and size,30,30,1.0
+words,16384,6.0,C,refine,unresolved kernel,none,,order and size,30,30,1.0
+words,32768,6.0,C,refine,unresolved kernel,none,,order and size,30,30,1.0
+words,65536,6.0,C,refine,unresolved kernel,none,,order and size,30,30,1.0
+words,131072,6.0,C,refine,unresolved kernel,none,,order and size,30,30,1.0
+words,262144,6.0,C,kernel,,none,,order and size,30,30,1.0

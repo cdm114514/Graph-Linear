@@ -1,0 +1,58 @@
+\section{Two independent random graphs}\label{sec:independent}
+
+% PP Pseudo-Proofs/optimality.md#optimality::def::independent
+Here $G$ and $H$ are independent samples from $G(n,p)$ and we require
+only an exact decision. The algorithm must be correct on every pair.
+We maximize over the two edge orders for each pair before taking the
+expectation over both graphs. There is no supplied degree information.
+
+% PP Pseudo-Proofs/optimality.md#optimality::thm::independent
+% PP Pseudo-Proofs/optimality.md#optimality::cor::stream
+\begin{proposition}\label{prop:independent}
+Suppose $p=\Theta(1/n)$. For unordered edge arrays with random access
+and headers giving just the vertex and edge counts, the optimal expected
+time is $\Theta(\sqrt n)$. For sequential edge streams with just $n$
+in the header and the length revealed only at the end marker, it is
+$\Theta(n)$.
+\end{proposition}
+
+\begin{proof}
+Write $r_j=\Pr(m=j)$ for the edge count of $G$. The binomial point
+bound of Lemma~\ref{lem:tails} gives $\max_j r_j=O(1/\sqrt n)$.
+The variance is $O(n)$, so an interval of $O(\sqrt n)$ integers carries
+probability at least $1/2$. By independence and Cauchy--Schwarz on
+that interval,
+\begin{equation*}
+        \Pr\bigl(m=|E(H)|\bigr)=\sum_j r_j^2=\Theta(1/\sqrt n).
+\end{equation*}
+Reject unequal header counts. Otherwise use
+Theorem~\ref{thm:main}. Given $G$, the counts agree with probability
+$r_m$. The extra work is at most $\sup_{H'}T(G,H')$, giving
+expected time at most
+\begin{equation*}
+        O(1)+\max_j r_j\,\mathbb E_{G\sim G(n,p)}
+                  \biggl[\sup_{H'}T(G,H')\biggr]=O(\sqrt n).
+\end{equation*}
+
+By Lemma~\ref{lem:paths}, equality of counts together with at least
+$\eta n$ six-vertex path components in $G$ has probability
+$\Omega(1/\sqrt n)$, since the probability of too few paths is only
+$O(1/n)$. On this event $m\Ge5\eta n$. Suppose fewer than
+$\eta n$ edge entries in total have been read. The union of the observed
+edge sets extends to a common set of $m$ edges. Fill the unprobed slots
+of each array with the missing edges of this set. This gives an
+isomorphic pair, so the test cannot reject. It cannot accept either.
+If the actual pair is isomorphic, changing an untouched path in $G$
+as in Figure~\ref{fig:switch} destroys isomorphism without affecting
+the observations. If the pair is already nonisomorphic, acceptance
+is incorrect. Thus the test needs at least $\eta n$ probes on this
+event, proving the first lower bound.
+
+For sequential streams, both graphs have at least $5\eta n$ edges
+with probability tending to one. Until $\eta n$ probes have been made,
+neither end marker has been reached. The two prefixes can be completed
+to their union, or one can add a further unseen edge to just one
+completion. Both answers are possible. This gives the linear lower
+bound. The single-pass input algorithm of Theorem~\ref{thm:main}
+gives the upper bound.
+\end{proof}

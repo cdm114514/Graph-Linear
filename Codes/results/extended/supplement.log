@@ -1,0 +1,71 @@
+Julia 1.13.5, stage=formal, added grid=[(1048576, 2), (524288, 6), (1048576, 6), (524288, 12), (1048576, 12), (1048576, 1), (524288, 1), (524288, 2)], warming up
+2026-12-20T01:01:22.121  formal  1/8  n=1048576  c=1.0  samples=30  seconds=246.19  total=246.21  peak_MiB=1493
+
+[1953844] signal 2: Interrupt
+in expression starting at /data/projects/Graph-Linear/Codes/extend.jl:42
+< at ./int.jl:83 [inlined]
+> at ./operators.jl:425 [inlined]
+_sort! at ./sort.jl:845
+_sort! at ./sort.jl:802 [inlined]
+_sort! at ./sort.jl:749 [inlined]
+_sort! at ./sort.jl:688 [inlined]
+_sort! at ./sort.jl:563 [inlined]
+_sort! at ./sort.jl:1594 [inlined]
+#sort!#24 at ./sort.jl:1741 [inlined]
+sort! at ./sort.jl:1734 [inlined]
+check_rows! at /data/projects/Graph-Linear/Codes/src/graphs.jl:25
+Graph at /data/projects/Graph-Linear/Codes/src/graphs.jl:63
+Graph at /data/projects/Graph-Linear/Codes/src/samples.jl:17 [inlined]
+run_pair at /data/projects/Graph-Linear/Codes/src/measure.jl:10 [inlined]
+#run_batch##0 at ./none (unknown line) [inlined]
+iterate at ./generator.jl:48 [inlined]
+collect at ./array.jl:828
+run_batch at /data/projects/Graph-Linear/Codes/src/measure.jl:18
+macro expansion at ./timing.jl:699 [inlined]
+measure at /data/projects/Graph-Linear/Codes/src/measure.jl:19
+run_measurements! at /data/projects/Graph-Linear/Codes/src/measure.jl:86
+unknown function (ip: 0x7f0c2c8d6a3e) at (unknown file)
+one_sample! at /data/projects/Graph-Linear/Codes/benchmark.jl:104
+#run_grid!##6 at /data/projects/Graph-Linear/Codes/benchmark.jl:125
+unknown function (ip: 0x7f0c2c8d0fd4) at (unknown file)
+#open#324 at ./io.jl:429 [inlined]
+open at ./io.jl:426 [inlined]
+#run_grid!##4 at /data/projects/Graph-Linear/Codes/benchmark.jl:121
+#open#324 at ./io.jl:429 [inlined]
+open at ./io.jl:426 [inlined]
+#run_grid!##2 at /data/projects/Graph-Linear/Codes/benchmark.jl:120
+#open#324 at ./io.jl:429 [inlined]
+open at ./io.jl:426 [inlined]
+#run_grid!##0 at /data/projects/Graph-Linear/Codes/benchmark.jl:114
+#open#324 at ./io.jl:429 [inlined]
+open at ./io.jl:426 [inlined]
+run_grid! at /data/projects/Graph-Linear/Codes/benchmark.jl:112
+extension at /data/projects/Graph-Linear/Codes/extend.jl:39
+unknown function (ip: 0x7f0c2c8716f6) at (unknown file)
+jl_apply at /cache/build/linux-amdci5-3/julialang/julia-ci/src/julia.h:2319 [inlined]
+do_call at /cache/build/linux-amdci5-3/julialang/julia-ci/src/interpreter.c:123
+eval_value at /cache/build/linux-amdci5-3/julialang/julia-ci/src/interpreter.c:243
+eval_stmt_value at /cache/build/linux-amdci5-3/julialang/julia-ci/src/interpreter.c:194 [inlined]
+eval_body at /cache/build/linux-amdci5-3/julialang/julia-ci/src/interpreter.c:679
+jl_interpret_toplevel_thunk at /cache/build/linux-amdci5-3/julialang/julia-ci/src/interpreter.c:884
+jl_toplevel_eval_flex at /cache/build/linux-amdci5-3/julialang/julia-ci/src/toplevel.c:742
+jl_eval_toplevel_stmts at /cache/build/linux-amdci5-3/julialang/julia-ci/src/toplevel.c:585
+jl_toplevel_eval_flex at /cache/build/linux-amdci5-3/julialang/julia-ci/src/toplevel.c:683
+ijl_toplevel_eval at /cache/build/linux-amdci5-3/julialang/julia-ci/src/toplevel.c:754
+ijl_toplevel_eval_in at /cache/build/linux-amdci5-3/julialang/julia-ci/src/toplevel.c:799
+eval at ./boot.jl:489
+include_string at ./loading.jl:3091
+_include at ./loading.jl:3151
+include at ./Base.jl:309
+exec_options at ./client.jl:344
+_start at ./client.jl:577
+jfptr__start_41293.1 at /home/xuda/.julia/juliaup/julia-1.13.5+0.x64.linux.gnu/lib/julia/sys.so (unknown line)
+jl_apply at /cache/build/linux-amdci5-3/julialang/julia-ci/src/julia.h:2319 [inlined]
+true_main at /cache/build/linux-amdci5-3/julialang/julia-ci/src/jlapi.c:985
+jl_repl_entrypoint at /cache/build/linux-amdci5-3/julialang/julia-ci/src/jlapi.c:1152
+main at /cache/build/linux-amdci5-3/julialang/julia-ci/cli/loader_exe.c:58
+unknown function (ip: 0x7f0c41827780) at /usr/lib/libc.so.6
+__libc_start_main at /usr/lib/libc.so.6 (unknown line)
+unknown function (ip: 0x4010b8) at /workspace/srcdir/glibc-2.17/csu/../sysdeps/x86_64/start.S
+unknown function (ip: (nil)) at (unknown file)
+Allocations: 3702520287 (Pool: 3702519934; Big: 353); GC: 1255

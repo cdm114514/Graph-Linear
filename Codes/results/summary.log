@@ -1,0 +1,3 @@
+pilot: 48 sources, 288 pair/format results, 864 valid measurements, 0 JIT retries, 0 missing, 864 calls
+preflight: 8 sources, 24 pair/format results, 24 valid measurements, 0 JIT retries, 0 missing, 24 calls
+formal: 1080 sources, 3240 pair/format results, 9720 valid measurements, 0 JIT retries, 0 missing, 138780 calls

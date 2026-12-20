@@ -1,0 +1,3 @@
+PASS pilot  864 valid timings, 96 cells, 64 paired ratios and all available mean / doubling intervals
+PASS preflight  24 valid timings, 24 cells, 16 paired ratios and all available mean / doubling intervals
+PASS formal  9720 valid timings, 108 cells, 72 paired ratios and all available mean / doubling intervals

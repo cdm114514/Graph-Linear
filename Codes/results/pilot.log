@@ -1,0 +1,17 @@
+Julia 1.13.5, stage=pilot, grid=16, warming up
+2026-12-20T00:27:04.852  pilot  1/16  n=4096  c=0.5  samples=3  seconds=0.43  total=0.45  peak_MiB=499
+2026-12-20T00:27:04.918  pilot  2/16  n=1024  c=1.0  samples=3  seconds=0.02  total=0.52  peak_MiB=499
+2026-12-20T00:27:05.984  pilot  3/16  n=16384  c=3.0  samples=3  seconds=1.07  total=1.58  peak_MiB=512
+2026-12-20T00:27:06.077  pilot  4/16  n=1024  c=6.0  samples=3  seconds=0.09  total=1.68  peak_MiB=512
+2026-12-20T00:27:06.177  pilot  5/16  n=4096  c=1.0  samples=3  seconds=0.1  total=1.78  peak_MiB=512
+2026-12-20T00:27:06.431  pilot  6/16  n=4096  c=3.0  samples=3  seconds=0.25  total=2.03  peak_MiB=512
+2026-12-20T00:27:06.875  pilot  7/16  n=4096  c=6.0  samples=3  seconds=0.44  total=2.48  peak_MiB=512
+2026-12-20T00:27:06.939  pilot  8/16  n=1024  c=3.0  samples=3  seconds=0.06  total=2.54  peak_MiB=512
+2026-12-20T00:27:07.268  pilot  9/16  n=16384  c=0.5  samples=3  seconds=0.33  total=2.87  peak_MiB=515
+2026-12-20T00:27:07.284  pilot  10/16  n=1024  c=0.5  samples=3  seconds=0.02  total=2.88  peak_MiB=515
+2026-12-20T00:27:08.799  pilot  11/16  n=65536  c=0.5  samples=3  seconds=1.52  total=4.4  peak_MiB=585
+2026-12-20T00:27:10.796  pilot  12/16  n=16384  c=6.0  samples=3  seconds=2.0  total=6.4  peak_MiB=585
+2026-12-20T00:27:20.750  pilot  13/16  n=65536  c=6.0  samples=3  seconds=9.95  total=16.35  peak_MiB=672
+2026-12-20T00:27:22.805  pilot  14/16  n=65536  c=1.0  samples=3  seconds=2.05  total=18.41  peak_MiB=672
+2026-12-20T00:27:23.260  pilot  15/16  n=16384  c=1.0  samples=3  seconds=0.46  total=18.86  peak_MiB=672
+2026-12-20T00:27:28.289  pilot  16/16  n=65536  c=3.0  samples=3  seconds=5.03  total=23.89  peak_MiB=672

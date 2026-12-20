@@ -1,0 +1,55 @@
+# Private notes and drafts. Keep the prototype and examples linked in the guides.
+/.work/*
+!/.work/ALGORITHM.md
+!/.work/algorithm/
+!/.work/examples/
+!/.work/tests/
+/Paper/plan.tex
+
+# Large local experiment data. Retain seeds, timings, checksums and the
+# compact reproduction archive. See Codes/README.md for restoration.
+/Codes/**/*.bin
+/Codes/restored-cell*/
+/Codes/exported-example*/
+/Codes/rerun*/
+/Codes/new-figures/
+*.zip
+!/Codes/results/Graph-Linear-measurements.zip
+*.tar.gz
+
+# LaTeX intermediates. Keep the manuscript and figure PDFs.
+/Paper/**/*.aux
+/Paper/**/*.bbl
+/Paper/**/*.blg
+/Paper/**/*.fdb_latexmk
+/Paper/**/*.fls
+/Paper/**/*.log
+/Paper/**/*.out
+/Paper/**/*.synctex*
+/Paper/**/*.thm
+/Paper/**/*.toc
+/Paper/**/*.lof
+/Paper/**/*.lot
+/Paper/**/*.bcf
+/Paper/**/*.run.xml
+/Paper/**/*.dvi
+/Paper/**/*.xdv
+/Paper/build/
+
+# Local dependencies and tools. Keep Algorithm/engine.js for offline use.
+node_modules/
+__pycache__/
+*.py[cod]
+*.ji
+*.tsbuildinfo
+.venv/
+.env
+.env.*
+!.env.example
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+*~
+*.swp
+*.swo

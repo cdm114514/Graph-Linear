@@ -1,0 +1,9 @@
+Julia 1.13.5, stage=preflight, added grid=[(524288, 2), (524288, 1), (524288, 12), (524288, 6), (1048576, 12), (1048576, 6), (1048576, 1), (1048576, 2)], warming up
+2026-12-20T00:56:28.417  preflight  1/8  n=524288  c=1.0  samples=1  seconds=1.71  total=1.73  peak_MiB=764
+2026-12-20T00:56:29.400  preflight  2/8  n=524288  c=0.5  samples=1  seconds=0.94  total=2.72  peak_MiB=827
+2026-12-20T00:56:33.369  preflight  3/8  n=524288  c=6.0  samples=1  seconds=3.97  total=6.69  peak_MiB=1400
+2026-12-20T00:56:36.368  preflight  4/8  n=524288  c=3.0  samples=1  seconds=3.0  total=9.68  peak_MiB=1474
+2026-12-20T00:56:45.920  preflight  5/8  n=1048576  c=6.0  samples=1  seconds=9.55  total=19.24  peak_MiB=2143
+2026-12-20T00:56:52.133  preflight  6/8  n=1048576  c=3.0  samples=1  seconds=6.21  total=25.45  peak_MiB=2143
+2026-12-20T00:56:54.498  preflight  7/8  n=1048576  c=0.5  samples=1  seconds=2.36  total=27.81  peak_MiB=2143
+2026-12-20T00:56:57.627  preflight  8/8  n=1048576  c=1.0  samples=1  seconds=3.13  total=30.94  peak_MiB=2143
