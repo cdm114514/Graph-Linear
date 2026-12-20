@@ -1,31 +1,30 @@
 \section{Two models for graph isomorphism}\label{sec:intro}
 
-How long does it take to compare a random graph $G$ with an arbitrary
-graph $H$, possibly a relabeling of $G$? We give a deterministic
-algorithm whose expected time matches the expected length of its
-output up to a constant factor. In the first model all pairs have the
-same probability of being an edge. In the second a fixed graph
-prescribes one of two probabilities for each pair.
+How quickly can we compare a random graph $G$ with any $H$, even a
+relabeling of $G$? Our expected time matches the expected output length
+in words up to a constant factor. We first treat a common edge probability,
+then two probabilities prescribed by a fixed graph.
 
 \subsection{The two theorems}
 
 % PP Pseudo-Proofs/model.md#model::def::input
 % PP Pseudo-Proofs/model.md#model::def::canonical
 The inputs are simple undirected graphs on $[n]=\{0,\ldots,n-1\}$.
-An isomorphism $G\to H$ is a permutation of $[n]$ preserving adjacency
-and nonadjacency. A canonical labeling of $G$ gives a numbering by
-$[n]$ and the sorted list of edges in that numbering. Isomorphic graphs
-must give the same list, though the numbering need not be unique.
+An isomorphism is a permutation preserving adjacency and nonadjacency.
+A canonical labeling numbers the vertices by $[n]$ so that isomorphic
+graphs give the same sorted edge list. The numbering need not be unique.
 
-We allow an unordered edge list or neighbor lists in vertex order with
-arbitrary order within each list. We assume valid inputs, with $n$
-given and lengths or end markers delimiting the lists. We count from
-the raw lists, including all preparation and writing one image per
+Each input gives $n$ and either an unordered edge list or neighbor
+lists in vertex order, with arbitrary order within each list. Lengths
+or end markers delimit the lists. We assume valid inputs. We charge
+for reading the raw lists, all preprocessing and writing one image per
 vertex and one record per edge. We may stop reading $H$ on rejection.
-Operations on words of $O(\log(n+2))$ bits, long enough for polynomially
-bounded indices, cost one step. The general canonization subroutine
-may also use a sequential work tape at bit cost. Logarithms have base
-two unless written $\ln$.
+
+We use a deterministic \emph{word RAM} with $O(\log(n+2))$ bits per
+word, enough for polynomially bounded indices. Each word access,
+comparison or elementary arithmetic operation on indices costs one step.
+General canonization may also use a sequential work tape at bit cost.
+Logarithms have base two unless written $\ln$.
 
 % PP Pseudo-Proofs/model.md#model::def::cost
 % PP Pseudo-Proofs/model.md#model::def::laws
@@ -36,9 +35,9 @@ independently with probability $p$.
 
 % PP Pseudo-Proofs/linear.md#linear::thm::uniform
 \begin{maintheorem}[Binomial random graphs]\label{thm:main}
-Given only $G$ and $H$, a deterministic algorithm always outputs a
-canonical copy of $G$ and its labeling, and either gives an isomorphism
-from $G$ to $H$ or reports that none exists. For an absolute constant
+Given only $G,H$, a deterministic word RAM algorithm always returns a
+canonical copy of $G$ and its labeling. It gives an isomorphism $G\to H$
+or reports that none exists. For an absolute constant
 $C$, all $n\Ge1$ and all $p\in[0,1]$,
 \begin{equation*}
   \begin{aligned}
@@ -90,7 +89,7 @@ edges. Indeed for $\mathcal G(n,p)$,
              n+\mathbb E_{G\sim\mathcal G(n,p)}\bigl[m\bigr]
                = n+p\binom n2=\Theta(n+pn^2).
 \end{equation*}
-Writing the labeling and edge list takes $\Omega(n+m)$ operations,
+Writing the labeling and edge list takes $\Omega(n+m)$ word operations,
 so both expected bounds are optimal for these outputs. The probability
 bounds also hold with $C(n+m)$, the budget for the observed size,
 by Proposition~\ref{prop:excess}. Corollary~\ref{cor:fixed} treats

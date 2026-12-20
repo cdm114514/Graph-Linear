@@ -772,7 +772,8 @@ function help(){
     ${links(rows.slice(3))}
     <h3>${t('路线与实现范围','Routes and scope')}</h3>
     <p>${t('默认先预检度数分布。工作图至多有 6n 条边时先试核分解，超出预算再走颜色细化。边更多时直接细化。同一图在不同路线下的规范编号可能不同。原型阈值选项保留早期版本的参数。','Automatic mode checks degrees first, tries the kernel for at most 6n working edges, and uses refinement for larger graphs or after a failed budget check. Modes can give different canonical labels. Legacy cutoffs retain the earlier prototype parameters.')}</p>
-    <p>${t('网页支持 1–64 个顶点。比较排序和最坏可能耗时指数级的精确搜索不享有论文的期望时间保证。搜索超限时显示“尚未判定”。','The viewer accepts 1–64 vertices. It uses comparison sorting and exact search that can take exponential time. The expected time bounds apply to the paper algorithm. A search limit gives no verdict.')}</p>`,'help-dialog');
+    <p>${t('论文在确定性 word RAM 模型下计算运行时间。回放中的一步可以包含许多次字操作，倍速只改变播放节奏。','The paper measures time on a deterministic word RAM. One replay step can cover many word operations. Playback speed only controls the animation.')}</p>
+    <p>${t('网页支持 1–64 个顶点。网页原型使用比较排序和最坏可能耗时指数级的精确搜索，论文的期望时间界不适用于它。搜索超限时显示“尚未判定”。','The viewer accepts 1–64 vertices. It uses comparison sorting and exact search that can take exponential time. The expected time bounds do not apply to this prototype. A search limit gives no verdict.')}</p>`,'help-dialog');
 }
 
 function expand(j) {

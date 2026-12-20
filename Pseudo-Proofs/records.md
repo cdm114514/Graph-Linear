@@ -6,7 +6,7 @@ imports:
 
 # Canonical records in linear overhead
 
-Work in the word model<sup>[input](model.md#model::def::input)</sup>. All ranks are assigned by a prescribed total order to the values that occur, with equal values receiving the same rank. Ranks are used inside the current graph. We compare the final labeled graph across inputs.
+Work on the word RAM<sup>[input](model.md#model::def::input)</sup>. All ranks are assigned by a prescribed total order to the values that occur, with equal values receiving the same rank. Ranks are used inside the current graph. We compare the final labeled graph across inputs.
 
 ---
 

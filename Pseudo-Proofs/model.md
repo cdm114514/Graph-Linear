@@ -21,7 +21,9 @@ $$
     \{\sigma(i),\sigma(j)\}\in E(H)\qquad (i,j\in[n]).
 $$
 
-In a product of maps we apply the left factor first. The algorithms use deterministic operations on a word RAM with words of $O(\log(n+2))$ bits, long enough for all polynomially bounded indices. Access, comparison and elementary arithmetic on these indices cost one operation. A general canonization subroutine may also use a sequential work tape at bit cost.
+In a product of maps we apply the left factor first.
+
+We use a **deterministic word RAM** with $O(\log(n+2))$ bits per word, enough for polynomially bounded indices. Each word access, comparison or elementary arithmetic operation on indices costs one step. General canonization may also use a sequential work tape at bit cost.
 
 Only the input grammar and the computational model are fixed in advance. Time starts at the raw input. Its header gives the order, so isolated vertices are represented. Each edge or neighbor entry occupies a constant number of words. The input may be an unsorted stream of edges ending with a marker, or lists in vertex order with lengths or delimiters.
 The algorithms also work if the edge count is included. Reading headers, scanning entries, constructing incidence lists, computing degrees, allocating and initializing working arrays, and all preprocessing are charged. No graph-dependent index or summary is supplied for free.

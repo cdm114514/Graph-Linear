@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Linear Expected Time for Graph Isomorphism under Independent Edge Sampling</title>
 <meta name="author" content="Xuda Ye">
-<meta name="description" content="One deterministic algorithm canonically labels G and compares it with any H in linear expected time for all binomial random graphs and for independent edges with unequal probabilities in the stated range.">
+<meta name="description" content="A deterministic word RAM algorithm canonically labels G and compares it with any H in linear expected time for all binomial random graphs and for independent edge probabilities in the stated range.">
 <meta name="theme-color" content="#104940">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="icon" sizes="32x32" href="assets/icon-32.png">
@@ -23,7 +23,7 @@
 <meta property="og:type" content="article">
 <meta property="og:title" content="Linear Expected Time for Graph Isomorphism under Independent Edge Sampling">
 <meta property="og:url" content="https://xuda-ye-math.github.io/Graph-Linear/">
-<meta property="og:description" content="One deterministic algorithm canonically labels G and compares it with any H in linear expected time for all binomial random graphs and for independent edges with unequal probabilities in the stated range.">
+<meta property="og:description" content="A deterministic word RAM algorithm canonically labels G and compares it with any H in linear expected time for all binomial random graphs and for independent edge probabilities in the stated range.">
 <meta property="og:image" content="https://xuda-ye-math.github.io/Graph-Linear/assets/card.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -106,12 +106,12 @@ window.MathJax = {
     <a href="#cite"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h6v6q0 5-6 6l3-6H4zM14 6h6v6q0 5-6 6l3-6h-3z"/></svg>Cite</a>
     <a href="https://github.com/xuda-ye-math/Graph-Linear"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6m0-6L9 15M10 5H4v15h15v-6"/></svg>GitHub</a>
   </nav>
-  <p class="fine related">Related papers · <a href="https://xuda-ye-math.github.io/Graph-Isomorphism/">Bounded maximum degree</a> · <a href="https://xuda-ye-math.github.io/Graph-Isomorphism-Exclude/">Excluded topological minor</a></p>
+  <p class="fine related">Related papers on worst-case bit complexity <a href="https://xuda-ye-math.github.io/Graph-Isomorphism/">GI (bounded maximum degree)</a> <a href="https://xuda-ye-math.github.io/Graph-Isomorphism-Exclude/">GIE (excluded topological minor)</a></p>
 </header>
 <main>
 <section class="thm" aria-labelledby="statement">
   <h2 class="label" id="statement">Main results <span><a href="Paper/main.pdf#page=2">Theorems 1 and 2 · p. 2</a><a href="Paper/main.pdf#page=39">Proof · p. 39</a></span></h2>
-  <p>Draw a simple undirected graph $G$ on $n\ge 1$ vertices. <strong>Choose any $H$ on the same vertices</strong>, even after seeing $G$. Given only $G$ and $H$, one deterministic algorithm always returns a canonical copy of $G$ and its labeling. It finds an isomorphism to $H$ or reports that none exists.</p>
+  <p>Draw a simple undirected graph $G$ on $n\ge 1$ vertices. <strong>Choose any $H$ on the same vertices</strong>, even after seeing $G$. Given only $G$ and $H$, a deterministic <a href="#linear">word RAM</a> algorithm always returns a canonical copy of $G$ and its labeling. It finds an isomorphism to $H$ or reports that none exists.</p>
   <p>In both models below, let $\mu=\mathbb E\bigl[|E(G)|\bigr]$ be the expected number of edges. For an absolute constant $C$,</p>
   <div class="equation">
     \[\mathbb E\biggl[\sup_H T(G,H)\biggr]\le C(n+\mu).\]
@@ -129,8 +129,9 @@ window.MathJax = {
   <p>Theorem 2 also allows a different probability $p_e$ for each pair, provided all pairs are independent and every $p_e$ lies in the same interval. Here $D$ is an absolute constant. The algorithm needs neither $F$ nor the probabilities.</p>
   <p>In both theorems, the probability that $\sup_H T(G,H)$ exceeds $C(n+\mu)$ is at most $\exp\bigl(-(\log_2 n)^4\bigr)$. This bounds running time. Every answer is correct.</p>
 </section>
-<h2 id="linear">What makes the bound linear?</h2>
-<p>Writing the labels and sorted canonical edges takes one record per vertex and per edge. The expected time is therefore optimal up to a constant factor. The cost $T(G,H)$ includes reading raw edge or neighbor lists, preprocessing and output, maximized over numberings and list orders. The algorithm may stop reading $H$ when it finds a mismatch.</p>
+<h2 id="linear">Linear time on a word RAM</h2>
+<p>Each word holds $O(\log(n+2))$ bits, enough for a vertex label or an array index. A word access, a comparison or an elementary arithmetic operation on indices costs one step. The general canonization routine may also use a sequential work tape at bit cost.</p>
+<p>We count from the raw edge lists or neighbor lists through preprocessing and explicit output. The cost $T(G,H)$ is maximized over vertex numberings and list orders. A mismatch can end the scan of $H$ early. Writing the labels and sorted canonical edges of $G$ takes one record per vertex and per edge, so the expected time is optimal up to a constant factor.</p>
 <p>Under $\mathcal G(n,p)$, the expected time is linear in $n$ for $p=O(1/n)$. When $p=\Theta(1/n)$, <a href="Paper/main.pdf#page=6">even exact decision alone</a> requires linear expected time against an arbitrary target. For a uniform graph with exactly $k$ edges, <a href="Paper/main.pdf#page=39">Corollary 11.2</a> gives $O(n+k)$ expected time.</p>
 <p>Under $\mathcal G_F(p)$, the mean is $\mu=p|E(F)|+(1-p)|E(\overline F)|$. Taking $F=K_n$ gives $\mathcal G(n,p)=\mathcal G_{K_n}(p)$. For other choices of $F$, even small $p$ can produce dense graphs. <a href="Paper/main.pdf#page=38">Proposition 11.1</a> also bounds the time in terms of the observed edge count.</p>
 <section id="examples" aria-labelledby="demo-heading">
@@ -161,7 +162,7 @@ window.MathJax = {
   <div>
     <h2 id="exp-title">Running times for isomorphic pairs</h2>
     <p>For each $G\sim\mathcal G(n,c/n)$, the Julia prototype compared $G$ with a uniformly relabeled copy. Each point averages 30 pairs on one thread. At $n=262{,}144$ and $c=6$, the mean time was <strong>545 ms</strong>.</p>
-    <p>The plot covers only the binomial model. The dashed line has slope one. The prototype uses an exact search that can take exponential time. The expected time bounds apply to the paper algorithm.</p>
+    <p>The plot covers only the binomial model. The dashed line has slope one. The theorems count word RAM steps. The plot measures elapsed time for a prototype whose exact search can take exponential time.</p>
     <nav aria-label="Code and data">
       <a href="Paper/main.pdf#page=41">Section 12 · Figure 3</a>
       <a href="https://github.com/xuda-ye-math/Graph-Linear/blob/main/Codes/README.md">Julia code</a>

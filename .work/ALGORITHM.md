@@ -2,7 +2,7 @@
 
 [程序入口](algorithm/gi.py) 只需要 Python 3.10 或更新版本和标准库。给定简单无向图 $G,H$，它输出 $G$ 的规范图和标号，判定两图是否同构，同构时给出从 $G$ 到 $H$ 的映射 $\sigma$。程序不接收 $p$，输入可以是未经预处理的边表或邻接表。
 
-**适用范围。** 这是早期的 Python 原型。它展示如何生成规范图、记录不变量和核验映射。论文分别证明了[齐次模型的全范围结论](../Pseudo-Proofs/linear.md#linear::thm::uniform)和[各点对独立取边的结论](../Pseudo-Proofs/linear.md#linear::thm::template)。原型另用选色、单点传播、比较排序和精确搜索，未实现论文算法 4–7，不享有这两条时间保证。下方保留小图测试。[论文第 12 节](../Paper/main.pdf#page=41)的计时使用 [Julia 原型](../Codes/README.md)。
+**适用范围。** 这是早期的 Python 原型。它展示如何生成规范图、记录不变量和核验映射。论文在[确定性 word RAM 模型](../Pseudo-Proofs/model.md#model::def::input)下分别证明了[齐次模型的全范围结论](../Pseudo-Proofs/linear.md#linear::thm::uniform)和[各点对独立取边的结论](../Pseudo-Proofs/linear.md#linear::thm::template)。原型另用选色、单点传播、比较排序和精确搜索，未实现论文算法 4–7，不享有这两条时间保证。下方保留小图测试。[论文第 12 节](../Paper/main.pdf#page=41)的计时使用 [Julia 原型](../Codes/README.md)。
 
 ## 先跑一个正例和一个反例
 

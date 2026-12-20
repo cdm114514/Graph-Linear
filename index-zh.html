@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>独立取边下图同构的线性期望时间 · Linear Expected Time for Graph Isomorphism under Independent Edge Sampling</title>
 <meta name="author" content="Xuda Ye">
-<meta name="description" content="独立取边时，同一确定性算法对随机图做规范标号，并与任意图判定同构。齐次模型覆盖所有边概率，也允许各点对的取边概率在给定范围内各不相同。">
+<meta name="description" content="在确定性 word RAM 模型下，以线性期望时间给随机图 G 做规范标号，并与任意图 H 判定同构。齐次模型覆盖所有边概率，也允许各点对在给定范围内独立取边。">
 <meta name="theme-color" content="#104940">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="icon" sizes="32x32" href="assets/icon-32.png">
@@ -23,7 +23,7 @@
 <meta property="og:type" content="article">
 <meta property="og:title" content="独立取边下图同构的线性期望时间 · Linear Expected Time for Graph Isomorphism under Independent Edge Sampling">
 <meta property="og:url" content="https://xuda-ye-math.github.io/Graph-Linear/index-zh.html">
-<meta property="og:description" content="独立取边时，同一确定性算法对随机图做规范标号，并与任意图判定同构。齐次模型覆盖所有边概率，也允许各点对的取边概率在给定范围内各不相同。">
+<meta property="og:description" content="在确定性 word RAM 模型下，以线性期望时间给随机图 G 做规范标号，并与任意图 H 判定同构。齐次模型覆盖所有边概率，也允许各点对在给定范围内独立取边。">
 <meta property="og:image" content="https://xuda-ye-math.github.io/Graph-Linear/assets/card.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -106,12 +106,12 @@ window.MathJax = {
     <a href="#cite"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h6v6q0 5-6 6l3-6H4zM14 6h6v6q0 5-6 6l3-6h-3z"/></svg>引用</a>
     <a href="https://github.com/xuda-ye-math/Graph-Linear"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6m0-6L9 15M10 5H4v15h15v-6"/></svg>GitHub</a>
   </nav>
-  <p class="fine related">相关论文 · <a href="https://xuda-ye-math.github.io/Graph-Isomorphism/index-zh.html">有界最大度</a> · <a href="https://xuda-ye-math.github.io/Graph-Isomorphism-Exclude/index-zh.html">排除拓扑子式</a></p>
+  <p class="fine related">相关论文（最坏情形比特复杂度） <a href="https://xuda-ye-math.github.io/Graph-Isomorphism/index-zh.html">GI（有界最大度）</a> <a href="https://xuda-ye-math.github.io/Graph-Isomorphism-Exclude/index-zh.html">GIE（排除拓扑子式）</a></p>
 </header>
 <main>
 <section class="thm" aria-labelledby="statement">
   <h2 class="label" id="statement">主要结果 <span><a href="Paper/main.pdf#page=2">定理 1 和 2 · 第 2 页</a><a href="Paper/main.pdf#page=39">证明 · 第 39 页</a></span></h2>
-  <p>随机抽取一张有 $n\ge 1$ 个顶点的简单无向图 <span class="math-end">$G$，</span><strong>看过 $G$ 后仍可任意选择同一顶点集上的图 $H$</strong>。同一个确定性算法只读取 <span class="math-end">$G,H$，</span>总能输出 $G$ 的规范图和相应标号。若两图同构，它还给出一个同构映射，否则判定两图不同构。</p>
+  <p>随机抽取一张有 $n\ge 1$ 个顶点的简单无向图 <span class="math-end">$G$，</span><strong>看过 $G$ 后仍可任意选择同一顶点集上的图 $H$</strong>。同一个确定性 <a href="#linear">word RAM</a> 算法只读取 <span class="math-end">$G,H$，</span>总能输出 $G$ 的规范图和相应标号。若两图同构，它还给出一个同构映射，否则判定两图不同构。</p>
   <p>在下面两种取边模型中，记 $\mu=\mathbb E\bigl[|E(G)|\bigr]$ 为期望边数。存在绝对常数 <span class="math-end">$C$，</span>使得</p>
   <div class="equation">
     \[\mathbb E\biggl[\sup_H T(G,H)\biggr]\le C(n+\mu).\]
@@ -129,8 +129,9 @@ window.MathJax = {
   <p>更一般地，定理 2 允许每个点对有各自的取边概率 <span class="math-end">$p_e$，</span>只要各点对独立取边，且所有 $p_e$ 都在上述区间内。这里 $D$ 是绝对常数。算法无需知道 $F$ 或任何取边概率。</p>
   <p>两个定理中，$\sup_H T(G,H)$ 超过 $C(n+\mu)$ 的概率均至多为 <span class="math-end">$\exp\bigl(-(\log_2 n)^4\bigr)$。</span>这一尾界只涉及运行时间，判定结果始终正确。</p>
 </section>
-<h2 id="linear">线性是相对于什么而言？</h2>
-<p>输出完整标号和排好序的规范边表，每个顶点和每条边都要写一条记录。因此两个期望时间界都已达到最优量级。$T(G,H)$ 从原始边表或邻接表开始计时，包含预处理和输出，对两图的顶点编号和列表次序取最坏情形。发现不匹配时可以提前停止读取 <span class="math-end">$H$。</span></p>
+<h2 id="linear">word RAM 上的线性时间</h2>
+<p>每个机器字有 $O(\log(n+2))$ 比特，足以存放顶点编号或数组下标。读写一个字、比较两个下标或对下标做一次基本算术运算，各计一步。一般规范标号子程序还可使用按比特计费的顺序工作带。</p>
+<p>$T(G,H)$ 从原始边表或邻接表开始计时，包含全部预处理和显式输出，对两图的顶点编号和列表次序取最坏情形。发现不匹配时可以提前停止读取 <span class="math-end">$H$。</span>输出 $G$ 的完整标号和排好序的规范边表，每个顶点和每条边都要写一条记录。因此两个期望时间界都已达到最优量级。</p>
 <p>在 $\mathcal G(n,p)$ 下，当 $p=O(1/n)$ 时，期望时间关于 $n$ 线性。当 $p=\Theta(1/n)$ 时，面对任意目标图，<a href="Paper/main.pdf#page=6">即使只需精确判定是否同构</a>，也有匹配的线性下界。对均匀抽取的 $k$ 边图，<a href="Paper/main.pdf#page=39">推论 11.2</a> 给出 $O(n+k)$ 的期望时间。</p>
 <p>在 $\mathcal G_F(p)$ 下，期望边数为 <span class="math-end">$\mu=p|E(F)|+(1-p)|E(\overline F)|$。</span>取 $F=K_n$ 就得到 <span class="math-end">$\mathcal G(n,p)=\mathcal G_{K_n}(p)$。</span>选取其他 $F$ 时，即使 $p$ 很小，也可能得到稠密图。<a href="Paper/main.pdf#page=38">命题 11.1</a> 还给出了用实际边数表示的时间尾界。</p>
 <section id="examples" aria-labelledby="demo-heading">
@@ -161,7 +162,7 @@ window.MathJax = {
   <div>
     <h2 id="exp-title">同构图对的实际用时</h2>
     <p>对每张 <span class="math-end">$G\sim\mathcal G(n,c/n)$，</span>Julia 原型将它与均匀随机重标号的副本比较。每个数据点取 30 对图的单线程平均用时。当 $n=262{,}144$、$c=6$ 时，平均用时为 <strong>545 毫秒</strong>。</p>
-    <p>图中只测了齐次模型，虚线的斜率为一。原型中的精确搜索最坏可能耗时指数级，期望时间保证针对论文中的算法。</p>
+    <p>图中只测了齐次模型，虚线的斜率为一。定理计算 word RAM 上的操作次数。图中记录的是 Julia 原型的实际用时，原型的精确搜索最坏可能耗时指数级。</p>
     <nav aria-label="代码与数据">
       <a href="Paper/main.pdf#page=41">第 12 节 · 图 3</a>
       <a href="https://github.com/xuda-ye-math/Graph-Linear/blob/main/Codes/README.md">Julia 代码</a>

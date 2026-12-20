@@ -97,7 +97,7 @@ Increase the common constant to cover the finitely many remaining positive order
 
 **Theorem (A binomial random graph at every density).**
 
-A deterministic algorithm on raw lists of $G,H$ always gives a canonical copy and full numbering of $G$, decides isomorphism, and gives a witness if one exists. For all $p\in[0,1]$ and $n\ge1$,
+A deterministic word RAM algorithm on raw lists of $G,H$ always gives a canonical copy and full numbering of $G$, decides isomorphism, and gives a witness if one exists. For all $p\in[0,1]$ and $n\ge1$,
 
 $$
  \begin{aligned}

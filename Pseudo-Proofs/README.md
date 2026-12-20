@@ -1,6 +1,8 @@
 # Graph isomorphism in linear expected time
 
-A single deterministic [algorithm](linear.md#linear::def::algorithm) reads raw lists, writes a full canonical numbering and sorted canonical edge list for $G$, and compares $G$ with any $H$ of the same order. It returns an isomorphism on agreement. Costs include preparation. The bound takes the supremum over $H$ inside the expectation, with worst input orders for both graphs.
+A single deterministic [algorithm](linear.md#linear::def::algorithm) reads raw lists, writes a full canonical numbering and sorted canonical edge list for $G$, and compares $G$ with any $H$ of the same order. It returns an isomorphism on agreement.
+
+Both theorems use the [word RAM model](model.md#model::def::input) with $O(\log(n+2))$ bits per word. The cost includes all preprocessing and explicit output. General canonization may also use a sequential work tape at bit cost. The algorithm may stop reading $H$ on rejection. The bound takes the supremum over $H$ inside the expectation, with worst input orders for both graphs.
 
 ## Two main results
 

@@ -1,7 +1,7 @@
-Given only graphs $G,H$, a deterministic algorithm canonically labels
-$G$ and decides isomorphism, returning a witness on agreement. For
-$G\sim\mathcal G(n,p)$ the expected time, maximized over $H$ before
-averaging, is $O(n+pn^2)$ for all $p$. For independent edges with
+Given only graphs $G,H$, a deterministic word RAM algorithm canonically
+labels $G$ and either finds an isomorphism to $H$ or reports that none
+exists. For $G\sim\mathcal G(n,p)$ the expected time, maximized over
+$H$ before averaging, is $O(n+pn^2)$ for all $p$. For independent edges with
 individual probabilities in $[D/n,1-D/n]$, where $D$ is an absolute
 constant, it is $O(n+\mathbb E\bigl[|E(G)|\bigr])$. Both bounds include input
 preparation and explicit output, and hold with probability at least
