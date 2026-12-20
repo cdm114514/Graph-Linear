@@ -31,6 +31,8 @@ h1,h2,h3,p{margin:0}
 .mast,.identity,nav,.board-head,.board-actions,.controls,.transport,.moves,.timeline,.caption,.detail-actions,footer,footer span,.switches,.form-actions{display:flex;align-items:center}
 .mast{justify-content:space-between;min-height:72px;gap:24px}
 .identity{gap:12px;white-space:nowrap}
+.identity #project{display:inline-flex;align-items:center;gap:inherit}
+.identity #project:hover b{color:var(--green)}
 .identity b{font:700 27px/1 var(--serif);letter-spacing:-.65px;color:#133b3a}
 .identity h1{font-size:17px;letter-spacing:.01em;font-weight:560;border-left:1px solid #d4dedb;padding-left:22px;margin-left:10px;line-height:24px}
 nav{gap:clamp(12px,2.2vw,34px)}

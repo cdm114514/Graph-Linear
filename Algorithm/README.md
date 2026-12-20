@@ -1,6 +1,10 @@
 # Graph Linear · 图同构演示
 
-用现代浏览器直接打开 [index.html](index.html)，点击 **开始演示**。计算和绘图在本机完成，不需要启动服务器或安装依赖。右上角可以在中文和英文之间切换。论文链接指向相邻的 [Paper/main.pdf](../Paper/main.pdf)。
+[中文主页](https://xuda-ye-math.github.io/Graph-Linear/index-zh.html) · [在线演示](https://xuda-ye-math.github.io/Graph-Linear/Algorithm/?lang=zh) · [English demo](https://xuda-ye-math.github.io/Graph-Linear/Algorithm/?lang=en)
+
+用现代浏览器直接打开 [index.html](index.html)，点击 **开始演示**。计算和绘图在本机完成，不需要启动服务器或安装依赖。右上角可以在中文和英文之间切换，点击左上角的 Graph Linear 返回相应语言的项目主页。论文链接指向相邻的 [Paper/main.pdf](../Paper/main.pdf)。
+
+分享指定图对时，可以在网址中用 `lang=en` 或 `lang=zh` 选择语言，用 `example` 选择示例。例如[五边形与五角星](https://xuda-ye-math.github.io/Graph-Linear/Algorithm/?lang=zh&example=pentagon)、[保度换边](https://xuda-ye-math.github.io/Graph-Linear/Algorithm/?lang=zh&example=switched)、[种子传播](https://xuda-ye-math.github.io/Graph-Linear/Algorithm/?lang=zh&example=seeds)和[三正则图](https://xuda-ye-math.github.io/Graph-Linear/Algorithm/?lang=zh&example=regular)。省略 `example` 时默认打开随机重标号。
 
 ## 第一次体验
 

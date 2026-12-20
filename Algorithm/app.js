@@ -35,6 +35,8 @@ function icon(name) {
 items('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon));
 let lang='zh';
 try{ if(localStorage.getItem('gl.lang')==='en')lang='en'; } catch {}
+const params=new URLSearchParams(location.search);
+if(['en','zh'].includes(params.get('lang')))lang=params.get('lang');
 const t=(zh,en)=>lang==='zh'?zh:en;
 const sideName=j=>j?'H':'G';
 const paperPages=[0,7,12,13,20,24];
@@ -59,6 +61,7 @@ function labelButton(btn,name,title){
 }
 function staticText() {
   document.documentElement.lang=t('zh-CN','en');
+  $('project').href=t('../index-zh.html','../index.html');
   document.title=t('图同构演示','Graph isomorphism')+' · Graph Linear';
   items('[data-en]').forEach(el=>{
     if(!el.dataset.zh)el.dataset.zh=el.textContent;
@@ -667,6 +670,10 @@ $('steps').onclick=()=>{
 $('lang').onclick=()=>{
   lang=lang==='zh'?'en':'zh';
   try {localStorage.setItem('gl.lang',lang);}catch{}
+  if(params.has('lang')){
+    params.set('lang',lang);
+    try {history.replaceState(null,'','?'+params+location.hash);} catch {}
+  }
   staticText();render();
 };
 for (const j of [0,1]) {
@@ -719,7 +726,8 @@ document.addEventListener('visibilitychange',()=>{
   if(document.hidden&&playing){stop();transport();}
 });
 syncSpeed();
-example('intro');
+const requested=params.get('example');
+example(Object.prototype.hasOwnProperty.call(exampleNames,requested)?requested:'intro');
 staticText();
 render();
 })();

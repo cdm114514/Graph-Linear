@@ -2,7 +2,9 @@
 
 **Xuda Ye** · Department of Mathematics, Purdue University
 
-[Paper (PDF)](Paper/main.pdf) · [LaTeX source](Paper/main.tex) · [Proof outline](Pseudo-Proofs/README.md) · [Interactive demo](Algorithm/index.html) · [Julia code](Codes/README.md) · [Experiments](Codes/results/REPORT.md)
+[Project page](https://xuda-ye-math.github.io/Graph-Linear/) · [中文主页](https://xuda-ye-math.github.io/Graph-Linear/index-zh.html) · [Interactive demo](https://xuda-ye-math.github.io/Graph-Linear/Algorithm/?lang=en) · [算法演示](https://xuda-ye-math.github.io/Graph-Linear/Algorithm/?lang=zh)
+
+[Paper (PDF)](Paper/main.pdf) · [LaTeX source](Paper/main.tex) · [Proof outline](Pseudo-Proofs/README.md) · [Julia code](Codes/README.md) · [Experiments](Codes/results/REPORT.md) · [BibTeX](citation.bib)
 
 [English](#english) · [中文](#中文)
 
@@ -39,7 +41,7 @@ The logarithm has base two. The tail bound concerns running time. The answer is 
 
 ### Try two six-vertex examples
 
-Open [Algorithm/index.html](Algorithm/index.html) locally in a browser and select **EN**. The default example relabels $G$ at random. Select **Examples → A degree-preserving switch** to see how a six-vertex path can split into a triangle and a three-vertex path without changing any vertex degree. The [demo guide](Algorithm/README.md) covers custom inputs and step-by-step playback.
+Open the [interactive demo](https://xuda-ye-math.github.io/Graph-Linear/Algorithm/?lang=en) or run [Algorithm/index.html](Algorithm/index.html) locally. The default example relabels $G$ at random. Try [a degree-preserving switch](https://xuda-ye-math.github.io/Graph-Linear/Algorithm/?lang=en&example=switched) to see how a six-vertex path can split into a triangle and a three-vertex path without changing any vertex degree. The [demo guide](Algorithm/README.md) covers custom inputs and step-by-step playback.
 
 From the project root, run the same path against a relabeling and then against the switched graph. The [Julia prototype](Codes/README.md) uses only the standard library.
 
@@ -83,6 +85,6 @@ $$
 
 ### 从哪里开始
 
-- **直观看算法**。在浏览器中打开本地的 [Algorithm/index.html](Algorithm/index.html)，点击“开始演示”。默认图对展示如何找回被打乱的编号。“保度换边”展示一条六点路径如何在度数不变的情况下变成一个三角形和一条三点路径。可用[演示说明](Algorithm/README.md)中的边表格式输入自己的图。
+- **直观看算法**。打开[在线演示](https://xuda-ye-math.github.io/Graph-Linear/Algorithm/?lang=zh)或本地的 [Algorithm/index.html](Algorithm/index.html)，点击“开始演示”。默认图对展示如何找回被打乱的编号。[保度换边](https://xuda-ye-math.github.io/Graph-Linear/Algorithm/?lang=zh&example=switched)展示一条六点路径如何在度数不变的情况下变成一个三角形和一条三点路径。可用[演示说明](Algorithm/README.md)中的边表格式输入自己的图。
 - **阅读证明**。先看[已有结果对比](Paper/main.pdf#page=3)和[算法概览](Paper/main.pdf#page=4)，再看[核分解与种子传播](Paper/main.pdf#page=12)、[颜色细化](Paper/main.pdf#page=20)和[总时间分析](Paper/main.pdf#page=28)。[证明提纲](Pseudo-Proofs/README.md)列出各部分的依赖关系。
 - **复现实验**。[Julia 程序](Codes/README.md)和[实验报告](Codes/results/REPORT.md)提供运行方法、[原始计时](Codes/results/formal/raw.csv)和[汇总数据](Codes/results/formal/summary.csv)。图中每个点取 30 对同构图的平均值。原型的精确搜索最坏可能耗时指数级，论文的期望时间保证针对论文算法。

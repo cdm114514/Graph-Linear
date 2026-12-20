@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>任意边概率下的随机图同构 · Random Graph Isomorphism in Linear Expected Time at Every Edge Probability</title>
+<meta name="author" content="Xuda Ye">
+<meta name="description" content="只需第一张图随机抽取，第二张图可以任意选择。一个确定性算法在所有边概率下均以线性期望时间判定同构并给出规范标号。在线逐步演示算法。">
+<meta name="theme-color" content="#104940">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="icon" sizes="32x32" href="assets/icon-32.png">
+<link rel="icon" sizes="192x192" href="assets/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="canonical" href="https://xuda-ye-math.github.io/Graph-Linear/index-zh.html">
+<link rel="alternate" hreflang="en" href="https://xuda-ye-math.github.io/Graph-Linear/">
+<link rel="alternate" hreflang="zh" href="https://xuda-ye-math.github.io/Graph-Linear/index-zh.html">
+<link rel="alternate" hreflang="x-default" href="https://xuda-ye-math.github.io/Graph-Linear/">
+<meta name="citation_title" content="Random Graph Isomorphism in Linear Expected Time at Every Edge Probability">
+<meta name="citation_author" content="Ye, Xuda">
+<meta name="citation_author_institution" content="Purdue University">
+<meta name="citation_publication_date" content="2026/12/19">
+<meta name="citation_pdf_url" content="https://xuda-ye-math.github.io/Graph-Linear/Paper/main.pdf">
+<meta property="og:type" content="article">
+<meta property="og:title" content="任意边概率下的随机图同构 · Random Graph Isomorphism in Linear Expected Time at Every Edge Probability">
+<meta property="og:url" content="https://xuda-ye-math.github.io/Graph-Linear/index-zh.html">
+<meta property="og:description" content="只需第一张图随机抽取，第二张图可以任意选择。一个确定性算法在所有边概率下均以线性期望时间判定同构并给出规范标号。在线逐步演示算法。">
+<meta property="og:image" content="https://xuda-ye-math.github.io/Graph-Linear/assets/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Random Graph Isomorphism in Linear Expected Time at Every Edge Probability · Xuda Ye">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "ScholarlyArticle",
+  "headline": "Random Graph Isomorphism in Linear Expected Time at Every Edge Probability",
+  "author": {
+    "@type": "Person",
+    "name": "Xuda Ye",
+    "url": "https://xuda-ye.com/",
+    "affiliation": {
+      "@type": "Organization",
+      "name": "Department of Mathematics, Purdue University"
+    }
+  },
+  "inLanguage": "en",
+  "datePublished": "2026-12-19",
+  "url": "https://xuda-ye-math.github.io/Graph-Linear/",
+  "encoding": {
+    "@type": "MediaObject",
+    "contentUrl": "https://xuda-ye-math.github.io/Graph-Linear/Paper/main.pdf",
+    "encodingFormat": "application/pdf"
+  }
+}</script>
+<link rel="stylesheet" href="assets/page.css">
+<script defer src="assets/page.js"></script>
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['$', '$']], displayMath: [['\\[', '\\]']], processEscapes: true },
+  options: {skipHtmlTags: ['script','noscript','style','textarea','pre','code'], enableMenu:false}
+};
+</script>
+<script id="MathJax-script" defer src="assets/mathjax-3.2.2/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+<header>
+  <div class="top">
+    <span>论文 · 2026 年 12 月 19 日</span>
+    <a href="index.html" lang="en"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></svg>English</a>
+  </div>
+  <div class="intro">
+    <div>
+      <h1>任意边概率下的随机图同构</h1>
+      <p class="sub" lang="en">Random Graph Isomorphism in Linear Expected Time at Every Edge Probability</p>
+      <p class="authors" lang="en"><a href="https://xuda-ye.com/">Xuda Ye</a></p>
+      <p class="affil">普渡大学数学系</p>
+    </div>
+    <a class="example" href="Algorithm/index.html?lang=zh&amp;example=pentagon" aria-label="在算法演示中打开五边形与五角星">
+      <svg class="pair" viewBox="0 0 398 171" aria-hidden="true">
+  <g class="pentagon">
+    <path fill="none" d="M84,20 L152,69 L126,149 L42,149 L16,69 Z"/>
+    <g transform="translate(84 20)"><circle r="13.8"/><text dy=".35em">0</text></g>
+    <g transform="translate(152 69)"><circle r="13.8"/><text dy=".35em">1</text></g>
+    <g transform="translate(126 149)"><circle r="13.8"/><text dy=".35em">2</text></g>
+    <g transform="translate(42 149)"><circle r="13.8"/><text dy=".35em">3</text></g>
+    <g transform="translate(16 69)"><circle r="13.8"/><text dy=".35em">4</text></g>
+  </g>
+  <g class="star" transform="translate(230 0)">
+    <path fill="none" d="M84,20 L126,149 L16,69 L152,69 L42,149 Z"/>
+    <g transform="translate(84 20)"><circle r="13.8"/><text dy=".35em">0</text></g>
+    <g transform="translate(152 69)"><circle r="13.8"/><text dy=".35em">1</text></g>
+    <g transform="translate(126 149)"><circle r="13.8"/><text dy=".35em">2</text></g>
+    <g transform="translate(42 149)"><circle r="13.8"/><text dy=".35em">3</text></g>
+    <g transform="translate(16 69)"><circle r="13.8"/><text dy=".35em">4</text></g>
+  </g>
+  <path d="M186 76q6-8 13-1t13-1M186 86h26M186 94h26" fill="none" stroke="#526e6b" stroke-width="2.6" stroke-linecap="round"/>
+</svg>
+      <span>五边形与五角星 · 试试这对图 ↗</span>
+    </a>
+  </div>
+  <nav class="links" aria-label="项目资料">
+    <a class="main" href="Paper/main.pdf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2h9l5 5v15H5zM14 2v6h5M9 12h6m-6 4h6"/></svg>论文 <small>PDF · 34 页</small></a>
+    <a class="run" href="Algorithm/index.html?lang=zh"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M10 8.3v7.4l6-3.7z" fill="currentColor" stroke-width="1.1"/></svg>算法演示</a>
+    <a href="#guide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4q5-2 10 1 5-3 10-1v16q-5-2-10 1-5-3-10-1zM12 5v16"/></svg>阅读指南</a>
+    <a href="#experiments"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18M6 16l5-6 3 2 6-7M16 5h4v4"/></svg>数值实验</a>
+    <a href="#cite"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h6v6q0 5-6 6l3-6H4zM14 6h6v6q0 5-6 6l3-6h-3z"/></svg>引用</a>
+    <a href="https://github.com/xuda-ye-math/Graph-Linear"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6m0-6L9 15M10 5H4v15h15v-6"/></svg>GitHub</a>
+  </nav>
+  <p class="fine related">相关论文 · <a href="https://xuda-ye-math.github.io/Graph-Isomorphism/index-zh.html">有界最大度</a> · <a href="https://xuda-ye-math.github.io/Graph-Isomorphism-Exclude/index-zh.html">排除拓扑子式</a></p>
+</header>
+<main>
+<section class="thm" aria-labelledby="statement">
+  <h2 class="label" id="statement">主要定理 <span><a href="Paper/main.pdf#page=2">定理 1 · 第 2 页</a><a href="Paper/main.pdf#page=28">证明 · 第 28 页</a></span></h2>
+  <p>从 $G(n,p)$ 中抽取 $G$，<strong>看过 $G$ 后仍可任意选择同一顶点集上的图 $H$</strong>。给定这两张简单无向图，同一个确定性算法总能输出 $G$ 的规范图和相应标号。若两图同构，算法给出一个同构映射，否则判定两图不同构。</p>
+  <p>存在绝对常数 $C$，使得对所有 $n\ge 1$ 和所有 $p\in[0,1]$，运行时间满足</p>
+  <div class="equation">
+    \[\mathbb E_{G\sim G(n,p)}\biggl[\sup_H T(G,H)\biggr]\le C(n+pn^2).\]
+  </div>
+  <p>$\sup_H T(G,H)$ 超过上述界的概率至多为 $\exp\bigl(-(\log_2 n)^4\bigr)$。该概率只涉及用时。算法无需知道 $p$，始终给出正确答案。</p>
+</section>
+<h2 id="linear">线性是相对于什么而言？</h2>
+<p>顶点数加上期望边数为 $n+p\binom n2=\Theta(n+pn^2)$。计时从原始边表或邻接表开始，包含预处理和输出。$T(G,H)$ 以机器字操作次数计，对两图的顶点编号和列表次序取最坏情形。仅写出完整标号和规范边表，就需要同阶的期望时间。</p>
+<p>当 $p=O(1/n)$ 时，期望时间关于 $n$ 线性。当 $p=\Theta(1/n)$ 时，面对任意 $H$，<a href="Paper/main.pdf#page=5">即使只回答是否同构</a>，也有匹配的线性下界。对均匀抽取的 $m$ 边图，<a href="Paper/main.pdf#page=30">推论 8.2</a> 给出 $O(n+m)$ 的期望时间。</p>
+<section id="examples" aria-labelledby="demo-heading">
+  <div class="section-title"><h2 id="demo-heading">看算法如何判定同构</h2><a href="Algorithm/index.html?lang=zh">打开演示 ↗</a></div>
+  <p>可以从随机重标号开始，也可以选择下方任一图对。逐步回放检查过程，查看对应顶点或第一处差异。</p>
+  <nav class="cases" aria-label="演示图对">
+    <a href="Algorithm/index.html?lang=zh&amp;example=switched"><svg aria-hidden="true" viewBox="0 0 302 110"><path fill="none" stroke="#78a8a0" stroke-width="1.9" d="M20.26,74.44 L42.11,32.86 M42.11,32.86 L63.96,74.44 M63.96,74.44 L86.04,32.86 M86.04,32.86 L107.89,74.44 M107.89,74.44 L129.74,32.86"/><circle cx="20.26" cy="74.44" fill="#086c61" stroke="#fff" stroke-width="1.5" r="5.8"/><circle cx="42.11" cy="32.86" fill="#086c61" stroke="#fff" stroke-width="1.5" r="5.8"/><circle cx="63.96" cy="74.44" fill="#086c61" stroke="#fff" stroke-width="1.5" r="5.8"/><circle cx="86.04" cy="32.86" fill="#086c61" stroke="#fff" stroke-width="1.5" r="5.8"/><circle cx="107.89" cy="74.44" fill="#086c61" stroke="#fff" stroke-width="1.5" r="5.8"/><circle cx="129.74" cy="32.86" fill="#086c61" stroke="#fff" stroke-width="1.5" r="5.8"/><path fill="none" stroke="#c99b82" stroke-width="1.9" d="M172.26,74.44 L193.65,32.86 M239.42,74.44 L260.58,26.38 M239.42,74.44 L281.74,74.44 M260.58,26.38 L281.74,74.44 M193.65,32.86 L215.04,74.44"/><circle cx="172.26" cy="74.44" fill="#b3552c" stroke="#fff" stroke-width="1.5" r="5.8"/><circle cx="239.42" cy="74.44" fill="#b3552c" stroke="#fff" stroke-width="1.5" r="5.8"/><circle cx="260.58" cy="26.38" fill="#b3552c" stroke="#fff" stroke-width="1.5" r="5.8"/><circle cx="281.74" cy="74.44" fill="#b3552c" stroke="#fff" stroke-width="1.5" r="5.8"/><circle cx="193.65" cy="32.86" fill="#b3552c" stroke="#fff" stroke-width="1.5" r="5.8"/><circle cx="215.04" cy="74.44" fill="#b3552c" stroke="#fff" stroke-width="1.5" r="5.8"/></svg><strong>保度换边 <span aria-hidden="true">↗</span></strong><span>六个顶点的度数都没变。逐层剥去叶子后，哪张图还剩一个环？</span></a>
+    <a href="Algorithm/index.html?lang=zh&amp;example=seeds"><svg aria-hidden="true" viewBox="0 0 302 110"><defs><marker id="go" orient="auto" refX="4" refY="2" markerWidth="4" markerHeight="4"><path fill="#bd731d" d="M0 0L4 2 0 4Z"/></marker></defs><path fill="none" stroke="#78a8a0" stroke-width="1.9" d="M200.41,32.07 L205.73,74.7 M200.41,32.07 L138.8,17.72 M200.41,32.07 L186.52,67.57 M200.41,32.07 L244.29,17.31 M95.89,27.68 L138.8,17.72 M95.89,27.68 L108.7,71.45 M95.89,27.68 L140.07,35.04 M95.89,27.68 L57.71,12.08 M153.94,68.47 L108.7,71.45 M153.94,68.47 L186.52,67.57 M153.94,68.47 L128.83,49.38 M138.35,79.94 L186.52,67.57 M138.35,79.94 L140.07,35.04 M138.35,79.94 L101.28,93.99 M177.55,42.67 L205.73,74.7 M177.55,42.67 L140.07,35.04 M177.55,42.67 L128.83,49.38 M92.84,51.1 L138.8,17.72 M92.84,51.1 L128.83,49.38 M92.84,51.1 L101.28,93.99 M151.27,97.92 L205.73,74.7 M151.27,97.92 L108.7,71.45 M151.27,97.92 L101.28,93.99 M205.73,74.7 L244.29,91.77"/><path stroke="#bd731d" stroke-width="2.3" marker-end="url(#go)" d="M95.89,27.68 L132.27,19.23"/><path stroke="#bd731d" stroke-width="2.3" marker-end="url(#go)" d="M95.89,27.68 L106.82,65.02"/><path stroke="#bd731d" stroke-width="2.3" marker-end="url(#go)" d="M95.89,27.68 L133.46,33.94"/><path stroke="#bd731d" stroke-width="2.3" marker-end="url(#go)" d="M205.73,74.7 L181.98,47.7"/><path stroke="#bd731d" stroke-width="2.3" marker-end="url(#go)" d="M205.73,74.7 L157.43,95.29"/><path stroke="#bd731d" stroke-width="2.3" marker-end="url(#go)" d="M200.41,32.07 L145.33,19.24"/><path stroke="#bd731d" stroke-width="2.3" marker-end="url(#go)" d="M200.41,32.07 L188.96,61.33"/><circle cx="200.41" cy="32.07" fill="#925311" stroke="#fff" stroke-width="1.5" r="7.1"/><circle cx="200.41" cy="32.07" r="8.3" fill="none" stroke="#db952d" stroke-width="1.5"/><circle cx="95.89" cy="27.68" fill="#925311" stroke="#fff" stroke-width="1.5" r="7.1"/><circle cx="95.89" cy="27.68" r="8.3" fill="none" stroke="#db952d" stroke-width="1.5"/><circle cx="153.94" cy="68.47" fill="#086c61" stroke="#fff" stroke-width="1.5" r="5.3"/><circle cx="138.35" cy="79.94" fill="#086c61" stroke="#fff" stroke-width="1.5" r="5.3"/><circle cx="177.55" cy="42.67" fill="#086c61" stroke="#fff" stroke-width="1.5" r="5.3"/><circle cx="92.84" cy="51.1" fill="#086c61" stroke="#fff" stroke-width="1.5" r="5.3"/><circle cx="151.27" cy="97.92" fill="#086c61" stroke="#fff" stroke-width="1.5" r="5.3"/><circle cx="205.73" cy="74.7" fill="#925311" stroke="#fff" stroke-width="1.5" r="7.1"/><circle cx="205.73" cy="74.7" r="8.3" fill="none" stroke="#db952d" stroke-width="1.5"/><circle cx="138.8" cy="17.72" fill="#086c61" stroke="#fff" stroke-width="1.5" r="5.3"/><circle cx="108.7" cy="71.45" fill="#086c61" stroke="#fff" stroke-width="1.5" r="5.3"/><circle cx="186.52" cy="67.57" fill="#086c61" stroke="#fff" stroke-width="1.5" r="5.3"/><circle cx="140.07" cy="35.04" fill="#086c61" stroke="#fff" stroke-width="1.5" r="5.3"/><circle cx="128.83" cy="49.38" fill="#086c61" stroke="#fff" stroke-width="1.5" r="5.3"/><circle cx="101.28" cy="93.99" fill="#086c61" stroke="#fff" stroke-width="1.5" r="5.3"/><circle cx="244.29" cy="17.31" fill="#abc5c0" stroke="#fff" stroke-width="1.5" r="5.3"/><circle cx="57.71" cy="12.08" fill="#abc5c0" stroke="#fff" stroke-width="1.5" r="5.3"/><circle cx="244.29" cy="91.77" fill="#abc5c0" stroke="#fff" stroke-width="1.5" r="5.3"/></svg><strong>三颗种子的消息 <span aria-hidden="true">↗</span></strong><span>在 17 个顶点的图中，三片叶子标出了三颗种子。沿箭头追踪哪些顶点获得了唯一的名字。</span></a>
+    <a href="Algorithm/index.html?lang=zh&amp;example=regular"><svg aria-hidden="true" viewBox="0 0 302 110"><path fill="none" stroke="#78a8a0" stroke-width="1.9" d="M23.94,17.74 L126.06,17.74 M23.94,17.74 L23.94,92.26 M23.94,17.74 L49.01,36.37 M126.06,17.74 L126.06,92.26 M126.06,17.74 L100.99,36.37 M126.06,92.26 L23.94,92.26 M126.06,92.26 L100.99,73.63 M23.94,92.26 L49.01,73.63 M49.01,36.37 L100.99,36.37 M49.01,36.37 L49.01,73.63 M100.99,36.37 L100.99,73.63 M100.99,73.63 L49.01,73.63"/><circle cx="23.94" cy="17.74" fill="#086c61" stroke="#fff" stroke-width="1.5" r="5.8"/><circle cx="126.06" cy="17.74" fill="#086c61" stroke="#fff" stroke-width="1.5" r="5.8"/><circle cx="126.06" cy="92.26" fill="#086c61" stroke="#fff" stroke-width="1.5" r="5.8"/><circle cx="23.94" cy="92.26" fill="#086c61" stroke="#fff" stroke-width="1.5" r="5.8"/><circle cx="49.01" cy="36.37" fill="#086c61" stroke="#fff" stroke-width="1.5" r="5.8"/><circle cx="100.99" cy="36.37" fill="#086c61" stroke="#fff" stroke-width="1.5" r="5.8"/><circle cx="100.99" cy="73.63" fill="#086c61" stroke="#fff" stroke-width="1.5" r="5.8"/><circle cx="49.01" cy="73.63" fill="#086c61" stroke="#fff" stroke-width="1.5" r="5.8"/><path fill="none" stroke="#c99b82" stroke-width="1.9" d="M173.64,29.35 L208.83,16.66 M173.64,29.35 L173.64,80.65 M173.64,29.35 L280.36,80.65 M208.83,16.66 L245.17,16.66 M208.83,16.66 L208.83,93.34 M245.17,16.66 L280.36,29.35 M245.17,16.66 L245.17,93.34 M280.36,29.35 L173.64,80.65 M280.36,29.35 L280.36,80.65 M173.64,80.65 L208.83,93.34 M208.83,93.34 L245.17,93.34 M245.17,93.34 L280.36,80.65"/><circle cx="173.64" cy="29.35" fill="#b3552c" stroke="#fff" stroke-width="1.5" r="5.8"/><circle cx="208.83" cy="16.66" fill="#b3552c" stroke="#fff" stroke-width="1.5" r="5.8"/><circle cx="245.17" cy="16.66" fill="#b3552c" stroke="#fff" stroke-width="1.5" r="5.8"/><circle cx="280.36" cy="29.35" fill="#b3552c" stroke="#fff" stroke-width="1.5" r="5.8"/><circle cx="173.64" cy="80.65" fill="#b3552c" stroke="#fff" stroke-width="1.5" r="5.8"/><circle cx="208.83" cy="93.34" fill="#b3552c" stroke="#fff" stroke-width="1.5" r="5.8"/><circle cx="245.17" cy="93.34" fill="#b3552c" stroke="#fff" stroke-width="1.5" r="5.8"/><circle cx="280.36" cy="80.65" fill="#b3552c" stroke="#fff" stroke-width="1.5" r="5.8"/></svg><strong>两张三正则图 <span aria-hidden="true">↗</span></strong><span>立方体和莫比乌斯梯图都无法靠颜色细化区分。看看规范边表在哪里出现差异。</span></a>
+  </nav>
+</section>
+<section aria-labelledby="guide">
+  <div class="section-title"><h2 id="guide">阅读论文</h2><a href="https://github.com/xuda-ye-math/Graph-Linear/blob/main/Pseudo-Proofs/README.md">证明提纲 ↗</a></div>
+  <nav class="reading" aria-label="论文章节">
+    <a href="Paper/main.pdf#page=2"><span class="part">第 1–2 节</span><span><strong>一张随机图与一张任意图</strong>主要定理、已有结果对比，以及线性下界中用到的六点换边。</span><span class="pages">第 2–6 页</span></a>
+    <a href="Paper/main.pdf#page=6"><span class="part">第 3 节</span><span><strong>规范标号与同构判定</strong>先对 $G$ 做规范标号并记录不变量。检查 $H$ 时一旦发现差异就停止。</span><span class="pages">第 6–10 页</span></a>
+    <a href="Paper/main.pdf#page=10"><span class="part">第 4–5 节</span><span><strong>在 2 核中识别分支点</strong>剥叶前保留叶子标记。用独特的局部邻域识别种子，再沿压缩后的路径传递名字。</span><span class="pages">第 10–19 页</span></a>
+    <a href="Paper/main.pdf#page=19"><span class="part">第 6–7 节</span><span><strong>选取色类与细化</strong>选取完整色类，固定独占一种颜色的点，再分别处理剩余连通分量。</span><span class="pages">第 19–28 页</span></a>
+    <a href="Paper/main.pdf#page=28"><span class="part">第 8–9 节</span><span><strong>例外情形与期望时间</strong>估计超出线性预算的代价，并给出 Julia 原型对同构图对的计时。</span><span class="pages">第 28–31 页</span></a>
+    <a href="Paper/main.pdf#page=32"><span class="part">附录 A–B</span><span><strong>常数边概率与两张独立随机图</strong>固定边概率时的简短证明，以及两张图都独立抽样时的最优判定时间。</span><span class="pages">第 32–33 页</span></a>
+  </nav>
+  <p class="fine"><a href="https://github.com/xuda-ye-math/Graph-Linear/blob/main/Paper/main.tex">LaTeX 源码</a> · <a href="Paper/main.pdf#page=3">表 1 · 已有结果</a> · <a href="Paper/main.pdf#page=7">算法 1 · 比较过程</a></p>
+</section>
+<section class="experiment" id="experiments" aria-labelledby="exp-title">
+  <a href="Paper/figures/runtime.pdf"><img src="Codes/results/formal/figures/runtime.png" alt="四种边概率下比较同构图对的平均用时，虚线的斜率为一。" width="1800" height="1520" loading="lazy"></a>
+  <div>
+    <h2 id="exp-title">同构图对的实际用时</h2>
+    <p>对每张 $G\sim G(n,c/n)$，Julia 原型将它与均匀随机重标号的副本比较。每个数据点取 30 对图的单线程平均用时。当 $n=262{,}144$、$c=6$ 时，平均用时为 <strong>545 毫秒</strong>。</p>
+    <p>图中虚线的斜率为一。原型中的精确搜索最坏可能耗时指数级。期望时间定理针对论文算法。</p>
+    <nav aria-label="代码与数据">
+      <a href="Paper/main.pdf#page=31">第 9 节</a>
+      <a href="https://github.com/xuda-ye-math/Graph-Linear/blob/main/Codes/README.md">Julia 代码</a>
+      <a href="https://github.com/xuda-ye-math/Graph-Linear/blob/main/Codes/results/REPORT.md">实验报告</a>
+      <a href="Codes/results/Graph-Linear-measurements.zip" download>实验数据 · ZIP ↓</a>
+    </nav>
+  </div>
+</section>
+<section aria-labelledby="cite">
+  <div class="section-title"><h2 id="cite">引用</h2><a href="citation.bib" download>下载 BibTeX ↓</a></div>
+  <pre>@misc{Ye2026GraphLinear,
+  author = {Ye, Xuda},
+  title  = {Random Graph Isomorphism in Linear Expected Time at Every Edge Probability},
+  year   = {2026},
+  url    = {https://xuda-ye-math.github.io/Graph-Linear/}
+}</pre>
+  <p>欢迎提问和指正，请联系 <a href="mailto:ye481@purdue.edu">ye481@purdue.edu</a>（Xuda Ye）。</p>
+</section>
+</main>
+<footer>Xuda Ye &nbsp; / &nbsp; 普渡大学数学系</footer>
+</body>
+</html>

@@ -209,6 +209,19 @@ async function run(browser) {
   assert.equal(await count('.big'),0);
   await click('#lang');
   await click('#help');await key('Escape');
+  for(const [id,n,yes] of [['pentagon',5,true],['switched',6,false],['seeds',17,true],['regular',8,false]]){
+    await tab.goto(entry+'?lang=en&example='+id);await ready();
+    assert.equal(await loc('html').getAttribute('lang'),'en');
+    assert.equal(await loc('#project').getAttribute('href'),'../index.html');
+    assert.equal(await count('#graphG .node'),n);
+    await click('#end');assert.equal(await count(yes?'#player.yes':'#player.no'),1);
+    await click('#lang');
+    assert.equal(await loc('#project').getAttribute('href'),'../index-zh.html');
+  }
+  await tab.goto(entry+'?lang=zh&example=invalid');await ready();
+  assert.equal(await loc('#kind').inputValue(),'shuffle');
+  await checkSize('G',14,20);
+  console.log('Project links opened the expected examples, languages and fallback.');
   assert.deepEqual(errors,[]);
   console.log('Desktop and narrow screens passed in both languages. No external requests or page errors.');
   await tab.close();
