@@ -6,7 +6,7 @@
 
 [两条主定理](../Paper/main.pdf#page=2)采用确定性 **word RAM** 模型。一个机器字有 $O(\log(n+2))$ 比特，访问一个字计一步。这里记录 Julia 原型预热后的单线程实际用时，原始单位为纳秒，论文图 3 用毫秒表示。
 
-生成器使用 $p$，求解器不读取 $p$、参考答案、预生成的标号或度数表。程序沿用 [Python 原型](../.work/ALGORITHM.md) 的四种模式。它用选色、单点传播和分量搜索处理核分解未解决的情形，没有实现论文算法 4–7。部分记录用比较排序，精确的个体化与细化搜索最坏可需指数时间。论文的期望时间界不适用于这份实现。
+生成器使用 $p$，求解器不读取 $p$、参考答案、预生成的标号或度数表。程序提供下文列出的四种模式。它用选色、单点传播和分量搜索处理核分解未解决的情形，没有实现论文算法 4–7。部分记录用比较排序，精确的个体化与细化搜索最坏可需指数时间。论文的期望时间界不适用于这份实现。
 
 ## 运行一个例子
 
@@ -14,9 +14,9 @@
 
 ```sh
 cd Codes
-julia --startup-file=no gi.jl compare ../.work/examples/path.txt ../.work/examples/renamed.txt --stats
-julia --startup-file=no gi.jl compare ../.work/examples/path.txt ../.work/examples/switched.txt
-julia --startup-file=no gi.jl canon ../.work/examples/path.rows --format rows
+julia --startup-file=no gi.jl compare examples/path.txt examples/renamed.txt --stats
+julia --startup-file=no gi.jl compare examples/path.txt examples/switched.txt
+julia --startup-file=no gi.jl canon examples/path.rows --format rows
 ```
 
 边表第一行写 `n` 或 `n m`，以后每行一条边 `u v`，每条无向边只写一次。邻接表第一行写 `n`，随后按点号依次写 `n` 行，每行先写度数，再写全部邻点。命令行的 `-` 表示标准输入，最多可用一次。默认检查两份完整输入。只有保证第二张图合法时才能使用 `--early-stop`，此时发现不变量不符后可以跳过尾部。正式实验采用完整读取。

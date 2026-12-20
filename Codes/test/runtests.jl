@@ -30,9 +30,7 @@ function bad_input(f,s)
 end
 
 function interfaces()
-    root = normpath(joinpath(@__DIR__,"..",".."))
-    examples = joinpath(root,".work","examples")
-    isdir(examples) || (examples = joinpath(root,"examples"))
+    examples = joinpath(@__DIR__, "..", "examples")
     input(file) = IOBuffer(read(joinpath(examples,file)))
     path = read_graph(input("path.txt"))
     @assert edge_list(path) == edge_list(read_rows(input("path.rows")))

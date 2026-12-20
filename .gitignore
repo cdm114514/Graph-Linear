@@ -1,9 +1,6 @@
-# Private notes and drafts. Keep the prototype and examples linked in the guides.
-/.work/*
-!/.work/ALGORITHM.md
-!/.work/algorithm/
-!/.work/examples/
-!/.work/tests/
+# Local working files and drafts.
+/.work/
+/work/
 /Paper/plan.tex
 
 # Large local experiment data. Retain seeds, timings, checksums and the

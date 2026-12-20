@@ -72,8 +72,8 @@ The [interactive demo](https://xuda-ye-math.github.io/Graph-Linear/Algorithm/?la
 From the project root, run the six-vertex path against a relabeling and then against the switched graph. The [Julia prototype](Codes/README.md) uses only the standard library.
 
 ```sh
-julia --startup-file=no Codes/gi.jl compare .work/examples/path.txt .work/examples/renamed.txt
-julia --startup-file=no Codes/gi.jl compare .work/examples/path.txt .work/examples/switched.txt
+julia --startup-file=no Codes/gi.jl compare Codes/examples/path.txt Codes/examples/renamed.txt
+julia --startup-file=no Codes/gi.jl compare Codes/examples/path.txt Codes/examples/switched.txt
 ```
 
 Both commands return the same canonical graph for $G$. The first also returns a vertex mapping. The second returns `"isomorphic": false` and `"mapping": null`.
