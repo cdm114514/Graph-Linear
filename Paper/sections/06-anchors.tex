@@ -1,0 +1,275 @@
+\section{Independent marks from degree parities}\label{sec:selection}
+
+We now assume independent edges with probabilities
+\begin{equation}\label{eq:independent}
+                   D/n\Le p_e\Le 1-D/n.
+\end{equation}
+Throughout this section $D$ is a sufficiently large absolute constant.
+We increase its required lower bound finitely many times. The procedure
+will use neither $D$ nor the probabilities.
+
+\subsection{Two splits}
+
+% PP Pseudo-Proofs/anchors.md#anchors::def::sides
+First split the vertices by degree parity. Within each side use only
+its induced graph to obtain the names. Thus we can still use the edges
+between sides to give the other vertices individual colors. There is
+one complication. Even after fixing the induced graphs, the crossing
+edges have prescribed degree parities. We will keep a tree of hidden
+fair bits to meet these constraints. The same argument inside each
+side gives the conditional probabilities needed for the batches.
+
+\input{algorithms/04-names}
+
+In Algorithm~\ref{alg:name} both prefixes consist of whole cells.
+Writing $B_1=B\setminus B_0$, the tests imply
+$|B_1|,|W|\Ge N/16$, since $1/10-1/32-2^{-r_0}>1/16$.
+The last ranking is made jointly for all remaining vertices by side
+and then by the sorted word of names, ordered as in Lemma~\ref{lem:lists}.
+The output and all reasons for declining are invariant. Each split or
+degree ranking takes linear time. By Lemma~\ref{lem:batchwork} the
+whole procedure costs $O(n+m)$ even on decline.
+
+% PP Pseudo-Proofs/anchors.md#anchors::lem::parities
+\begin{lemma}\label{lem:parities}
+The chance that any of the two outer or four inner classes is too
+small is $\exp(-\Omega(n))$.
+\end{lemma}
+
+\begin{proof}
+Consider either all pairs on a fixed set of $s\Ge n/4$ vertices or
+the crossing pairs of a fixed split of $s=n$ vertices with both sides
+of size at least $n/4$. For a set $U$ of the $s$ vertices write
+$\delta U$ for the allowed pairs across its cut. Then
+\begin{equation*}
+                 |\delta U|\Ge(n/8)\min(|U|,s-|U|).
+\end{equation*}
+In the bipartite case let $x,y$ be the proportions of the two sides
+in $U$. The fraction of crossing pairs in the cut is
+$x+y-2xy\Ge\min(x+y,2-x-y)/2$. Multiply by the product of the side sizes.
+
+Expand the indicator of a prescribed vector of degree parities as a
+product of factors $(1\pm(-1)^{\deg})/2$. In the term indexed by $U$
+only pairs in $\delta U$ contribute random signs. Each has absolute
+mean $|1-2p_e|\Le e^{-2D/n}$. Summing by the smaller side of the cut
+gives a probability of at most
+\begin{equation}\label{eq:parity-atom}
+    2^{-s}\sum_{U\subseteq[s]} e^{-2D|\delta U|/n}
+      \Le 2^{1-s}(1+e^{-D/4})^s\Le 2^{1-s}\exp(s e^{-D/4}).
+\end{equation}
+
+For $\alpha<1/2$ positive, at most $2\exp(sH(\alpha))$ binary vectors
+have a class of size at most $\alpha s$, where
+$H(\alpha)=-\alpha\ln\alpha-(1-\alpha)\ln(1-\alpha)<\ln 2$.
+This follows by summing the binomial probabilities at parameter
+$\alpha$. Take $s=n$ and $\alpha=1/4$ for the outer split.
+
+For each fixed candidate split of the required sizes, the same
+argument at $\alpha=1/10$ bounds the probability of an internal
+failure by $e^{-cn}$ for a fixed $c>0$ and all large $D$. Given both
+induced graphs, realizing this split prescribes the vector of crossing
+parities, of probability at most \eqref{eq:parity-atom} with $s=n$.
+Multiply and sum over at most $2^n$ splits. Taking $e^{-D/4}<c/2$
+proves the result.
+\end{proof}
+
+\subsection{Completing prescribed parities}
+
+% PP Pseudo-Proofs/anchors.md#anchors::lem::tree
+For the analysis we use two independent sources of bits, one to supply
+\eqref{eq:bitbounds}, the other to meet parity requirements.
+Fix $\epsilon>0$ and $d'\Ge0$, take $a\Ge(10+4\ln 3)/\epsilon^2$
+and require $D>4(d'+a)$. For $n/4\Le s\Le n$, sample an auxiliary
+bit of mean $d'/s$ at each pair. Independently include each pair in
+a mask with probability $a/s$. Sample a fair bit at each masked pair
+and use zero elsewhere for this second bit. All trials are independent.
+
+Let $q$ be the probability that the sum of the two bits is odd.
+Then $q\Le(d'+a)/s\Le D/n$. At each pair $e$ sample one further
+independent bit of mean $(p_e-q)/(1-2q)$, a number in $[0,1]$ for
+all large $n$. Include $e$ if the three bits sum to one modulo two.
+This realizes \eqref{eq:independent}.
+
+With probability at least $1-e^{-10s}$ the mask contains a pair
+between every two disjoint sets of size at least $\epsilon s$.
+Indeed the error is at most $3^n e^{-a\epsilon^2s}$. On this event,
+between disjoint sets of size at least $4\epsilon s$ each, the bipartite
+mask has a tree missing fewer than $\epsilon s$ vertices on either side.
+If no component meets the first side in at least $\epsilon s$ vertices,
+accumulate components until they first meet this threshold. They meet
+fewer than $2\epsilon s$ vertices there. Both this group and the
+remainder must contain all but fewer than $\epsilon s$ vertices of
+the opposite side, an impossibility. A component meeting the threshold
+on the first side meets it on the other as well, hence has the required
+coverage. Take a spanning tree in this component.
+
+\begin{lemma}\label{lem:treerows}
+Prescribe only the degree parity of each vertex. Using only exposed
+data, reserve the fair bits of a tree in the mask and disjoint rows
+of independent auxiliary bits, one row per chosen exterior vertex, each
+ending at tree vertices. Expose all other bits. For every conditioning
+of positive probability the rows are independent, each conditioned
+only on its own prescribed parity.
+\end{lemma}
+
+\begin{proof}
+Each row must meet its exterior parity. Once these parities hold,
+the residual requirements on the tree sum to zero
+modulo two, since the total parity is even. Successively removing
+leaves forces all tree bits uniquely. For every admissible collection
+of rows the completion probability is
+two to the negative number of tree edges. The remaining weight factors
+by row.
+\end{proof}
+
+\subsection{Getting names on both sides}
+
+% PP Pseudo-Proofs/anchors.md#anchors::lem::success
+\begin{proposition}\label{prop:names}
+Under \eqref{eq:independent}, Algorithm~\ref{alg:name} returns ordered
+sets $K_i\subseteq V_i$ of size at least $\eta n/4$ each, except on
+a negligible event.
+\end{proposition}
+
+\begin{proof}
+We first rule out large degree cells and missing trees by bounds strong
+enough to sum over possible sides. We then analyze the batches only
+on the sides actually selected.
+
+\emph{Uniform size bounds.}
+Fix a candidate side $S$ of size $N\Ge n/4$. For any fixed choices of
+$A,B,B_0$ in the required size ranges, an oversized degree cell
+contains a set $T$ of $\lceil 2^{-r_0}N\rceil$ vertices having the same
+prescribed degree. For $T\subseteq B$ leave just the entries between
+$T$ and $B\setminus T$ unexposed, fixing even the edges within $T$.
+For $T\subseteq A$ leave just those between $T$ and $B_0$.
+Here we do not condition on these choices being the ones selected.
+
+The increments on the rows of $T$ are independent. Each uses at least
+$N/32$ entries, with variance at least $D/(2n)$ per entry.
+By Lemma~\ref{lem:tails} the probability of the prescribed degree on
+a row is at most $c/\sqrt D$ for an absolute $c$. Choose the test,
+the sets $A,B_0,T$ and the degree. Since $B=S\setminus A$, summing
+over these choices gives an error of at most
+\begin{equation*}
+      2(N+1)8^N(c/\sqrt D)^{2^{-r_0}N}\Le e^{-10N}
+\end{equation*}
+for sufficiently large absolute $D$.
+
+Use the layer construction with $s=N$, $\epsilon=1/512$ and $d'=d$
+from \eqref{eq:naming-constants}. Except with probability $e^{-10N}$,
+the mask between $R$ and $B_1$ contains a tree as above whenever
+the sizes pass. Both error estimates can be summed over all $2^n$
+candidate sides since $N\Ge n/4$. Formally, for each fixed side we
+can sample its auxiliary bits conditionally on its induced graph.
+Only the bits for a selected side need to be used in the next step.
+
+\emph{Conditional law for the sends.}
+Given the outer parity vector and the internal parity vector of the
+chosen $S$, the law inside $S$ is the original law there conditioned
+only on the internal vector. Indeed its entire contribution to the
+outer vector is then fixed. The same applies to the auxiliary bits.
+Expose $G[B]$, then the edges from $A$ to $B_0$, and the mask between
+$R$ and $B_1$. This determines the two prefixes, $W$ and its starting
+colors. On the local size and mask events, choose a tree using just that mask.
+Let $L'$ be its vertices in $B_1$, so $|L'|\Ge N/64$.
+Do not condition on the simultaneous events from the first step.
+
+Now fix all remaining data except the $d/N$ auxiliary bits inside $W$,
+the same layer between $W$ and $L'$, and the fair bits on the tree.
+Before any parity constraints each auxiliary row from $W$ to $L'$ has
+both parities with probabilities between $1/3$ and $2/3$, since its
+parity bias is at most $e^{-d/32}$. For each assignment of these bits
+inside $W$, Lemma~\ref{lem:treerows} gives the weight of that assignment
+up to a common factor. It is the product of its independent bit
+probabilities times the product of the required row parity probabilities.
+
+Changing one auxiliary bit inside $W$ changes just two row requirements.
+Its conditional odds thus differ from its original odds by a factor in
+$[1/4,4]$. This gives \eqref{eq:bitbounds} even given all
+other auxiliary bits inside $W$. Apply Proposition~\ref{prop:batches}
+conditionally and average over the actual history without summing over
+candidate sides. Lemma~\ref{lem:parities} handles class sizes.
+The total error is negligible.
+\end{proof}
+
+\subsection{Four independent samples for the proof}
+
+% PP Pseudo-Proofs/anchors.md#anchors::def::marks
+\begin{definition}\label{def:marks}
+On a fixed graph $J$ of order at most $n$ take four sets of vertices
+$M_1,M_2,M_3,M_4$. All membership trials are independent with
+probability $0.99$. A coloring \emph{respects the marks} if every
+vertex in their union has a singleton color.
+\end{definition}
+
+A color need not say which set supplied a mark. The algorithm never
+samples these sets. We use a property that holds for \emph{every}
+coloring respecting them. The exponent $L=b^{j+3}$ leaves room for
+collisions among the names.
+
+% PP Pseudo-Proofs/anchors.md#anchors::prop::transfer
+\begin{proposition}\label{prop:transfer}
+Fix a property of a colored graph, possibly depending on $n$.
+Suppose that for all large $n$ and each $J$ of order at most $n$ it
+holds simultaneously for all colorings respecting the marks of
+Definition~\ref{def:marks}, except with probability at most $e^{-cL}$
+for a common $c>0$. Under \eqref{eq:independent}, outside a negligible
+event Algorithm~\ref{alg:name} succeeds and its output has this property.
+\end{proposition}
+
+\begin{proof}
+Use a fresh representation of the edge law with $s=n$,
+$\epsilon=\eta/100$ and $d'=\lceil4000/\eta\rceil$. The earlier
+representation was only needed to bound the probability of a decline.
+Expose the outer parities and the induced graphs on the two sides.
+This determines the names, which on success satisfy
+$|K_i|\Ge\eta n/4$. Expose the mask between $K_0$ and $K_1$.
+Except for an event of unconditional probability at most $e^{-10n}$,
+there is a tree as above meeting each $K_i$ in a set $L_i$ of size
+at least $\eta n/8$. Choose the tree using only this mask and the
+already exposed data.
+
+Fix the remaining entries, including $J$, except for the fair bits on
+the tree and the $d'/n$ auxiliary bits from each $x\in V_i\setminus K_i$
+to $L_{1-i}$. These rows are disjoint and only the outer parities
+constrain them. By Lemma~\ref{lem:treerows} they are independent,
+each conditioned on its own parity. As above, each required parity
+has probability at least $1/3$ before conditioning.
+
+Call a row good when it has at least twelve auxiliary ones. The mean
+number before conditioning is at least $500$. By Lemma~\ref{lem:tails},
+\begin{equation*}
+ \Pr(\text{row is bad}\mid\text{required parity})
+   \Le 3\Pr\bigl(\operatorname{Bin}(|L_{1-i}|,d'/n)<12\bigr)
+   \Le 3e^{-500/8}<10^{-8}.
+\end{equation*}
+The union of the four marks has membership probability $1-10^{-8}$ at each
+vertex. Couple it into the set of good rows by independently augmenting
+membership at each vertex to the required probability of goodness.
+Then sample the row given the resulting good or bad outcome.
+
+If a good row shares its initial color with another row, they are on
+the same side and agree on all the reserved columns. Given the other
+row, the required auxiliary pattern is fixed. Its probability, with the
+goodness requirement, is at most $3(d'/n)^{12}$. Here we use the row
+law before conditioning on any marks. Put $l=b^{j+1}$. If more than
+$l$ good rows collide, the pairing argument of
+Proposition~\ref{prop:batches} gives $a=\lceil l/3\rceil$ disjoint
+ordered pairs, each with a good first row. Their probability, including
+the choice of pairs, is at most
+\begin{equation*}
+                 n^{2a}\bigl(3(d'/n)^{12}\bigr)^a
+                        =\exp(-\Omega(l\ln n)).
+\end{equation*}
+
+For each fixed set of at most $l$ vertices, erase the four marks there.
+This gives the law of the independent samples conditioned on four
+misses at each of these vertices. Requiring the property simultaneously
+after every such erasure costs a factor of at most $n^{2l}100^{4l}$
+in the failure bound. Since $l\ln n=O(b^{j+2})=o(L)$, the error is
+still negligible. In particular we may erase the actual collision set.
+All remaining marks have singleton colors and the property holds for
+the actual coloring. We have used no independence after selecting the
+collision set. Combine with Proposition~\ref{prop:names}.
+\end{proof}

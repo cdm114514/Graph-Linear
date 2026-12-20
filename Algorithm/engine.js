@@ -605,15 +605,25 @@ function createSamples() {
         }
         return a;
     }
-    function random(n, p, draw = Math.random) {
+    function random(n, p, draw = Math.random, F) {
         if (!(p >= 0 && p <= 1))
             throw Error("p");
+        if (F && F.n !== n)
+            throw Error("n");
+        const adjacent = F && GL.adjacency(GL.normalize(F)).map(row => new Set(row));
         const edges = [];
         for (let u = 0; u < n; u++)
-            for (let v = u + 1; v < n; v++)
-                if (draw() < p)
+            for (let v = u + 1; v < n; v++) {
+                const probability = !adjacent || adjacent[u].has(v) ? p : 1 - p;
+                if (draw() < probability)
                     edges.push([u, v]);
+            }
         return GL.normalize({ n, edges });
+    }
+    function cycle(n) {
+        if (n < 3)
+            throw Error("cycle");
+        return GL.normalize({ n, edges: array(n).map(v => [v, (v + 1) % n]) });
     }
     function swap(g, draw) {
         const { n, edges } = g;
@@ -670,10 +680,15 @@ function createSamples() {
         }
     }
     function preset(id) {
-        let g, h, mode = "auto", kind = "shuffle", p = .21;
+        let g, h, F, mode = "auto", kind = "shuffle", p = .21;
         switch (id) {
             case "intro":
                 g = random(14, p, seeded(287));
+                break;
+            case "template":
+                F = cycle(10);
+                p = .85;
+                g = random(F.n, p, seeded(27), F);
                 break;
             case "seeds":
             case "refinement": {
@@ -708,7 +723,7 @@ function createSamples() {
                 g = random(11, p, seeded(56));
                 break;
             case "pentagon":
-                g = GL.normalize({ n: 5, edges: array(5).map(v => [v, (v + 1) % 5]) });
+                g = cycle(5);
                 h = GL.complement(g);
                 kind = "complement";
                 p = .5;
@@ -720,7 +735,7 @@ function createSamples() {
                 break;
             default: throw Error("preset");
         }
-        return { g, h: h ?? generate(g, "shuffle", p, seeded(134)), p, kind, mode };
+        return { g, h: h ?? generate(g, "shuffle", p, seeded(134)), p, kind, mode, F };
     }
     const format = (g) => [g.n + " " + g.edges.length, ...g.edges.map(e => e.join(" "))].join("\n");
     function parse(text) {
@@ -746,7 +761,7 @@ function createSamples() {
             throw Error("count");
         return GL.normalize({ n, edges });
     }
-    return { seeded, random, generate, preset, format, parse };
+    return { seeded, random, generate, preset, format, parse, cycle };
 }
 const Samples = createSamples();
 if (typeof module !== "undefined" && module.exports)

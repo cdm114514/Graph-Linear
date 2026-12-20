@@ -1,0 +1,202 @@
+\section{Naming vertices in disjoint batches}\label{sec:batches}
+
+A random set of vertices with individual names is useful because
+every other vertex can report its neighbors in that set. For a
+deterministic algorithm we must obtain the names from the graph itself.
+Moreover, if we use too many edges to find the names, the remaining
+adjacencies may have little randomness left. We first describe a
+procedure that uses an edge only when an endpoint retires. The next
+section constructs its starting colors and reserves the edges needed
+after the procedure ends.
+
+\subsection{Sending colors once}
+
+% PP Pseudo-Proofs/propagation.md#propagation::def::reservoir
+Work within a set of $N$ vertices. We are given a subset $W$ of size
+at least $N/16$, its induced graph and an ordered partition of $W$.
+In this section use the absolute constants
+\begin{equation}\label{eq:naming-constants}
+ d=2^{20},\qquad h_0=40,\qquad r_0=2^{14},\qquad
+ \eta=\frac{(2^{-h_0}d/8)^{128}}{2000\cdot128!}.
+\end{equation}
+Every initial cell must have size at most $2^{-r_0}N$. Our choices
+keep the later inequalities simple. They give very large thresholds
+for $N$.
+
+% PP Pseudo-Proofs/propagation.md#propagation::def::batch
+A batch $S$ consists of ordered cells of unused vertices.
+For $s=2^{-h}$ and $\beta=2^{-r}$ we require
+\begin{equation}\label{eq:batch}
+       sN\Le |S|\Le 2sN,\qquad
+       |C|\Le\beta N\quad\text{for every cell $C$ of $S$}.
+\end{equation}
+Here $|S|$ counts vertices. A send retires all of $S$ and gives each
+remaining vertex the sorted list of its neighbors' cell numbers
+in $S$, with repetitions. We call this list a word. Discard empty
+words and group equal words, in order of length and then
+lexicographically. A receiver whose word is empty remains available
+for future sends. We can forget the previous colors of all receivers.
+
+In Algorithm~\ref{alg:batches}, \textsc{Prefix}$(P,h,r)$ skips cells
+of $P$ larger than $2^{-r}N$ and takes the shortest prefix of the
+remaining cells reaching $2^{-h}N$ vertices. A shortage or a failure
+of \eqref{eq:batch} makes the procedure decline. We also require
+$h\Ge h_0$ and $h+1\Le r\Le\lfloor(\log N)/8\rfloor$ at every prefix.
+The set $U$ is shared with \textsc{Send}. A decline anywhere returns
+$\bot$ from \textsc{Batches}.
+
+\input{algorithms/04-selection}
+
+% PP Pseudo-Proofs/propagation.md#propagation::prop::names
+\begin{lemma}\label{lem:batchwork}
+The procedure is invariant under color-preserving isomorphisms and
+costs $O(N+m)$ time on every input with $m$ edges, including on decline.
+\end{lemma}
+
+\begin{proof}
+All choices use ordered cells, with no choice among vertices in a cell.
+A single array indexed by vertices, with one timestamp per entry,
+gives local indices to just the receivers reached in a send. Use
+consecutive numbers for sender cells. By Lemma~\ref{lem:lists} a send
+and the next prefix cost
+\begin{equation*}
+               O\left(1+|S|+\sum_{x\in S}\deg(x)\right).
+\end{equation*}
+In particular we do not scan the unused set to find the empty words.
+The receiver count is maintained by subtraction. The initial prefix
+costs $O(N)$ and the batches are disjoint. All size tests use integer
+comparisons, with bit lengths for the logarithms. Even the fixed
+rational threshold $\eta$ requires only a constant number of words.
+\end{proof}
+
+\subsection{A supply of small cells}
+
+For the analysis, expose $W$, its ordered partition and a fixed bit
+for each pair in $W$. Write each edge indicator as its fixed bit plus
+an auxiliary bit modulo two. The entries of $G[W]$ remain unexposed
+though available to the algorithm. Given this initial exposure and
+all other auxiliary bits, assume each auxiliary bit has probability in
+\begin{equation}\label{eq:bitbounds}
+                        [d/(4N),4d/N]
+\end{equation}
+of being one. We require the bounds for each conditioning of positive
+probability. Averaging preserves them given any function of the other
+bits. We can therefore expose all incidences of retired senders. Pairs
+between unused vertices remain uninspected.
+
+% PP Pseudo-Proofs/propagation.md#propagation::lem::renew
+\begin{lemma}\label{lem:renew}
+Assume \eqref{eq:bitbounds}. Before a send, suppose
+\eqref{eq:batch} holds, $h_0\Le h=O(1+\log\log N)$, $r\Ge h+1$,
+and at least $N/32$ receivers remain outside $S$. For $k\in\{1,2\}$ set
+\begin{equation*}
+                     r'=k(r-h)-20
+\end{equation*}
+and suppose $1\Le r'\Le(\log N)/8$. Except with conditional probability
+at most $\exp(-\Omega(N^{2/3}))$, at least $2s^kN$ receivers belong to
+nonempty word classes of size at most $2^{-r'}N$.
+\end{lemma}
+
+\begin{proof}
+Call a receiver row into $S$ good if it has exactly $k$ auxiliary ones in
+distinct sender cells. Even given all other receiver rows into $S$,
+a row is good with probability at least
+\begin{equation}\label{eq:good-row}
+ \frac{(sN/2)^k}{k!}\left(\frac d{4N}\right)^k(1-4d/N)^{2sN}
+                   \Ge \frac{(ds)^k}{512}.
+\end{equation}
+At least $sN/2$ positions lie outside the first chosen cell.
+For each set of positions prescribe the entire row and apply
+\eqref{eq:bitbounds} successively. The last factor is at least
+$1/2$ for large $N$ since $ds\Le 2^{-20}$.
+
+For a prescribed word, the probability of a good row yielding that
+word is at most $(4d\beta)^k$. Indeed comparison with the fixed row
+determines the $k$ affected cells by the changes in their counts.
+Each has at most $\beta N$ possible positions for its auxiliary one. This bound
+also applies to the empty word.
+
+Fix at most $2^{r'}$ representative receivers and expose their words.
+Expose the remaining rows in turn. At each step the conditional
+probability of a good row avoiding both the representative words and
+the empty word is at least
+\begin{equation*}
+        (ds)^k/512-(2^{r'}+1)(4d\beta)^k\Ge (ds)^k/1024.
+\end{equation*}
+Here $2^{r'}=2^{-20}(s/\beta)^k$. At least $N/40$ rows remain.
+Their number of successes dominates a binomial variable of mean at least
+$4s^kN$ since $d=2^{20}$. For each trial compare a fresh uniform
+random number with the conditional success probability. Comparing the
+same numbers with the fixed lower bound gives the binomial experiment.
+By Lemma~\ref{lem:tails} the lower tail costs
+$\exp(-\Omega(Ns^k))$.
+
+There are at most $N^{2^{r'}+1}$ choices of representatives. Since
+$2^{r'}\Le N^{1/8}$ and $s$ is at least an inverse power of $\log N$,
+a union bound gives the stated error. We can now take one representative
+for every word of multiplicity greater than $2^{-r'}N$.
+\end{proof}
+
+\subsection{From small cells to individual names}
+
+% PP Pseudo-Proofs/propagation.md#propagation::def::schedule
+% PP Pseudo-Proofs/propagation.md#propagation::prop::names
+\begin{proposition}\label{prop:batches}
+Under \eqref{eq:bitbounds}, Algorithm~\ref{alg:batches} returns at
+least $\eta N$ individually named vertices except with probability
+at most $\exp(-\Omega(N^{2/3}))$.
+\end{proposition}
+
+\begin{proof}
+A stage starting at $h_i=40+i$ doubles $h$ and then decreases it by
+one at a time. The doubling uses $k=2$ in Lemma~\ref{lem:renew}
+with target $s^2N$. Each decrease uses $k=1$ with target $2sN$.
+The last added cell is at most the target size,
+so the batch satisfies \eqref{eq:batch} whenever the supply suffices.
+
+Write $r_i$ for the value of $r$ at the start of stage $i$. A nonfinal
+stage has $h_i-1$ decreases. Its loss from $2r_i$ is at most
+$2h_i+20+(h_i-1)(2h_i+20)\Le4h_i^2$. Thus
+\begin{equation*}
+    r_{i+1}\Ge2r_i-4h_i^2,\qquad
+    r_i\Ge2^i\left(r_0-\sum_{l\Ge0}4(40+l)^2\,2^{-l-1}\right)
+       >9000\cdot2^i .
+\end{equation*}
+Only $O(1+\log\log N)$ stages are needed to reach
+$\lfloor(\log N)/16\rfloor$ on doubling. The exponents $r$ never
+exceed $(\log N)/8$. The same lower bound at the end of a nonfinal
+stage gives $r\Ge h+1$ throughout. The last stage returns to $h_0$,
+losing only $O((1+\log\log N)^2)$ from its peak $r$. Thus for large
+$N$ the last batch has at least $2^{-40}N$ points and no cell larger
+than $N^{1-1/32}$.
+
+By a geometric sum the batches in a nonfinal stage use at most
+$8\cdot 2^{-h_i}N$ points. The final stage uses at most
+$8\cdot2^{-40}N$ more. Altogether fewer than $N/64$ senders retire,
+leaving at least $N/32$ receivers throughout. This verifies the
+hypotheses of Lemma~\ref{lem:renew} for large $N$. Sum its conditional
+failure bounds over the sends.
+
+For the final send take $k=128$ and $s=2^{-40}$. Even after excluding
+$127$ cells at least $sN/2$ positions remain for large $N$. The first
+expression of \eqref{eq:good-row} is therefore still a lower bound,
+now at least $1000\eta$. For any prescribed word the probability of a
+good row producing it is at most
+\begin{equation*}
+                      (4dN^{-1/32})^{128}=O(N^{-4}).
+\end{equation*}
+Excluding the empty word leaves probability at least $500\eta$.
+The same binomial comparison gives at least $5\eta N$ good nonempty
+rows except with probability $\exp(-\Omega(N))$.
+
+If fewer than $\eta N$ names result, at least $4\eta N$ of these good
+rows share their word with another row. In each repeated class pair
+good rows disjointly, using a partner from the class if just one is
+good. At least a third of the good rows in repeated classes can thus
+serve as first members of disjoint ordered pairs. Take
+$a=\lceil\eta N\rceil$ such pairs. For fixed pairs, reveal the second
+rows and then each first row in turn. The chance that every first
+row is good and agrees with its partner is at most $(O(N^{-4}))^a$.
+The $N^{2a}$ choices leave a negligible contribution to the claimed
+error.
+\end{proof}

@@ -1,33 +1,31 @@
-% PP Pseudo-Proofs/propagation.md#propagation::def::steps
-% PP Pseudo-Proofs/records.md#records::prop::residual
+% PP Pseudo-Proofs/components.md#components::def::phases
+% PP Pseudo-Proofs/records.md#records::lem::pieces
 \begin{algorithm}[!htbp]
-\caption{Singleton colors and the remaining components}\label{alg:completion}
-\Fn{\FFinish{$G,\mathcal P$}}{
-  Start with an empty list of permanently named vertices\;
-  \FCheck{the ordered cell sizes of $\mathcal P$}\;
-  \For{$i\gets0$ \KwTo $b-1$}{
-    $W\gets$ the singleton vertices of $\mathcal P$ in color order\;
-    \lIf{$W$ is empty}{\KwBreak}
-    Append $W$ to the permanent list and remove its cells from $\mathcal P$\;
-    \lForEach{remaining active vertex $v$}{$L_v\gets()$}
-    \ForEach{$u$ in $W$ in order}{
-      \lForEach{active neighbor $v$ of $u$}{append the position of $u$ in $W$ to $L_v$}
-    }
-    $\mathcal P\gets$ the ordered classes ranked by old color and $L_v$, using local ranks\;
-    \FCheck{the ordered cell sizes of $\mathcal P$}\;
+\caption{Ordering the remaining vertices}\label{alg:finish}
+\Fn{\FOrderSmall{$E,Q,t$}}{
+  Find the connected components of $E$, ignoring loops\;
+  \FCheck{the histogram of all component orders}\;
+  \ForEach{component $X$ with $|X|\Le 2t$}{
+    Color $x\in X$ by $(Q(x),E_{xx})$, using the rank of its cell in $Q$\;
+    Order $X$ by \FExact{the colored graph on its off-diagonal edges}\;
+    Record $|X|$, the off-diagonal edge count, global colors with loop bits,
+    and sorted local edges\;
   }
-  Name and remove the last singletons of $\mathcal P$ in color order\;
-  \ForEach{remaining vertex $v$}{
-    $L_v\gets$ the sorted permanent names of its named neighbors\;
+  \KwRet the selected orders concatenated by increasing record rank\;
+}
+\BlankLine
+\Fn{\FFinish{$J,P$}}{
+  \FCheck{$(|V(J)|,|E(J)|)$}\;
+  $P\gets$ \FRefine{$J,P,3$}\;
+  $(A,Q)\gets$ \FThin{$J,P$}\;
+  $t\gets1$, \quad $S\gets$ the empty list\;
+  \While{$A$ has vertices}{
+    \FCheck{the order of $A$ and its number of ones}\;
+    $(E,Q)\gets$ \FCut{$A,Q,t$}\;
+    Append \FOrderSmall{$E,Q,t$} to $S$\;
+    Restrict $A,Q$ to the remaining vertices and compress colors in order\;
+    $t\gets2t$\;
   }
-  Rank all remaining vertices together by old color and $L_v$\;
-  $\mathcal F\gets$ the components induced by the remaining vertices\;
-  \FCheck{the multiset of orders of the components in $\mathcal F$}\;
-  \ForEach{$F\in\mathcal F$}{
-    $\pi_F\gets$ \FExact{$F$ with locally compressed colors}\;
-    Record its order, edge count, global colors and sorted edges under $\pi_F$\;
-  }
-  Append the vertices of each $F$ in order $\pi_F$, taking components in record order\;
-  \KwRet the numbering given by the list\;
+  \KwRet{$S$}\;
 }
 \end{algorithm}

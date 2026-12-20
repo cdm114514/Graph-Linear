@@ -111,6 +111,10 @@ const Diagram = (() => {
   // Familiar drawings help readers recognize the fixed classroom examples.
   // These display coordinates never go to the solver.
   function preset(g,name,k) {
+    if(name==='template'&&k===0) return Array.from({length:g.n},(_,v)=>{
+      const a=2*Math.PI*v/g.n;
+      return [300+199*Math.sin(a),180-158*Math.cos(a)];
+    });
     if(name==='regular') return k ?
       [[68,85],[221,38],[379,38],[532,85],[68,275],[221,322],[379,322],[532,275]]:
       [[78,42],[522,42],[522,318],[78,318],[187,111],[413,111],[413,249],[187,249]];

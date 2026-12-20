@@ -1,0 +1,317 @@
+\section{Row differences and component sizes}\label{sec:marks}
+
+Consider an arbitrary fixed graph $J$ on at most $n$ vertices with
+the four independent samples of Definition~\ref{def:marks}. The first
+two samples control row differences in $J$. They give a reference
+matrix $B$ of small maximum degree. The next two samples control
+components and boundaries in this fixed matrix. As in the use of
+random singleton colors by \citet{AKM25}, the conclusions must hold
+for much finer colorings. For linear time we need the sum of the costs
+over all components, since charging each at the maximum can be too costly.
+
+% PP Pseudo-Proofs/disparity.md#disparity::def::weights
+Write $\rho=1/100$ for the probability of missing one sample and put
+\begin{equation}\label{eq:weights}
+     w=n+|E(J)|,\qquad f_a(u)=\exp\bigl(a\log^j(u+2)\bigr)
+                      \quad(a>0).
+\end{equation}
+The functions $f_a$ include the bound $f$ of \eqref{eq:exact}.
+For each fixed $a$ they grow as $\exp(o(u))$ when $u\to\infty$ and
+$f_a(L^c)=n^{o(1)}$ for any fixed $c>0$ by \eqref{eq:tiny}.
+Increasing $a$ absorbs any fixed polynomial factor and any fixed
+linear rescaling of the argument. In the bounds below we take only
+finitely many such constants, choosing them in reverse order of use.
+All probability estimates are uniform over $J$. Take maxima of
+nonnegative quantities over empty sets to be zero.
+
+\subsection{The first two samples}
+
+% PP Pseudo-Proofs/disparity.md#disparity::def::rows
+For $x\in V(J)$ write $d_x=d_J(x)$ and
+$S_x=\{z\in N_J(x):d_z\Le d_x\}$. Form two auxiliary partitions.
+The first, $Q_0$, records $d_x$, $|S_x|$, singleton colors for the
+points of $M_1$ and adjacency to each of them. The second, $Q_1$,
+records $Q_0^+$ on $J$, singleton colors for $M_2$ and adjacency
+to each of its points. Order these cells by any fixed rule using
+only $J,M_1,M_2$. Put
+\begin{equation}\label{eq:reference}
+ z_x=\max_{y\in Q_1(x)}|N_J(x)\triangle N_J(y)|,\qquad
+ B=\textsc{Thin}(J,Q_1).
+\end{equation}
+Thus $B$ is determined before we inspect the last two samples.
+
+% PP Pseudo-Proofs/disparity.md#disparity::lem::pool
+\begin{lemma}\label{lem:pool}
+Let $(S_x)$ be fixed subsets of a common set, sampled with independent
+miss probability $\rho$. Compare sets of equal size, possibly restricting
+the candidate pairs in advance, always allowing $x$ itself. If $S_x$
+has no sampled point put $Z_x=2|S_x|$. Otherwise let $Z_x$ be the
+largest $|S_x\triangle S_y|$ over allowed candidates with the same
+sampled intersection. If at most $k_x$ allowed candidates meet $S_x$,
+then for $t>0$ and fixed $a>0$,
+\begin{equation*}
+ \Pr(Z_x\Ge t)\Le
+   \mathbf 1_{\{2|S_x|\Ge t\}}\rho^{|S_x|}+k_x\rho^t,\qquad
+ \mathbb E\bigl[f_a(Z_x)\bigr]=O_a(1+\sqrt{k_x}).
+\end{equation*}
+\end{lemma}
+
+\begin{proof}
+When the intersection is nonempty, any matching candidate must meet
+$S_x$, and its entire symmetric difference must be missed. In the empty
+case the assigned value bounds the difference even for disjoint sets.
+The probability is at most
+$\rho^{t/2}+\min(1,k_x\rho^t)\Le(1+\sqrt{k_x})\rho^{t/2}$.
+Sum against $f_a(t)$ at positive integers and include the cost at zero.
+\end{proof}
+
+\begin{proposition}\label{prop:disparity}
+For every fixed $a>0$, except with probability $e^{-\Omega(L)}$,
+\begin{equation}\label{eq:z}
+          \max_x z_x\Le2L,\qquad \sum_x f_a(z_x)=O_a(w).
+\end{equation}
+The maximum degree of $B$ is then at most $8L$. This bound and the
+sum bound with degrees replacing $z_x$ hold simultaneously for
+\textnormal{\textsc{Thin}} applied to $J$ with any refinement of $Q_1$.
+\end{proposition}
+
+\begin{proof}
+% PP Pseudo-Proofs/disparity.md#disparity::lem::down
+\emph{Neighbors of no larger degree.}
+Apply Lemma~\ref{lem:pool} to $S_x$ with sample $M_1$, requiring
+equal degrees and equal sizes. Then $Z_x$ bounds
+$|S_x\triangle S_y|$ for all $y\in Q_0(x)$ since the degree thresholds
+and sampled intersections agree. Each common neighbor in these sets
+has degree at most $d_x$. Thus $k_x\Le d_x^2$, and the lemma gives
+$\max_x Z_x\Le L$ with the required probability and
+$\mathbb E\bigl[\sum_x f_a(Z_x)\bigr]=O_a(w)$.
+
+For concentration set $h=n^{1/20}$. When the maximum bound holds,
+a term with $d_x>h$ costs at most $f_a(L)\Le d_x$ for large $n$.
+For $d_x\Le h$ truncate the argument of $f_a$ at $L$. Each term uses
+only marks at distance at most three from $x$ in the subgraph induced
+by degrees at most $h$. Indeed it uses $S_x$ and the sets $S_y$ of
+candidates sharing a neighbor there, all of the same degree as $x$.
+Changing one mark therefore changes the truncated sum by at most
+$O((1+h)^3 f_a(L))$. By Lemma~\ref{lem:differences} the probability of
+an excess of $n$ above its expectation is at most
+$\exp(-n^{7/10-o(1)})$. We have proved
+\begin{equation}\label{eq:lower-rows}
+             \max_x Z_x\Le L,\qquad \sum_x f_a(Z_x)=O_a(w)
+\end{equation}
+except with probability $e^{-\Omega(L)}$.
+
+% PP Pseudo-Proofs/disparity.md#disparity::lem::up
+\emph{Neighbors of larger degree.}
+A single high-degree neighbor might occur in many rows. We first
+remove the majority behavior of each cell in these coordinates.
+Fix $M_1$ satisfying \eqref{eq:lower-rows} with a sufficiently large
+coefficient so that in particular $\sum_x Z_x^2=O(w)$. Put
+\begin{equation*}
+   R_{xy}=
+   \begin{cases}
+     J_{xy}\oplus\operatorname{maj}_{u\in Q_0(x)}J_{uy},&d_x>d_y,\\
+     0,&d_x\Le d_y .
+   \end{cases}
+\end{equation*}
+The row lengths $a_x$ are at most $2Z_x$ by the averaging argument
+of Lemma~\ref{lem:thin} on the lower-degree coordinates. Let
+$I_y=\{x:R_{xy}=1\}$ and $h_y=|I_y|$.
+
+If $y,y'$ have the same $Q_1$ color, they have equal counts into each
+higher-degree $Q_0$ cell. Hence the majority bits used for the two
+columns agree and $h_y=h_{y'}$. Moreover $I_y\triangle I_{y'}$
+is exactly their discrepancy on higher-degree coordinates. The original
+adjacency to $M_2$ agrees, so $I_y\cap M_2=I_{y'}\cap M_2$.
+
+Apply Lemma~\ref{lem:pool} to the sets $I_y$ sampled by $M_2$.
+Call the resulting variables $Y_y$. For the number of candidates
+meeting a column we can take $k_y=\sum_{x\in I_y}a_x$. The key bound is
+\begin{equation*}
+                    \sum_y k_y=\sum_x a_x^2=O(w).
+\end{equation*}
+Thus $\max_y Y_y\Le L$ with the stated error and the conditional
+expectation of $\sum_y f_a(Y_y)$ is $O_a(w)$. On the maximum event
+the terms for $h_y>h$ cost at most $h_y$ each, with
+$\sum_y h_y=\sum_x a_x=O(w)$.
+
+For the other terms truncate at $L$. A changed bit of $M_2$ directly
+affects at most $2L$ columns. Each such column of length at most $h$
+can share a row with at most $2Lh$ other columns. Only equal lengths
+are compared. Thus the truncated sum changes by at most
+$O(L^2(1+h)f_a(L))$. Lemma~\ref{lem:differences} bounds the probability
+of an excess of $n$ by $\exp(-n^{9/10-o(1)})$.
+
+Finally $z_x\Le Z_x+Y_x$. Use $f_a(u+v)\Le f_a(2u)+f_a(2v)$,
+taking larger coefficients in the earlier estimates. For every finer
+partition Lemma~\ref{lem:thin} bounds the degree at $x$ by $4z_x$.
+Increasing the earlier coefficients once more gives all the claims
+on the same event.
+\end{proof}
+
+\subsection{The third sample}
+
+% PP Pseudo-Proofs/isolation.md#isolation::def::parts
+Fix $J,M_1,M_2$, hence the matrix $B$ of \eqref{eq:reference}.
+From $Q_1^{++}$ on $J$ form $Q_*$
+by giving each point of $M_3$ a singleton color and recording
+adjacency in $B$ to each such point. Let
+\begin{equation*}
+ T=M_3\cup N_B(M_3),\qquad U=V(J)\setminus T,\qquad
+ \mathcal C=\{C\in Q_*:C\subseteq T\}.
+\end{equation*}
+Here $N_B(M_3)$ is the union of the neighborhoods of the marked
+vertices. Both $T$ and $U$ are unions of cells. For $x\in U$ write
+$b_x$ for the order of its component in $B[U]$, and put $b_x=0$
+outside $U$.
+
+% PP Pseudo-Proofs/isolation.md#isolation::lem::third
+\begin{lemma}\label{lem:third}
+Fix $a>0$ and assume \eqref{eq:z} with a sufficiently large coefficient
+depending on $a$. Every realization of $M_3$ satisfies
+\begin{equation}\label{eq:covered}
+    \max_{C\in\mathcal C}|C|\Le1+8L,\qquad
+    \sum_{C\in\mathcal C}|C| f_a(|C|)=O_a(w).
+\end{equation}
+Except with probability $e^{-\Omega(L)}$,
+\begin{equation}\label{eq:uncovered}
+          \max_x b_x\Le L,\qquad \sum_x f_a(b_x)=O_a(n).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Assign each nonsingleton cell in $\mathcal C$ to one marked vertex
+whose neighborhood contains it. The disjoint cells assigned to $v$
+cost at most $d_B(v)f_a(d_B(v))$ together. Apply
+Proposition~\ref{prop:disparity} with a larger coefficient and allow
+$n f_a(1)$ for singletons.
+
+For \eqref{eq:uncovered} start at $x$ and query its mark. Queue each
+newly discovered miss once. Take vertices from the queue in order.
+Skip a vertex with a known marked neighbor. Otherwise query fresh
+neighbors in a fixed order until a mark is found or none remain.
+If $x\in U$, the search reaches every point of its component, though
+it may queue other points as well.
+
+After a missed start, each new mark stops work at a different queued
+vertex. At least half the queries in every prefix are therefore misses.
+If $b_x\Ge r\Ge2$ the search makes at least $r$ queries. Every fresh
+choice has miss probability $\rho$ given the history, so
+\begin{equation*}
+                     \Pr(b_x\Ge r)\Le(2\sqrt{\rho})^r.
+\end{equation*}
+This gives the maximum bound by summing over $x$, and the expected
+sum by $f_a(r)=\exp(o(r))$.
+
+Temporarily assign zero cost to components of order above $L$.
+Changing one mark affects membership in $U$ for at most $1+\Delta(B)$
+vertices. Each addition or deletion of a vertex affects at most
+$1+\Delta(B)$ components before and after the change. Thus the
+truncated sum changes by $O((1+\Delta(B))^2 L f_a(L))=n^{o(1)}$,
+including the constant cost for vertices outside $U$.
+Apply Lemma~\ref{lem:differences} at excess $n$ and remove the
+truncation on the maximum event.
+\end{proof}
+
+\subsection{The fourth sample}
+
+A cell in $\mathcal C$ is small but may still have many connections
+to other cells. For each such cell we find a small set around it
+whose boundary becomes homogeneous under counting rounds. Then
+\textsc{Cut} will separate this set from all other vertices.
+
+% PP Pseudo-Proofs/isolation.md#isolation::def::explore
+% PP Pseudo-Proofs/isolation.md#isolation::lem::boundary
+\begin{lemma}\label{lem:boundary}
+For each $C\in\mathcal C$ there is a set $W_C\supseteq C$ and an
+integer $\lambda_C\Ge|W_C|$ with the following property.
+Start with $Q_*$ and give each vertex of $M_4$ a singleton color.
+After $\lambda_C$ rounds on $B$ and in every finer partition,
+$W_C$ is a union of cells and every block across its boundary is
+full or empty.
+\end{lemma}
+
+\begin{proof}
+We describe a separate exploration for each $C$. Start with $W=C$
+and partition $Q_*$, without revealing any fourth marks. An exterior
+vertex \emph{splits} an inside cell if it has a positive but nonfull
+number of neighbors in the cell. Use a fixed order for choices.
+\begin{enumerate}
+\item If an unqueried exterior vertex splits an inside cell, query
+one such vertex for membership in $M_4$. On a hit give it a singleton
+color and split all cells by adjacency to it. On a miss leave the
+colors unchanged. Return to step 1.
+\item If exterior splitters remain, add all of them to $W$, take one
+full counting round and return to step 1.
+\item Otherwise take a final counting round and stop.
+\end{enumerate}
+The set $W$ remains a union of cells. In step 2 the new color identifies
+a partial count into an old inside cell and hence identifies the added
+vertices. A hit in step 1 can never split a future cell since all
+vertices have been separated by adjacency to it. Thus the additions
+in step 2 are previously queried misses. At step 3 each exterior
+vertex is complete or anticomplete to each inside cell, and its new
+color determines which.
+
+Let $r_C$ count the queries. Each hit decreases $|W|$ minus the
+number of cells inside $W$ by at least one. This quantity is nonnegative
+and grows only on additions, by at most one per point. Each use of
+step 2 consumes a previous miss. Thus the search terminates and
+\begin{equation}\label{eq:lambda}
+                        \lambda_C=|C|+2r_C+2
+\end{equation}
+bounds both the size of the final set $W_C$ and the number of full
+rounds plus hits. Starting instead with all fourth marks individualized,
+one full round simulates each hit or full round in the exploration
+by Lemma~\ref{lem:simulation}. Indeed any point used on a hit already
+has its own color. The asserted boundary condition persists under
+further refinement.
+\end{proof}
+
+% PP Pseudo-Proofs/isolation.md#isolation::lem::fourth
+\begin{lemma}\label{lem:fourth}
+Fix $a>0$ and any first three samples satisfying $\Delta(B)\Le8L$
+and \eqref{eq:covered} of Lemma~\ref{lem:third} for a sufficiently large
+coefficient depending on $a$. Except with probability $e^{-\Omega(L)}$,
+\eqref{eq:lambda} gives
+\begin{equation}\label{eq:fourth}
+       \max_{C\in\mathcal C}\lambda_C\Le60L,\qquad
+       \sum_{C\in\mathcal C}\lambda_C f_a(\lambda_C)=O_a(w).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+If $r_C\Ge r\Ge2|C|$, then at least $r/4$ of the first $r$ queries
+are misses. Indeed the number of hits is at most $|C|$ plus the
+number of misses by the nonnegative quantity in the preceding proof.
+Since we query only fresh vertices,
+\begin{equation}\label{eq:querytail}
+                   \Pr(r_C\Ge r)\Le (2\rho^{1/4})^r .
+\end{equation}
+The base is less than one. By \eqref{eq:covered} and a union bound all
+$r_C\Le20L$ with the required probability, giving the maximum.
+When $r_C<2|C|$ use $\lambda_C\Le5|C|+2$. For the rest sum
+\eqref{eq:querytail} against the subexponential cost. The expected
+cost for $C$ is $O_a(1+|C| f_a(5|C|+2))$. Equation~\eqref{eq:covered}
+with a larger coefficient bounds the total expectation.
+
+The explorations use the same $M_4$ and can overlap. To obtain
+concentration, put $R=\lceil\sqrt{\ln(n+2)}\rceil$ and $s=60L$.
+Charge $s f_a(s)$ if $|C|>R/2$ or $r_C\Ge R$, and charge the actual
+cost otherwise. For small cells the expected extra charge is at most
+\begin{equation*}
+                   n s f_a(s)(2\rho^{1/4})^R=o(n).
+\end{equation*}
+For large cells use $s f_a(s)\Le f_{a'}(R/2)$ for a sufficiently
+large fixed $a'$, since $\log(s+2)/\log(R/2+2)$ stays bounded.
+By \eqref{eq:covered} these charges sum to $O_a(w)$ as well.
+
+The charge uses only the first $R$ queries. They lie within
+distance $R+1$ of $C$ since every queried point meets $W$ and every
+addition to $W$ was previously queried. All other data are fixed.
+Since the starting cells are disjoint, one mark can affect the charges of at most
+$(2+\Delta(B))^{R+2}=n^{o(1)}$ cells. Each charge is at most
+$s f_a(s)=n^{o(1)}$ for large $n$. Lemma~\ref{lem:differences} at
+excess $n$ gives error at most $\exp(-n^{1-o(1)})$. On the maximum
+event actual costs do not exceed the charges.
+\end{proof}

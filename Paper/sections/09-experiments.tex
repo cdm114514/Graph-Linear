@@ -1,19 +1,22 @@
-\section{Running times for isomorphic pairs}\label{sec:experiments}
+\section{Experiments with binomial random graphs}\label{sec:experiments}
 
 For each $c\in\{0.5,1,3,6\}$ and each power of two $n$ from $2^{10}$
-to $2^{18}$, we sampled 30 independent graphs $G\sim G(n,c/n)$.
+to $2^{18}$, we sampled 30 independent graphs $G\sim\mathcal G(n,c/n)$.
 We compared each $G$ with a uniformly relabeled copy $H$ so that
 no invariant could reject the pair early. We shuffled the two edge
 lists independently. Each run included reading and checking both
 lists, constructing a canonical copy of $G$ and its labeling, and
 finding and verifying an isomorphism from $G$ to $H$.
 
-Our prototype of Algorithm~\ref{alg:comparison} uses modified cutoffs,
-comparison sorting for some records and individualization and refinement
-for exact search. Figure~\ref{fig:runtime} gives wall times after warmup
-on one thread of an AMD Ryzen 9 9950X3D (Julia~1.13.5).
-Theorem~\ref{thm:main} bounds word operations with the quasipolynomial
-routine of Lemma~\ref{lem:exact}, maximizing over $H$, numberings and list orders.
+The Julia prototype tests the sparse procedure with finite cutoffs.
+When the kernel trial declines, it refines selected whole color classes
+and propagates singleton names. It uses comparison sorting for some
+records and individualization and refinement for exact search.
+These timings concern the homogeneous model only. They do not measure
+the procedures of Sections~\ref{sec:batches}--\ref{sec:finish} or
+the quasipolynomial routine of Lemma~\ref{lem:exact}.
+Figure~\ref{fig:runtime} gives wall times after warmup on one thread
+of an AMD Ryzen 9 9950X3D (Julia~1.13.5).
 
 % Codes/results/formal/summary.csv, format=words, group=A.
 \begin{figure}[ht]

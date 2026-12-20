@@ -21,9 +21,10 @@ A collection of $a$ lists of total length $P$ over $\{1,\ldots,M\}$ can be ranke
 
 2. **Local alphabets.** For length $h$ let $a_h$ be the number of lists of that length. Within each pair of length and position assign the observed values ranks from $1$ up to at most $a_h$. Write the ranks back using the addresses. Only relative order within a position matters.
 
-3. **Suffixes.** For each positive length $h$ with $a_h>0$, compute ranks of suffixes from right to left. Start with one rank for the empty suffix. At a position, sort the $a_h$ pairs consisting of the current symbol rank and the following suffix rank. Two counting passes cost $O(a_h)$, including initialization. By induction on suffix length these ranks encode exactly the order of the corresponding suffixes. Use a separate rank for lists of length zero.
+3. **Suffixes.** For each positive length $h$ with $a_h>0$, compute ranks of suffixes from right to left. Start with one rank for the empty suffix. At a position, sort the $a_h$ pairs consisting of the current symbol rank and the following suffix rank. Two counting passes cost $O(a_h)$, including initialization.
+   By induction on suffix length these ranks encode exactly the order of the corresponding suffixes. Use a separate rank for lists of length zero.
 
-The total of $(h+1)a_h$ is $P+a$. Shifting the within-length ranks by prefixes of the numbers of distinct lists gives consecutive global ranks. Temporary indices have no effect on these ranks. A bounded number of extra integer fields can be included by further counting passes. $\blacksquare$
+The total of $(h+1)a_h$ is $P+a$. Shifting the within-length ranks by prefixes of the numbers of distinct lists gives consecutive global ranks. Temporary indices have no effect on these ranks. A bounded number of extra integer fields in a range of size $O(a+M+P)$ can be included by further counting passes. $\blacksquare$
 
 ---
 
@@ -33,7 +34,8 @@ The total of $(h+1)a_h$ is $P+a$. Shifting the within-length ranks by prefixes o
 A forest of rooted trees can be ranked at its roots and canonically traversed in time linear in the forest size. This also applies to free trees.
 
 **Proof.**
-Process all trees to be compared in one forest. Group vertices by depth from their respective roots. Starting with the deepest level, identify a vertex by the sorted multiset of ranks of its children. At a fixed depth use one common set of ranks for all vertices there. By [lists](#records::lem::lists) the work at a level is linear in its size and the size of the next deeper level. An optional flag from a fixed finite alphabet, such as an artificial-root flag, adds linear work. Save the sorted child lists.
+Process all trees to be compared in one forest. Group vertices by depth from their respective roots. Starting with the deepest level, identify a vertex by the sorted multiset of ranks of its children. At a fixed depth use one common set of ranks for all vertices there.
+By [lists](#records::lem::lists) the work at a level is linear in its size and the size of the next deeper level. An optional flag from a fixed finite alphabet, such as an artificial-root flag, adds linear work. Save the sorted child lists.
 
 Induction from the leaves shows that equal ranks at the same depth identify isomorphic rooted subtrees. Roots are all at depth zero. Visiting children in rank order gives the same labeled rooted tree for every input of that type. Permuting tied children exchanges identical consecutive subtrees.
 
@@ -47,7 +49,8 @@ For a free tree, simultaneously peel leaves until one vertex or the two endpoint
 A collection of disjoint cycles, each with a rooted tree attached at every cycle vertex, can be ordered and labeled canonically in linear time.
 
 **Proof.**
-Give the attached roots their common ranks by [forest](#records::lem::forest). In each orientation take a least rotation of the cyclic list of ranks using [Shiloach_1981](references.md#references::ref::Shiloach_1981). Retain the smaller of the two words. Equal minima give the same sequence of rooted tree types. Order the cycles by [lists](#records::lem::lists) and traverse the trees in the chosen cyclic orders. The sum of the word lengths is the number of cycle vertices. $\blacksquare$
+Give the attached roots their common ranks by [forest](#records::lem::forest). In each orientation take a least rotation of the cyclic list of ranks using [Shiloach_1981](references.md#references::ref::Shiloach_1981). Retain the smaller of the two words. Equal minima give the same sequence of rooted tree types.
+Order the cycles by [lists](#records::lem::lists) and traverse the trees in the chosen cyclic orders. The sum of the word lengths is the number of cycle vertices. $\blacksquare$
 
 ---
 
@@ -59,25 +62,23 @@ For an instance of $u$ vertices with vertex and ordered-pair colors already give
 **Proof.**
 Keep the original dictionaries and ranks on the RAM. Locally compress each kind of rank by integer comparisons on the $O((u+1)^2)$ slots. Even comparing every pair of slots costs only a polynomial in $u$. The local ranks use $O(\log(u+2))$ bits. The same applies to local vertex indices. Send only this local encoding to the subroutine from [relations](model.md#model::lem::relations).
 
-Interpret its permutation on the original vertices using the RAM tables. Compression is injective on the colors that were used. Therefore equal labeled local arrays lift to equal original arrays for fixed dictionaries. A local record for later comparison includes the global colors, so two distinct dictionaries cannot cause a spurious equality. Increase the constants of $f$ once to cover the polynomial overhead. This avoids any initialization of size $n$ or bit transfer of long global names per small component. $\blacksquare$
+Interpret its permutation on the original vertices using the RAM tables. Compression is injective on the colors that were used. Therefore equal labeled local arrays lift to equal original arrays for fixed dictionaries. A local record for later comparison includes the global colors, so two distinct dictionaries cannot cause a spurious equality.
+Increase the constants of $f$ once to cover the polynomial overhead. This avoids any initialization of size $n$ or bit transfer of long global names per small component. $\blacksquare$
 
 ---
 
-<a id="records::prop::residual"></a>`prop::residual` << [model::def::input](model.md#model::def::input), [model::def::canonical](model.md#model::def::canonical), [model::def::scales](model.md#model::def::scales)
+<a id="records::lem::pieces"></a>`lem::pieces` << [model::def::input](model.md#model::def::input), [model::def::canonical](model.md#model::def::canonical), [model::def::scales](model.md#model::def::scales)
 
-**Proposition (Completing the labeling from named vertices).**
-Suppose an invariant rule orders a subset of the vertices and gives invariant integer colors in $[1,n]$ to the remaining set $S$. Let $\mathcal C$ be the connected components of $G[S]$. An exact canonical labeling can be completed in time
+**Lemma (Canonical records for selected components).**
+A symmetric zero-one matrix on $u$ points is given by its list of $h$ ones, including possible diagonal entries. Only the vertices carry colors, compacted into $\{1,\ldots,u\}$. Any union of connected components selected by their orders can be put in canonical order at total cost
 
 $$
- O(n+m)+\sum_{T\in\mathcal C} f(|T|).
+              O(u+h)+\sum_{X\text{ selected}} f(|X|).
 $$
 
-For two graphs one can check equality of the component order multisets before any call to the general algorithm.
+The component order histogram can be tested before the general calls.
 
 **Proof.**
-
-1. **External neighbors.** Give each point of $S$ its old color and the list of names of its neighbors among the ordered points. Rank the resulting signatures by [lists](#records::lem::lists), saving the dictionary. These lists have total length at most $m$. Find the components by graph search. Their orders lie between $1$ and $n$, so a histogram suffices for the two-input check.
-
-2. **Interior.** In each component use the procedure of [local_ranks](#records::lem::local_ranks) with these global vertex colors and binary adjacency. Apply the resulting order to the global color list and to the edges. For all components together one may sort edges by component, then by both local endpoints, using radix passes. A component record consists of its order, edge count, ordered global vertex colors and its ordered pairs of local edge endpoints. The record contains only the actual edges.
-
-3. **Concatenation.** Rank records by [lists](#records::lem::lists) using alphabet size $O(n+m+1)$, and concatenate after the ordered vertices. The total record length is $O(n+m)$. Equal records have identical labeled internal graphs and identical attachments to the named vertices. There are no edges across the interiors of different components. Thus ties do not change the restored labeled graph. Sorting the final edge list and writing the mapping are linear. $\blacksquare$
+Find the components ignoring loops. Bucket their orders between $1$ and $u$. In each selected component keep the diagonal bits with the colors and apply [local_ranks](#records::lem::local_ranks).
+Write a record consisting of the order, edge count, original global colors and diagonal bits in the local order, followed by the sorted list of off-diagonal edges in this numbering. Ranking by [lists](#records::lem::lists) gives a concatenation order with total linear overhead.
+Components with the same record have identical labeled colors and matrices, and no entries join distinct components. Their order cannot affect the result. The local cost includes sorting a component's pairs or this can be done for all components by counting passes. $\blacksquare$

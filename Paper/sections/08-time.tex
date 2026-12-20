@@ -1,152 +1,152 @@
-\section{Expected time at every edge probability}\label{sec:time}
+\section{Running time in both models}\label{sec:time}
 
-We return to the original inputs of Algorithm~\ref{alg:comparison}.
+Return to the original inputs of Algorithm~\ref{alg:comparison}.
 Write $T(G)=\sup_H T(G,H)$ and $m=|E(G)|$, even when the algorithm
-works on the complement of $G$.
+uses the complement of $G$.
+
+\subsection{An estimate in terms of the observed size}
 
 % PP Pseudo-Proofs/linear.md#linear::lem::exact
-\subsection{Correctness on every input}
+The two-round test is invariant. If it succeeds, the distinct colors
+give a canonical order. Otherwise the edge count determines the
+orientation. The kernel tests are invariant by Proposition~\ref{prop:kernel}.
+Upon a decline, Proposition~\ref{prop:independent-cost} gives a
+canonical order either by naming and ordering components or by a
+whole-graph exact call. All these correctness assertions are
+deterministic. Section~\ref{sec:compare} now shows that the algorithm
+always gives the specified outputs, including the output for $G$ on
+rejection. No procedure uses the probabilities or $F$.
 
-The order and edge counts determine whether the algorithm takes
-complements. Proposition~\ref{prop:kernel} proves canonicity whenever
-the first procedure succeeds. Its decision to decline is invariant.
-By Lemma~\ref{lem:select-cost}, the second procedure either fails its
-selection tests invariantly and uses Lemma~\ref{lem:exact} on the
-whole graph, or returns a canonical labeling by Lemma~\ref{lem:active}.
-All comparisons preceding the final edge lists are therefore tests
-of invariants. As shown in Section~\ref{sec:compare}, the output for
-$G$ is canonical, rejection is correct and acceptance gives the stated
-isomorphism. This holds for every pair of graphs.
-
-The initial work, including complementation when needed, and the
-first procedure take $O(n+m)$ time. Proposition~\ref{prop:dense}
-bounds the worst-case cost of the second procedure. Hence with $b$
-as in \eqref{eq:scales} we have, on every input,
+The preliminary work and the kernel trial cost $O(n+m)$.
+Proposition~\ref{prop:independent-cost} bounds the remaining work
+for every input. Hence
 \begin{equation}\label{eq:worst}
-                         T(G)\Le\exp(O(b^j)).
+                      T(G)\Le\exp(O(b^j)).
 \end{equation}
 
-\subsection{The cost above a linear bound}
-
-% PP Pseudo-Proofs/linear.md#linear::thm::uniform
+% PP Pseudo-Proofs/linear.md#linear::prop::excess
 \begin{proposition}\label{prop:excess}
-There is an absolute constant $K$ such that, for all sufficiently
-large $n$,
-\begin{equation}\label{eq:exception}
-       \sup_{0\Le p\Le1}\Pr_{G\sim G(n,p)}
-          \bigl(T(G)>K(n+m)\bigr)\Le\exp(-\Omega(b^{j+2})).
-\end{equation}
-For the same $K$ and every fixed real $a>0$, writing $x_+=\max\{x,0\}$,
-\begin{equation}\label{eq:excess}
-       \sup_{0\Le p\Le1}\mathbb E_{G\sim G(n,p)}
-          \bigl[{(T(G)-K(n+m))}_+^a\bigr]=o(1).
-\end{equation}
+There are absolute constants $K,D$ for which the following bounds
+hold uniformly under $\mathcal G(n,p)$ for all $p\in[0,1]$ and
+under independent edges satisfying \eqref{eq:independent}.
+For each fixed $a>0$, writing $x_+=\max(x,0)$, we have
+\begin{align}
+ \Pr\bigl[T(G)>K(n+m)\bigr]
+       &\Le\exp(-\Omega(b^{j+2})),\label{eq:exception}\\
+ \mathbb E\bigl[{(T(G)-K(n+m))}_+^a\bigr]&=o(1).
+       \label{eq:excess}
+\end{align}
 \end{proposition}
 
 \begin{proof}
-First suppose $p\Le3/4$ and omit the complement step. Run
-\textsc{Kernel} on $G$ and proceed to \textsc{Select} only if
-\textsc{Kernel} declines. For $np\Le D\ell$,
-Proposition~\ref{prop:sparse} gives success of the first procedure
-outside a negligible event. By Proposition~\ref{prop:kernel} its cost
-is always $O(n+m)$. For $np\Ge D\ell$ a decline still costs only this
-much, and Proposition~\ref{prop:dense} bounds the cost of the second
-procedure outside a negligible event. In this argument the second
-procedure is analyzed on the original sample, regardless of whether
-it is reached.
+First suppose \eqref{eq:independent} holds with $D$ as large as
+required for Proposition~\ref{prop:independent-cost}. Consider the
+procedure starting with \textsc{Name} on $G$ whether or not the
+algorithm reaches it. Apply the same estimate separately to the
+complement, whose independent edge probabilities $1-p_e$ still satisfy
+\eqref{eq:independent}. A union bound covers the choice made on the
+actual graph. There is no conditioning on a kernel decline or on
+the choice of orientation. The chosen graph has at most $m$ edges.
 
-The success of each procedure, the active sizes and the component
-orders are invariant under relabeling. These quantities and $n,m$
-suffice for the deterministic bounds, so the same event covers every
-numbering and list order. On the second input the initial cutoffs
-limit the cost through the edge-count check. The kernel tests and the selection outcome prevent
-the second run from entering a more expensive procedure on its own.
-The active sizes and the component orders bound the subsequent work
-as in Lemma~\ref{lem:active}. Thus the same exceptional event suffices
-for all choices of $H$.
+It remains to handle the homogeneous law with
+$\min(p,1-p)<D/n$. Work first in the fixed orientation with parameter
+$\min(p,1-p)$. Proposition~\ref{prop:sparse} gives a negligible chance
+of a kernel decline. The mean number of edges in that orientation is
+$O(n)$. The probability that at least half the possible pairs occur
+is at most $\exp(-\Omega(n^2))$ by Lemma~\ref{lem:tails}. Except on
+this event the algorithm uses the specified orientation whenever the
+two-round test fails.
 
-For $1/4\Le p\Le3/4$, apply the preceding estimate separately to $G$
-and $\overline G$ and take a union bound. For $p<1/4$ we have
-$\mathbb E\bigl[2^m\bigr]=(1+p)^{\binom n2}\Le\exp(\binom n2/4)$.
-Consequently the probability of taking the complement is at most
-\begin{equation*}
-       \Pr\Bigl(m\Ge\tfrac12\binom n2\Bigr)
-            \Le\exp\Bigl(-\Bigl(\tfrac{\ln 2}2-\tfrac14\Bigr)
-                            \binom n2\Bigr).
-\end{equation*}
-For $p>3/4$ the same estimate for missing edges bounds the probability
-of keeping $G$, including equality of the two counts. In every case we
-used the unconditional law of each graph. The chosen graph has at most
-$m$ edges. Including the read and output costs now gives
-\eqref{eq:exception} for an absolute $K$.
-
-The integrand in \eqref{eq:excess} vanishes outside the event in
-\eqref{eq:exception}. By \eqref{eq:worst} its contribution to the
-expectation is at most $\exp(O(a b^j)-\Omega(b^{j+2}))=o(1)$ for
-every fixed $a>0$.
+All time estimates apply to the worst presentation and simultaneously
+to every target. A comparison stopping at a discrepant test has
+already been charged to the preceding work. The cost on $H$ after
+each successful check is bounded using the corresponding sizes on
+$G$. This gives \eqref{eq:exception} with an absolute $K$.
+The positive part in \eqref{eq:excess} vanishes outside the event of
+\eqref{eq:exception}. By \eqref{eq:worst} its $a$-th moment is at most
+$\exp(O_a(b^j)-\Omega(b^{j+2}))=o(1)$.
 \end{proof}
 
-% PP Pseudo-Proofs/linear.md#linear::cor::joint
-\begin{proof}[Proof of Theorem~\ref{thm:main}]
-The algorithm is deterministic and none of its steps uses $p$.
-Correctness was proved above. Taking $a=1$ in \eqref{eq:excess} gives
+% PP Pseudo-Proofs/linear.md#linear::lem::mean
+% PP Pseudo-Proofs/linear.md#linear::thm::uniform
+% PP Pseudo-Proofs/linear.md#linear::thm::template
+\begin{proof}[Proof of Theorems~\ref{thm:main} and~\ref{thm:template}]
+In either range of Proposition~\ref{prop:excess} put
+$\mu=\mathbb E\bigl[m\bigr]$. Taking $a=1$ in \eqref{eq:excess} gives
+$\mathbb E\bigl[T(G)\bigr]\Le K(n+\mu)+o(1)$. Independence gives
 \begin{equation*}
-        \mathbb E_{G\sim G(n,p)}\biggl[\sup_H T(G,H)\biggr]
-             \Le K\Bigl(n+p\binom n2\Bigr)+o(1)=O(n+pn^2),
+          \mathbb E\bigl[2^m\bigr]=\prod_e(1+p_e)
+                 \Le e^\mu\Le 2^{2\mu}.
 \end{equation*}
-uniformly in $p$. By Markov's inequality and
-$\mathbb E\bigl[2^m\bigr]=(1+p)^{\binom n2}\Le e^{pn^2/2}\Le 2^{pn^2}$,
-we have $\Pr(m>n+pn^2)\Le 2^{-n}$. For $m\Le n+pn^2$,
-$n+m\Le 2(n+pn^2)$. Thus \eqref{eq:exception} gives
+Thus $\Pr(m>n+2\mu)\Le2^{-n}$. Otherwise $n+m\Le 2(n+\mu)$, so
 \begin{equation*}
-  \sup_{0\Le p\Le1}\Pr_{G\sim G(n,p)}
-       \biggl[\sup_H T(G,H)>2K(n+pn^2)\biggr]
+ \Pr\bigl[T(G)>2K(n+\mu)\bigr]
      \Le 2^{-n}+\exp(-\Omega(b^{j+2}))
-     \Le \exp\bigl(-(\log n)^4\bigr),
+     \Le \exp\bigl(-(\log n)^4\bigr)
 \end{equation*}
-since $b\Ge\log n$ and $j\Ge3$ make each term at most
-$\tfrac12\exp(-(\log n)^4)$ for large $n$. Thus $C=2K$ gives both
-bounds for large $n$. Increasing $C$ to cover the worst running time
-at the finitely many remaining positive orders proves the theorem.
+for all sufficiently large $n$, since $b\Ge\log n$ and $j\Ge3$.
+By \eqref{eq:exception} the last bound holds also with the observed
+edge count. Use \eqref{eq:worst} to enlarge the constant for the
+remaining finitely many orders.
+
+Under $\mathcal G(n,p)$ we have $\mu=p\binom n2$. Under
+$\mathcal G_F(p)$ the probabilities are $p$ on the edges of $F$
+and $1-p$ on its nonedges. They satisfy \eqref{eq:independent}
+in the stated interval and give exactly \eqref{eq:template}. This proves
+both theorems with a common constant $C$.
 \end{proof}
 
 % PP Pseudo-Proofs/linear.md#linear::cor::sparse
-In particular, for $p=\Theta(1/n)$ the expected time for exact
-decision alone is optimal by Proposition~\ref{prop:lower}. More
-generally fix $C>0$ and let $p\Le C/n$. From
-$\mathbb E\bigl[2^m\bigr]\Le e^{Cn/2}$ we obtain
-$\Pr(m>(C+1)n)\Le e^{-n/2}$. Splitting according to this event and
-using \eqref{eq:worst} and \eqref{eq:excess} gives, for each fixed $a>0$,
+In particular, fix $c>0$ and take $0\Le p\Le c/n$ in the homogeneous
+model. Since $\Pr(m>(c+1)n)\Le 2^{-n}$ by the same bound on
+$\mathbb E\bigl[2^m\bigr]$, splitting according to this event in
+\eqref{eq:worst} and \eqref{eq:excess} gives, uniformly and for each
+fixed $a>0$,
 \begin{equation*}
-       \sup_{0\Le p\Le C/n}\mathbb E_{G\sim G(n,p)}
-                  \bigl[{(T(G)-K(C+2)n)}_+^a\bigr]=o(1).
+       \mathbb E_{G\sim\mathcal G(n,p)}
+                 \bigl[{(T(G)-K(c+2)n)}_+^a\bigr]=o(1).
 \end{equation*}
+For $p=\Theta(1/n)$ even the decision time is optimal in expectation
+by Proposition~\ref{prop:lower}.
 
-\subsection{A prescribed number of edges}
+\subsection{Sampling a prescribed number of pairs}
 
 % PP Pseudo-Proofs/linear.md#linear::cor::snapshots
 \begin{corollary}\label{cor:fixed}
-For a uniform graph with $m$ edges the algorithm takes expected time
-$O(n+m)$ uniformly in $m$. More precisely, order the possible edges
-uniformly at random and let $G_m$ contain the first $m$ of them.
-For the same $K$ and each fixed $a>0$,
+For a uniform graph with $k$ edges the expected time is $O(n+k)$
+uniformly in $k$. More generally, for $n\Ge2$ order all possible
+pairs uniformly at random. For a fixed graph $F$ let $G_k$ contain the
+edges of $F$ among the first $k$ pairs and the nonedges of $F$ among
+the remaining pairs. Put $m_k=|E(G_k)|$.
+Allow all $k$ for $F=K_n$ and otherwise take
+$D/n\Le k/\binom n2\Le1-D/n$. For the same $K$ and each fixed $a>0$,
 \begin{equation*}
-       \mathbb E\bigl[\max_{0\Le m\Le\binom n2}
-                    {(T(G_m)-K(n+m))}_+^a\bigr]=o(1).
+        \mathbb E\biggl[\max_k
+                  {(T(G_k)-K(n+m_k))}_+^a\biggr]=o(1),
 \end{equation*}
+with zero for an empty maximum. For each allowed $k$ the expected
+time is $O(n+\mathbb E\bigl[m_k\bigr])$. The explicit tail holds for mean or
+observed size after increasing the constant.
 \end{corollary}
 
 \begin{proof}
-For $n\Ge2$ take $p=m/\binom n2$. The ratio of successive binomial
-probabilities shows that $m$ is a mode of the edge count. This holds
-directly at both endpoints. The probability of exactly $m$ edges is
-therefore at least $1/(\binom n2+1)$. Conditioning on this count gives
-the law of $G_m$ and increases the bound in \eqref{eq:exception} by
-at most a factor $\binom n2+1$. A union bound over all counts costs
-another such factor. Multiplying by the $a$-th power of the bound in
-\eqref{eq:worst} still gives $o(1)$. The first assertion follows by
-taking $a=1$.
+Select each pair independently with probability $p=k/\binom n2$.
+Include the selected edges of $F$ and the unselected nonedges of $F$.
+This gives $\mathcal G_F(p)$. The ratio of successive binomial masses
+shows that $k$ is a mode of the number of selected pairs, also true
+directly at both endpoints. Its probability is at least
+$1/(\binom n2+1)$. Conditioning on this number gives the law of $G_k$
+and increases the tail of \eqref{eq:exception} by at most a quadratic
+factor. The mean edge count is unchanged since each pair still has
+selection probability $p$. The same factor therefore applies to the bound
+$\Pr(m>n+2\mu)\Le 2^{-n}$.
+
+A union bound over the allowed $k$ costs another quadratic factor.
+These factors preserve the explicit tail for large $n$. Multiplying
+the exceptional probability by the $a$-th power of \eqref{eq:worst}
+still gives $o(1)$. Take $a=1$ for the expectations and use $m_k=k$
+for $F=K_n$.
 \end{proof}
 
-The maximum here concerns separate runs on the graphs $G_m$. It gives
-no bound on the cost of updating the labeling as an edge is added.
+The maximum concerns separate runs at the different values of $k$.
+It gives no time bound for updating a labeling after an edge changes.

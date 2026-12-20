@@ -1,7 +1,7 @@
 \documentclass[11pt,letterpaper]{article}
 \input{preamble}
 \input{algorithms/layout}
-\title{Random Graph Isomorphism\\in Linear Expected Time\\at Every Edge Probability}
+\title{Linear Expected Time for\\Graph Isomorphism under\\Independent Edge Sampling}
 \author{Xuda Ye}
 \affil{Department of Mathematics, Purdue University}
 \hypersetup{pdfauthor={Xuda Ye}}
@@ -23,7 +23,13 @@
 \Needspace{14\baselineskip}
 \input{sections/05-sparse}
 \Needspace{12\baselineskip}
+\input{sections/06-batches}
+\Needspace{12\baselineskip}
+\input{sections/06-anchors}
+\Needspace{12\baselineskip}
 \input{sections/06-refinement}
+\Needspace{12\baselineskip}
+\input{sections/07-marks}
 \Needspace{12\baselineskip}
 \input{sections/07-components}
 \Needspace{14\baselineskip}
@@ -34,8 +40,8 @@
 
 \section*{Declaration of AI use}
 \addcontentsline{toc}{section}{Declaration of AI use}
-The author used OpenAI Codex to help develop the algorithm and its
-proof, write and run the experimental code, and prepare this manuscript.
+The author used OpenAI Codex to develop the algorithm, draft and
+review proofs, write and run experiments, and prepare the manuscript.
 The author takes full responsibility for the paper.
 
 \clearpage

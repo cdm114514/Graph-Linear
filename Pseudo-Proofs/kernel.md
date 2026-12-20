@@ -16,7 +16,8 @@ The procedure in this module is deterministic. It can decline an input at two in
 **Definition (Core and kernel).**
 For an integer $k\ge 1$, the $k$-core is the vertex set remaining after repeatedly removing any vertex of current degree below $k$. Write $C$ for the $2$-core. The branch vertices are the vertices of degree at least three in $G[C]$.
 
-Set aside every component of $G[C]$ all of whose degrees are two. Replace each maximal path with internal vertices of core degree two and endpoints at branch vertices by a single edge. Endpoints can coincide. A direct edge between branch vertices needs no internal vertices. The resulting kernel $J$ is a multigraph of minimum degree at least three if nonempty. A loop contributes two to the degree. Let $\Delta$ be the maximum degree of $J$, or zero for an empty kernel.
+Set aside every component of $G[C]$ all of whose degrees are two. Replace each maximal path with internal vertices of core degree two and endpoints at branch vertices by a single edge. Endpoints can coincide. A direct edge between branch vertices needs no internal vertices.
+The resulting kernel $J$ is a multigraph of minimum degree at least three if nonempty. A loop contributes two to the degree. Let $\Delta$ be the maximum degree of $J$, or zero for an empty kernel.
 
 ---
 
@@ -28,7 +29,8 @@ The core is unique. Every component outside $C$ is a tree with at most one edge 
 **Proof.**
 A vertex set inducing minimum degree at least $k$ survives every peeling step by induction. The final set induces such a graph when nonempty, so it contains every other one. A cycle outside $C$ would survive. Two edges from an exterior tree to the core would enlarge it by the path in the tree between the two attachment sites, including a single site if they coincide. Each new vertex then has degree at least two. This contradicts maximality.
 
-Use counters and a queue for peeling. In the core, traverse each as yet unprocessed branch incidence, following the unique continuation at each degree-two vertex. It must terminate at a branch vertex, possibly the initial one. A closed component containing only degree-two vertices is one of the cycles set aside. Each core edge is traversed a bounded number of times. A graph search in the exterior recovers the trees. The vertex sets and the unoriented path data are fixed by every isomorphism. $\blacksquare$
+Use counters and a queue for peeling. In the core, traverse each as yet unprocessed branch incidence, following the unique continuation at each degree-two vertex. It must terminate at a branch vertex, possibly the initial one. A closed component containing only degree-two vertices is one of the cycles set aside.
+Each core edge is traversed a bounded number of times. A graph search in the exterior recovers the trees. The vertex sets and the unoriented path data are fixed by every isomorphism. $\blacksquare$
 
 ---
 
@@ -75,7 +77,8 @@ The messages and the colors $\chi$ are invariant and can be computed in $O(n+m)$
 
 2. **Forwarding.** Use a first-in, first-out queue. The first incoming message at a nonseed is forwarded on all outgoing arcs except the opposite of its own arc. The next arriving message on a different incoming arc is forwarded only on the previously excluded arc. All forwarding adds one to the length and is suppressed beyond $R$. Later arrivals cannot improve any outgoing value.
 
-3. **Justification.** At a fixed outgoing arc exactly one incoming arc is inadmissible. Thus the first admissible incoming pair supplies the best extension. The queue is ordered by length and then seed name, because extending the current distance layer preserves the order of names in the next layer. Inductively, the best prefix for a given last incoming arc suffices, since admissibility depends only on that arc. If two messages tie, choosing either first has the same effect on all outgoing values. This proves by distance that each reachable arc gets its true minimum.
+3. **Justification.** At a fixed outgoing arc exactly one incoming arc is inadmissible. Thus the first admissible incoming pair supplies the best extension. The queue is ordered by length and then seed name, because extending the current distance layer preserves the order of names in the next layer.
+   Inductively, the best prefix for a given last incoming arc suffices, since admissibility depends only on that arc. If two messages tie, choosing either first has the same effect on all outgoing values. This proves by distance that each reachable arc gets its true minimum.
 
 Each arc is enqueued at most once. Only the first arrival at a vertex scans its adjacency list. The different second arrival takes constant time. Keeping the two incoming values gives the required color. Rank these bounded lists by [lists](records.md#records::lem::lists), using $R=O(n)$ and at most $n$ names. The construction includes both directions of a loop as separate arcs. $\blacksquare$
 
@@ -95,11 +98,13 @@ The procedure uses $O(n+m)$ operations on every presentation, including on decli
 
 **Proof.**
 
-1. **The tests.** Use [decomposition](#kernel::lem::decomposition) to form the kernel. Compute the first test by multiplication capped at $n+1$ and skip ball inspection on failure. For $N_*=0$ it passes immediately. A search of the radius-$3r$ ball, including scanning all boundary incidences to test for extra edges, costs $O((1+\Delta)^{3r+2})$. Use one visited array with timestamps, avoiding initialization per ball. Compare all retained trees together by the rooted forest algorithm<sup>[forest](records.md#records::lem::forest)</sup>. The first test bounds their total size and work.
+1. **The tests.** Use [decomposition](#kernel::lem::decomposition) to form the kernel. Compute the first test by multiplication capped at $n+1$ and skip ball inspection on failure. For $N_*=0$ it passes immediately. A search of the radius-$3r$ ball, including scanning all boundary incidences to test for extra edges, costs $O((1+\Delta)^{3r+2})$.
+   Use one visited array with timestamps, avoiding initialization per ball. Compare all retained trees together by the rooted forest algorithm<sup>[forest](records.md#records::lem::forest)</sup>. The first test bounds their total size and work.
 
    Apply [queue](#kernel::lem::queue). Check the second test by comparing bit lengths first, so no integer larger than $n+1$ need be formed for $U_*$. Both outcomes are invariant, and all such preliminary steps are linear.
 
-2. **Decorations.** Use one rooted tree at each core vertex, including that vertex and all its attached trees. Rank all these trees together. Free trees and the pure cycles with their decorations use [forest](records.md#records::lem::forest) and [necklaces](records.md#records::lem::necklaces). A path between distinct branch vertices gives a string of the internal core vertices' rooted ranks in each orientation. For a returning path at a single branch vertex take the smaller direction and store one word per loop. A direct edge has an empty word.
+2. **Decorations.** Use one rooted tree at each core vertex, including that vertex and all its attached trees. Rank all these trees together. Free trees and the pure cycles with their decorations use [forest](records.md#records::lem::forest) and [necklaces](records.md#records::lem::necklaces).
+   A path between distinct branch vertices gives a string of the internal core vertices' rooted ranks in each orientation. For a returning path at a single branch vertex take the smaller direction and store one word per loop. A direct edge has an empty word.
 
    For each ordered pair of branch vertices collect the multiset of its oriented words. Use a separate symbol for no such edge, distinct from a multiset containing the empty word. Rank the strings and multisets with [lists](records.md#records::lem::lists). Only nonempty multisets need storage. Radix sorting by the two endpoint indices forms these groups. The total input length to these operations is $O(n+m)$.
 
@@ -109,6 +114,7 @@ The procedure uses $O(n+m)$ operations on every presentation, including on decli
 
    Use [local_ranks](records.md#records::lem::local_ranks) to order $Q$. Explicitly materializing the $u^2$ slots on $Q$ and locally compressing the ranks is covered by $f(u)$. By [budget](model.md#model::lem::budget), $f(U_*)=n^{o(1)}$.
 
-4. **Restoration.** First order the named vertices and then $Q$. Visit their attached trees canonically. Restore the suppressed paths in order of endpoint numbers and word ranks, reading nonloops from the smaller endpoint and visiting each internal vertex with its attached tree. Put pure cycles and free trees in separate sorted lists. Fixed conventions determine the order of the lists. Any tie exchanges pieces having identical records and identical outside attachments.
+4. **Restoration.** First order the named vertices and then $Q$. Visit their attached trees canonically. Restore the suppressed paths in order of endpoint numbers and word ranks, reading nonloops from the smaller endpoint and visiting each internal vertex with its attached tree. Put pure cycles and free trees in separate sorted lists.
+   Fixed conventions determine the order of the lists. Any tie exchanges pieces having identical records and identical outside attachments.
 
    Reversing a tied loop leaves its ordered tree ranks unchanged. Thus the labeled adjacency is determined. The traversal records the bijection and the final edge list is sorted by two counting passes. For an empty kernel only cycles and trees remain. For two inputs compare both test results and the value of $u$ before the local call. $\blacksquare$

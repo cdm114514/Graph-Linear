@@ -1,323 +1,212 @@
-\section{Singleton colors and the remaining components}\label{sec:finish}
+\section{Ordering the remaining components}\label{sec:finish}
 
-The last size test leaves few vertices in nonsingleton cells. A small
-fixed fraction of $n$ would still be too many for a general canonization
-call. We first use each new singleton to distinguish its neighbors
-from its nonneighbors. We then canonize the remaining connected
-components separately.
+We now describe \textsc{Finish} on the graph $J$ and ordered coloring
+returned by \textsc{Name}. The algorithm uses only the actual colors.
+The auxiliary matrix $B$ and the random samples of the preceding
+section enter only the cost analysis.
 
-\subsection{Active vertices}
+\subsection{Ordering in phases}
 
-% PP Pseudo-Proofs/propagation.md#propagation::def::steps
-After successful selection put $S_{-1}=[n]$ and let $S_0$ consist of
-the vertices in nonsingleton cells. At step $i$, for $0\Le i<b$, the
-active vertices are $S_{i-1}$. Permanently name the singletons
-$S_{i-1}\setminus S_i$ in color order, after all older names. Use
-these new names to refine the cells on $S_i$, keeping the old colors.
-Let $S_{i+1}$ be the union of the resulting nonsingleton cells.
-With no new singleton this does nothing, so one can stop and regard
-all further sets as unchanged. After the last step name any remaining
-singletons. This leaves exactly $S_b$.
+% PP Pseudo-Proofs/components.md#components::def::phases
+Run three counting rounds on $J$, obtaining a partition $P$, and put
+$A=\textsc{Thin}(J,P)$. Keep the colors $P^{++}$. In successive
+phases with $t=1,2,4,\ldots$, apply \textsc{Cut} to the active part
+of $A$ and remove all components of its output $E$ of order at most
+$2t$. Keep the survivors' last colors. Each phase starts with a
+restriction of the same matrix $A$. Discard $E$ after ordering the
+removed vertices.
 
 \input{algorithms/05-completion}
 
-% PP Pseudo-Proofs/propagation.md#propagation::lem::active
-% PP Pseudo-Proofs/records.md#records::prop::residual
-\begin{lemma}\label{lem:active}
-Algorithm~\ref{alg:completion} gives a canonical labeling. If $x,y$
-belong to the same cell of $S_{i+1}$, their adjacency rows agree
-outside $S_i$. The work after successful selection is at most
-\begin{equation}\label{eq:active}
-              O\Bigl(n+m+\sum_{i=0}^{b-1}|S_{i-1}|\Bigr)
-                    +\sum_F f(|F|),
+% PP Pseudo-Proofs/records.md#records::lem::pieces
+% PP Pseudo-Proofs/components.md#components::lem::order
+\begin{lemma}\label{lem:order}
+Algorithm~\ref{alg:finish} canonizes the colored graph $J$. Preparation
+costs $O(n+|E(J)|)$. A phase starting on $u$ vertices with $h$ active
+ones costs at most
+\begin{equation}\label{eq:phasecost}
+              O(t(u+h))+\sum_{X\ \mathrm{removed}} f(|X|).
 \end{equation}
-where $F$ ranges over components of $G[S_b]$ and $|F|$ is its order.
-Up to a constant factor, this covers a second graph of the same order
-and edge count until rejection or completion.
+The same bounds apply to the second input up to rejection, with all
+sizes taken from the first input.
 \end{lemma}
 
 \begin{proof}
-Each new name has a separate position in its batch. Equality of the
-refined signatures requires equality of the adjacency bits at every
-position of the batch. The old color is retained, so the condition
-persists. The batches up to and including step $i$ cover $[n]\setminus S_i$.
-This proves the assertion about rows. All names and colors are invariant.
+For each component to be removed, encode the diagonal bit at each
+vertex together with its current global color. Call \textsc{Exact}
+on the component with these vertex colors and the off-diagonal edges.
+Its record starts with the component order and off-diagonal edge
+count. It continues with the original colors and diagonal bits in
+the local order, followed by the sorted off-diagonal endpoint pairs
+in that numbering. The record uses the global ranks from before the
+local compression of Lemma~\ref{lem:exact}. Rank all records by
+Lemma~\ref{lem:lists}. Components with identical records can be
+concatenated in either order since they have identical labeled data
+and no entries of $E$ join distinct components.
 
-Allocate one array at the start for the active status and local index
-of each vertex. The old cell ranks and the ranks in the
-current batch need only range up to $|S_{i-1}|$. Scanning the batch
-in order appends ranks at active neighbors in increasing order. With
-Lemma~\ref{lem:lists} the cost at step $i$ is
-\begin{equation*}
-       O\Bigl(1+|S_{i-1}|+
-           \sum_{v\in S_{i-1}\setminus S_i}\deg(v)\Bigr).
-\end{equation*}
-The batches are disjoint, so the degree terms sum to at most $2m$.
-The final naming costs $O(n)$.
+At each phase the removed set is invariant. Suppose recursively that
+the order returned on the survivors preserves their labeled restriction
+of $A$ and their starting colors on isomorphic inputs. The order
+preserves the last colors of the current phase since rank compression
+is injective on the surviving colors. Thus it also preserves $E$ on
+the survivors, because the change is invariant and constant on those
+blocks. Together with the removed components the whole labeled $E$
+and all last colors agree, since the crossing blocks of $E$ are zero.
+By Lemma~\ref{lem:cut} undoing the block changes therefore gives the
+same labeled $A$ and the same starting colors of the phase. This
+induction terminates as soon as $2t\Ge u$. Lemma~\ref{lem:thin} gives
+the same conclusion for the original $J$ and its colors.
 
-On $S_b$ append the sorted permanent names of all named neighbors to
-the current color, and rank these signatures together. Their total
-length is $O(n+m)$. Find the components and their orders by graph
-search. In each component $F$ use the global ranks as vertex colors
-and obtain an order by Lemma~\ref{lem:exact} at cost at most $f(|F|)$.
-In this order record the global colors and the sorted pairs of local
-edge endpoints, preceded by the numbers of vertices and edges. The
-endpoint pairs can be sorted for all components together by counting
-passes on component indices and endpoints. The total record length and
-alphabet size are $O(n+m)$.
-
-Rank these records by Lemma~\ref{lem:lists} and concatenate the orders.
-Tied records have identical ordered internal graphs and identical
-attachments to each named vertex. Since there are no edges between
-different components, a tie cannot change the labeled copy.
-
-The check of the ordered active cell sizes precedes each new step on
-the second graph. Thus the active lengths used in any step started
-there agree with those on the first graph. A failed size check costs
-$O(1+|S_{i-1}|)$ since neither list is longer than $|S_{i-1}|$.
-The two graphs may scan different numbers of incidences at one step,
-but on each graph these scans still total at most $2m$.
-Before any component call compare the histograms of
-component orders, in $O(n)$ time. If they agree, the two sums of local
-time bounds in \eqref{eq:active} are identical.
+The initial rounds and \textsc{Thin} have the claimed cost.
+Lemma~\ref{lem:cut} bounds the size of $E$ and the cost of computing it.
+Components and the histogram of their orders take $O(u+h)$ work.
+All local sorting is included in $f(|X|)$ and the combined record
+length is $O(u+h)$. Rebuild the restricted lists and compress colors
+by counting passes on the current domain. This gives the next order
+and number of ones before its phase starts. The histogram determines
+how many vertices remain, so both runs reach the same next phase
+unless a test rejects. Checking the initial sizes, the phase
+sizes before refinement and the histogram before the local calls
+gives \eqref{eq:phasecost} for the second input too.
 \end{proof}
 
-\subsection{Contraction when degrees are large}
-
-% PP Pseudo-Proofs/propagation.md#propagation::def::range
-For the rest of the section assume $G\sim G(n,p)$ with $p\Le3/4$
-and $np\Ge D\ell$. By Proposition~\ref{prop:selection}, selection
-succeeds outside a negligible event, and then $|S_0|\Le\delta n$.
-We estimate the probability of violations on successful runs under
-the original law. We never condition on the partition obtained.
-
-% PP Pseudo-Proofs/propagation.md#propagation::lem::high
-\begin{lemma}\label{lem:high}
-If $np\Ge1000\log n$, then outside a negligible event, on every
-successful selection,
-\begin{equation*}
-             |S_{i+1}|\Le\max\{L,|S_i|/2\}\quad(0\Le i<b).
-\end{equation*}
-In particular $|S_b|\Le L$ and $\sum_{i=0}^{b-1}|S_{i-1}|=O(n)$.
+% PP Pseudo-Proofs/components.md#components::lem::simulate
+\begin{lemma}\label{lem:simulate}
+At any point during the phases the active colors refine the restriction
+of the colors obtained by running the same cumulative number of
+counting rounds on all of $A$ from $P^{++}$.
 \end{lemma}
 
 \begin{proof}
-For a violation put $a=|S_{i+1}|>L$. Then $|S_i|<2a$ and
-$|S_i|\Le\delta n$. Pair vertices within each new nonsingleton cell,
-leaving at most one unmatched per cell. This gives at least $a/3$
-disjoint pairs. By Lemma~\ref{lem:active} their rows agree outside
-$S_i$. For a fixed set and fixed pairs inside it, the tests for
-different pairs and outside vertices use disjoint edges. The probability
-of all equalities is at most
-\begin{equation*}
-       (1-2p(1-p))^{(1-\delta)na/3}\Le \exp(-anp/8),
-\end{equation*}
-since $1-p\Ge1/4$. Specifying fewer than $2a$ vertices and at most
-$a/2$ pairs, including the list lengths, gives at most $n^{5a}$
-records for large $n$. These cover every step. Summing over $a>L$
-gives a negligible probability. Iteration yields
-$|S_i|\Le\max\{L,n2^{-i}\}$. Now $2^b\Ge n$ and $bL=o(n)$.
+At a removal every surviving cell has constant adjacency in $A$ to
+each removed vertex. Indeed $E$ is zero across the boundary and the
+change is constant on last colors. Further restrictions and splits
+preserve this assertion for every earlier removal. Inductively, for
+each color on the full graph its active part is a union of current
+cells and the contribution from removed vertices is fixed within each
+current cell. Thus the next active counts determine the full counts
+within each such cell.
 \end{proof}
 
-\subsection{Contraction inside an auxiliary core}
+\subsection{How much work remains}
 
-% PP Pseudo-Proofs/propagation.md#propagation::def::exterior
-In the intermediate range $D\ell\Le np\Le1000\log n$ the previous
-count need not suffice. Set $k=\lfloor np/4\rfloor$, let $B$ be the
-vertex set of the $k$-core and put $U=[n]\setminus B$. These sets
-occur only in the analysis. A vertex in $B$ has many neighbors in $B$.
-If it remains in a nonsingleton cell, a second vertex must share many
-of these neighbors unless too many edges lie in a small set.
-
-% PP Pseudo-Proofs/propagation.md#propagation::lem::cut
-% PP Pseudo-Proofs/propagation.md#propagation::lem::outside
-% PP Pseudo-Proofs/propagation.md#propagation::lem::internal
-\begin{lemma}\label{lem:exterior}
-For a fixed set of $u$ vertices, $1\Le u\Le\lceil n/b^4\rceil$,
-fewer than $ku$ edges leave it with probability at most $e^{-unp/8}$.
-Outside a negligible event, $|U|\Le n/b^4$, the maximum
-degree is at most $L$, and for every integer $L<a\Le\delta n$ each
-set of at most $3a$ vertices spans fewer than $ka/24$ edges.
+% PP Pseudo-Proofs/components.md#components::lem::active
+\begin{lemma}\label{lem:active}
+Fix $a>0$ and any $J$ on at most $n$ vertices. With probability at
+least $1-e^{-\Omega(L)}$ in Definition~\ref{def:marks}, the following
+holds simultaneously for every initial coloring respecting the marks
+and every phase. The set $V_t$ remaining after the phase of parameter
+$t$ satisfies
+\begin{equation}\label{eq:active}
+           \sum_{x\in V_t}(1+d_A(x))\Le K_a w/f_a(t)
+\end{equation}
+for a constant $K_a$, with $w,f_a$ as in \eqref{eq:weights} and
+degrees in the original $A$.
 \end{lemma}
 
 \begin{proof}
-The cut size $Y$ has mean $\mu=up(n-u)\Ge0.9unp$ for large $n$.
-Using $\mathbb E\bigl[2^{-Y}\bigr]\Le e^{-\mu/2}$ gives
-\begin{equation*}
-       \Pr(Y<ku)\Le\exp\bigl((\ln2)unp/4-\mu/2\bigr)\Le e^{-unp/8}.
-\end{equation*}
-If peeling removes at least $u=\lceil n/b^4\rceil$ vertices, take the
-first $u$. Each outgoing edge was present when its endpoint was
-removed, so fewer than $ku$ edges leave the set. A union bound gives
-\begin{equation*}
-            \binom nu e^{-unp/8}
-              \Le \exp\bigl(u(1+4\ln b-np/8)\bigr),
-\end{equation*}
-which is negligible since $np\Ge D\ell$. The probability of degree
-above $L$ is at most $n(1000e\log n/L)^L$ by Lemma~\ref{lem:tails}.
+\emph{Comparing the actual and auxiliary colors.}
+After two rounds the actual colors refine $Q_0$ of
+Section~\ref{sec:marks}. Indeed the first gives degrees, the second
+counts neighbors of no larger degree, and every mark already has its
+own name. The third gives $P$ refining $Q_1$. The two rounds of
+\textsc{Thin} give $P^{++}$ refining $Q_1^{++}$. The first round had
+already recorded adjacency in $J$ to each point of $M_3$. Because
+$J$ and $B$ differ by block changes on $Q_1^{++}$, we now know this
+adjacency in $B$ within each $P^{++}$ cell. Hence $P^{++}$ refines
+$Q_*$ and keeps all $M_4$ singletons.
 
-For the last assertion enlarge a proposed set to $3a$ vertices.
-The mean number of internal edges is at most $9a^2p/2$.
-Lemma~\ref{lem:tails} and a union bound give at most
+Thus $A,B$ differ by block changes on $P^{++}$.
+Proposition~\ref{prop:disparity} and Lemma~\ref{lem:thin} give
+\begin{equation}\label{eq:secondsum}
+                         \sum_x(1+d_A(x))^2=O(w).
+\end{equation}
+This holds for all respecting colors with $B$ fixed by $J,M_1,M_2$.
+
+\emph{The vertices that can survive.}
+Take $g=f_{8(a+1)}$ and let
+$T_t=\bigcup_{C\in\mathcal C:\lambda_C>t} C$.
+Apply Lemma~\ref{lem:fourth} with $g$ in \eqref{eq:fourth}.
+Choose the coefficient in \eqref{eq:covered} large enough for this
+application and for \eqref{eq:uncovered} with $g$. Then choose the
+coefficient in \eqref{eq:z} for both Lemma~\ref{lem:third} and
+\eqref{eq:secondsum}. Since
+$|C|\Le\lambda_C$, outside an event of probability $e^{-\Omega(L)}$
+we have for every $t$
+\begin{equation}\label{eq:few}
+                |\{x:b_x>t\}|+|T_t|=O(w/g(t)).
+\end{equation}
+The sets $U$ and $T_t$ restrict to unions of active cells.
+
+For $C\in\mathcal C$ with $\lambda_C\Le t$, Lemma~\ref{lem:boundary}
+gives a set $W_C$ of order at most $t$ with a homogeneous boundary
+after $\lambda_C$ full rounds on $B$ from $Q_*$ with the fourth marks
+individualized. The first snapshot of this phase has at least $t$
+rounds. By Lemmas~\ref{lem:simulation} and~\ref{lem:simulate} the active
+part of $W_C$ is a union of cells at that snapshot, and all blocks
+across its boundary in $A$ are constant. Lemma~\ref{lem:cut} clears
+them. Thus every component of $E$ meeting this active part leaves.
+
+Consider an active $x\in U$ with $b_x\Le t$. Restricting $B[U]$ to
+active points can only shrink its component. By Lemma~\ref{lem:join}
+the component of $x$ in $E$ induced on active vertices of $U$ has
+order at most $2t$. For any of its vertices to survive, this induced
+component must have an edge to $T_t$ in $E$. Indeed a component meeting
+$T\setminus T_t$ leaves by the preceding paragraph.
+
+\emph{Counting the crossing edges.}
+Each such edge accounts for at most $2t$ vertices. By
+Lemma~\ref{lem:cut}, at most twice as many edges cross the cut
+at the active part of $T_t$ as in $A$. Thus
 \begin{equation*}
-       \binom n{3a}\Bigl(\frac{108eap}{k}\Bigr)^{ka/24}
-            \Le \exp\bigl(-\Omega(ka\log(n/a))\bigr).
+  \begin{aligned}
+    |V_t|&\Le |\{x:b_x>t\}|+|T_t|+4t\sum_{x\in T_t}d_A(x)\\
+         &=O\bigl(w(1+t)g(t)^{-1/2}\bigr)
+  \end{aligned}
 \end{equation*}
-Indeed $np/k\Le5$ for large $n$, and $540e\,a/n\Le\sqrt{a/n}$ for
-$a/n\Le\delta$. The logarithm of the binomial factor is
-$O(a\log(n/a))$ and $k$ tends to infinity. Summing over $a>L$
-proves the assertion.
+by Cauchy--Schwarz, \eqref{eq:secondsum} and \eqref{eq:few}.
+A second application gives
+$\sum_{x\in V_t}(1+d_A(x))=O(\sqrt{w|V_t|})$.
+The choice of $g$ gives \eqref{eq:active}. No new sample or conditioning
+was used for any individual phase.
 \end{proof}
 
-% PP Pseudo-Proofs/propagation.md#propagation::lem::half
-\begin{lemma}\label{lem:half}
-In the intermediate range, outside a negligible event, on successful
-selection,
-\begin{equation*}
-       |B\cap S_{i+1}|\Le\max\{L,|B\cap S_i|/2\}\quad(0\Le i<b).
-\end{equation*}
-Consequently $|B\cap S_b|\Le L$ and $\sum_{i=0}^{b-1}|S_{i-1}|=O(n)$.
-\end{lemma}
-
-\begin{proof}
-Suppose the inequality fails. Write $I=B\cap S_i$ and
-$a=|B\cap S_{i+1}|$, so $L<a\Le\delta n$ and $|I|<2a$.
-Within each new nonsingleton cell pair its vertices in $B$, leaving
-out the last one if their number is odd and greater than one. If the
-cell contains exactly one vertex in $B$, pair it with any other vertex
-of the cell. This gives between $a/3$ and $a$ disjoint pairs
-$(x_h,y_h)$ with $x_h\in B$. Let $P$ consist of $I$ and all the pair
-endpoints. Since only the second endpoints can lie outside $I$, we
-have $|P|\Le3a$.
-
-Assume the conclusions of Lemma~\ref{lem:exterior}. The number of
-incidences from the $x_h$ to $B\setminus P$ is at least
-\begin{equation*}
-                     ka/3-2|E(G[P])|\Ge ka/4.
-\end{equation*}
-Since $B\setminus P$ lies outside $S_i$, Lemma~\ref{lem:active}
-shows that $x_h$ and $y_h$ share these neighbors.
-
-For fixed $I$ and fixed pairs we now count all common neighbors
-outside $P$, allowing vertices outside the core. Each pair and each
-vertex outside $P$ give a test on two edges. The tests are independent
-and their sum has mean at most $anp^2$. Lemma~\ref{lem:tails} bounds
-the probability of at least $ka/4$ successes by
-\begin{equation*}
-                \Bigl(\frac{4enp^2}{k}\Bigr)^{ka/4}\Le n^{-ka/8},
-\end{equation*}
-since $np/k\Le5$ and $np\Le1000\log n$. There are at most $n^{6a}$
-choices of $I$ and the pairs, including the list lengths. We have
-removed every condition on the random core from this last test.
-Summing over $a>L$ gives a negligible bound since $k$ tends to infinity.
-Iteration as in Lemma~\ref{lem:high} and the bound on $|U|$ give
-$|B\cap S_b|\Le L$ and a total active size of $O(n+b(|U|+L))=O(n)$.
-\end{proof}
-
-\subsection{Counting the components outside the core}
-
-The estimate $|U|\Le n/b^4$ suffices for scanning the active vertices.
-A single component of $G[U]$ may contain several components of $G[S_b]$.
-To sum the quasipolynomial bounds for the calls on these smaller
-components, we count how many components of each order occur in $G[U]$.
-
-% PP Pseudo-Proofs/components.md#components::lem::witnesses
-\begin{lemma}\label{lem:many}
-In the intermediate range, for positive integers $a,t$ with
-$ta\Le n/b^4$, the probability that $G[U]$ has at least $t$ components
-of order $a$ is at most
-\begin{equation*}
-                          \frac{(n e^{-anp/16})^t}{t!}.
-\end{equation*}
-\end{lemma}
-
-\begin{proof}
-All edges leaving a component of $G[U]$ go to $B$. Each was still
-present when its endpoint in $U$ was removed. Hence fewer than $ka$
-edges leave such a component and fewer than $kta$ leave the union of
-$t$ of them.
-
-For fixed disjoint sets of order $a$ require a spanning tree in each
-set and the cut condition on their union. These requirements use
-disjoint edge sets. There are at most $a^{a-1}$ choices for each tree,
-by specifying the parent of each vertex other than the least one.
-This includes $a=1$. Counting unordered families of sets and using
-Lemma~\ref{lem:exterior} for the cut, we obtain the bound
-\begin{equation*}
-          \frac1{t!}\Bigl(\binom na a^{a-1}p^{a-1}e^{-anp/8}\Bigr)^t.
-\end{equation*}
-The factor before the exponential inside the parentheses is at most
-$n(enp)^a$. Since $\ln(enp)=o(np)$ uniformly in this range, the
-claimed estimate follows.
-\end{proof}
-
-% PP Pseudo-Proofs/components.md#components::lem::aggregate
-% PP Pseudo-Proofs/components.md#components::lem::residual
-\begin{lemma}\label{lem:residual}
-In the intermediate range, outside a negligible event, successful
-selection gives $\sum_F f(|F|)=o(n)$ for the components in
-\eqref{eq:active}.
-\end{lemma}
-
-\begin{proof}
-First discard the exceptional event of Lemma~\ref{lem:exterior}.
-A component of $G[U]$ then has order at most $n/b^4$. Applying
-Lemma~\ref{lem:many} with $t=1$ and summing over $a>L$ up to this
-bound excludes all orders greater than $L$ with negligible error.
-
-For $1\Le a\Le L$ put $t_a=\lceil n e^{-anp/32}\rceil+L$.
-If $at_a>n/b^4$, the size bound on $U$ rules out $t_a$ components of
-order $a$. Otherwise Lemma~\ref{lem:many} and $t!\Ge(t/e)^t$ bound
-the probability of that many components by
-\begin{equation*}
-       \Bigl(\frac{en e^{-anp/16}}{t_a}\Bigr)^{t_a}
-                      \Le \exp(-anp\,t_a/64).
-\end{equation*}
-Here $np$ tends to infinity and $t_a\Ge L$, so the sum of these
-probabilities is negligible. On the resulting event, summing over
-components $J$ of $G[U]$, we have
-\begin{equation*}
-        \sum_J |J|f(|J|)\Le n\sum_{a=1}^L a f(a)e^{-anp/32}
-                            +(L+1)L^2 f(L)=o(n).
-\end{equation*}
-Indeed $\sup_{a\Ge1}\ln f(a)/a$ is finite by \eqref{eq:exact}, so the
-series on the right tends to zero by comparison with a differentiated
-geometric series. The last term is $n^{o(1)}$ by \eqref{eq:tiny}.
-
-Each component of $G[S_b]$ avoiding $B$ lies in a single $J$. There
-are at most $|J|$ such components there and each costs at most $f(|J|)$.
-The preceding sum pays for all of them. By Lemma~\ref{lem:half} at
-most $L$ vertices of $S_b$ belong to $B$. Each has degree at most $L$
-and each component of $G[U]$ it touches has order at most $L$. Thus
-the components of $G[S_b]$ meeting $B$ together have at most $L+L^3$
-vertices. Their cost is at most $(L+L^3)f(L+L^3)=n^{o(1)}$.
-\end{proof}
-
-% PP Pseudo-Proofs/components.md#components::thm::dense
-\begin{proposition}\label{prop:dense}
-For $G\sim G(n,p)$ with $np\Ge D\ell$ and $p\Le3/4$, the second
-procedure takes $O(n+m)$ time outside a negligible event, including
-comparison with any second graph that has passed the earlier checks.
-Its worst-case time on graphs of order $n$ is $\exp(O(b^j))$.
+% PP Pseudo-Proofs/components.md#components::prop::marked
+% PP Pseudo-Proofs/components.md#components::thm::independent
+\begin{proposition}\label{prop:independent-cost}
+Run \textnormal{\textsc{Name}}, followed by \textnormal{\textsc{Finish}}
+on success or \textnormal{\textsc{Exact}} on the entire graph on decline.
+The result is always canonical, with worst-case time $\exp(O(b^j))$.
+Under \eqref{eq:independent} the time including comparison with an
+arbitrary target is $O(n+m)$ except on a negligible event.
 \end{proposition}
 
 \begin{proof}
-By Lemma~\ref{lem:tails}, $m\Ge n^2p/8$ outside a negligible event.
-Since $np\Ge D\ell$, this implies $n\ell\Le8m/D$. The second graph
-has passed the edge-count check, so both runs of \textsc{Select} have
-the same upper bound $O(n\ell+m)=O(n+m)$ by Lemma~\ref{lem:select-cost}.
-We can therefore complete selection on both graphs before comparing
-the two success flags.
+On success order $K$ by name and then use Algorithm~\ref{alg:finish}.
+The initial colors of $J$ record all adjacency to the ordered set $K$.
+Lemma~\ref{lem:order} thus gives canonicity, and on decline
+Lemma~\ref{lem:exact} gives it directly. The order and edge count of
+the second input are checked as in Algorithm~\ref{alg:comparison}.
+A whole-graph call on this input requires one on the first input.
 
-Proposition~\ref{prop:selection} applies to the first graph since
-$1-p\Ge1/4$. On success use \eqref{eq:active}. For $np\Ge1000\log n$, Lemma~\ref{lem:high}
-bounds the active sum by $O(n)$ and the component calls by
-$L f(L)=n^{o(1)}$. In the intermediate range apply
-Lemmas~\ref{lem:half} and~\ref{lem:residual}. If selection fails only
-on the second graph, the comparison rejects before calling
-\textsc{Exact} there.
+For fixed $J$ consider the deterministic bound in Lemma~\ref{lem:order}
+summed over all phases. The first phase costs $O(w)$, since
+\textsc{Thin} at most doubles the number of ones and the size limit
+is two. For $t\Ge2$ the starting $u+h$ is at most the weight left at
+$t/2$ in Lemma~\ref{lem:active}. The component calls cost at most
+$u f(2t)$ together. Choose $a$ large enough that
+\begin{equation*}
+                  \sum_{t=2,4,8,\ldots}
+                 \frac{t+f(2t)}{f_a(t/2)}<\infty.
+\end{equation*}
+Such an $a$ exists by the common exponent $j$ in \eqref{eq:exact}
+and \eqref{eq:weights}. Hence the summed bound is $O(w)$ simultaneously
+for all respecting colors except with probability $e^{-\Omega(L)}$.
+Apply Proposition~\ref{prop:transfer} to this property of the colored
+$J$. Since $w\Le n+m$ and \textsc{Name} takes linear time, this proves
+the time claim including the second input.
 
-On any input, each graph requires at most $n$ component calls or one
-whole-graph call, each taking at most $f(n)$ time. All other work
-takes polynomial time. This proves the worst-case bound.
+Finally the number of phases is at most $1+\lceil\log n\rceil$ and
+their parameters are $O(n)$. There are at most $n$ calls on components.
+Use \eqref{eq:exact} also on a decline to obtain the worst-case bound.
 \end{proof}

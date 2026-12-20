@@ -1,192 +1,257 @@
-\section{Isomorphism with one random graph}\label{sec:intro}
+\section{Two models for graph isomorphism}\label{sec:intro}
 
-How fast can we test a random graph $G$ for isomorphism with an arbitrary
-graph $H$? The two graphs might have the same degrees, or $H$ might be
-a copy of $G$ with its vertices permuted. We give a deterministic algorithm
-whose expected time for this comparison is of the same order as the expected length of a
-canonical copy of $G$ together with a numbering of its vertices.
+How long does it take to compare a random graph $G$ with an arbitrary
+graph $H$, possibly a relabeling of $G$? We give a deterministic
+algorithm whose expected time matches the expected length of its
+output up to a constant factor. In the first model all pairs have the
+same probability of being an edge. In the second a fixed graph
+prescribes one of two probabilities for each pair.
 
-\subsection{The main theorem}
+\subsection{The two theorems}
 
 % PP Pseudo-Proofs/model.md#model::def::input
 % PP Pseudo-Proofs/model.md#model::def::canonical
 The inputs are simple undirected graphs on $[n]=\{0,\ldots,n-1\}$.
-An isomorphism from $G$ to $H$ is a permutation $\sigma$ of $[n]$
-such that $\{i,j\}\in E(G)$ if and only if
-$\{\sigma(i),\sigma(j)\}\in E(H)$. A canonical labeling of $G$ gives
-a numbering of its vertices by $[n]$ and the sorted list of edges in
-that numbering. The edge list must be identical for isomorphic graphs.
-Several numberings can give the same list. We write one image per
-vertex and one record per edge.
+An isomorphism $G\to H$ is a permutation of $[n]$ preserving adjacency
+and nonadjacency. A canonical labeling of $G$ gives a numbering by
+$[n]$ and the sorted list of edges in that numbering. Isomorphic graphs
+must give the same list, though the numbering need not be unique.
 
-We allow an unordered edge list or the neighbor lists in vertex order,
-with entries in any order within each list. We assume valid inputs.
-The order $n$ is given, and lengths or end markers delimit the lists.
-Counting starts at the raw lists and includes all preparation and output.
-A single sequential read of each input suffices. After reading $G$ the
-algorithm may stop reading $H$ as soon as it detects a mismatch, for
-instance one more edge in $H$ than in $G$.
-We count operations on words of $O(\log(n+2))$ bits, enough for
-polynomially bounded indices. The general canonization subroutine may
-also use a sequential work tape, charged per bit operation.
-Logarithms have base two unless written $\ln$.
+We allow an unordered edge list or neighbor lists in vertex order with
+arbitrary order within each list. We assume valid inputs, with $n$
+given and lengths or end markers delimiting the lists. We count from
+the raw lists, including all preparation and writing one image per
+vertex and one record per edge. We may stop reading $H$ on rejection.
+Operations on words of $O(\log(n+2))$ bits, long enough for polynomially
+bounded indices, cost one step. The general canonization subroutine
+may also use a sequential work tape at bit cost. Logarithms have base
+two unless written $\ln$.
 
 % PP Pseudo-Proofs/model.md#model::def::cost
-For fixed $G,H$, let $T(G,H)$ be the maximum running time over all
-numberings and list orders of both inputs. In $\sup_H$, the graph $H$
-ranges over all simple graphs on $[n]$.
 % PP Pseudo-Proofs/model.md#model::def::laws
-In $G(n,p)$ each possible edge occurs independently with probability $p$.
+Write $T(G,H)$ for the maximum running time over numberings and list
+orders of the two graphs. The supremum over $H$ ranges over all simple
+graphs on $[n]$. Under $\mathcal G(n,p)$ each pair is an edge
+independently with probability $p$.
 
-% PP Pseudo-Proofs/linear.md#linear::cor::joint
-\begin{maintheorem}\label{thm:main}
-Given only $G$ and $H$, a single deterministic algorithm always outputs
-a canonical copy of $G$ and its labeling, and either gives an isomorphism
+% PP Pseudo-Proofs/linear.md#linear::thm::uniform
+\begin{maintheorem}[Binomial random graphs]\label{thm:main}
+Given only $G$ and $H$, a deterministic algorithm always outputs a
+canonical copy of $G$ and its labeling, and either gives an isomorphism
 from $G$ to $H$ or reports that none exists. For an absolute constant
 $C$, all $n\Ge1$ and all $p\in[0,1]$,
 \begin{equation*}
   \begin{aligned}
-    \mathbb E_{G\sim G(n,p)}\biggl[\sup_H T(G,H)\biggr]
+    \mathbb E_{G\sim\mathcal G(n,p)}\biggl[\sup_H T(G,H)\biggr]
         &\Le C(n+pn^2),\\
-    \Pr\nolimits_{G\sim G(n,p)}\biggl[\sup_H T(G,H)>C(n+pn^2)\biggr]
+    \Pr\nolimits_{G\sim\mathcal G(n,p)}
+       \biggl[\sup_H T(G,H)>C(n+pn^2)\biggr]
         &\Le \exp\bigl(-(\log n)^4\bigr).
   \end{aligned}
 \end{equation*}
 \end{maintheorem}
 
-The algorithm does not use $p$. The time bound is linear in the number
-of vertices plus the expected number of edges of $G$. For $m=|E(G)|$,
+For a fixed graph $F$ on $[n]$, under $\mathcal G_F(p)$ include each
+pair $e$ independently with probability $p_e$. The edge probabilities
+and the mean $\mu$ of $m=|E(G)|$ are
+\begin{equation}\label{eq:template}
+        p_e=\begin{cases}
+           p & e\in E(F),\\
+           1-p & e\notin E(F),
+        \end{cases}
+        \qquad
+        \mu=p|E(F)|+(1-p)|E(\overline F)|.
+\end{equation}
+Thus $\mathcal G(n,p)=\mathcal G_{K_n}(p)$ and
+$\mathcal G_F(p)=\mathcal G_{\overline F}(1-p)$.
+
+% PP Pseudo-Proofs/linear.md#linear::thm::template
+\begin{maintheorem}[Two edge probabilities]\label{thm:template}
+For absolute constants $C,D$, every graph $F$ on $[n]$ and
+$D/n\Le p\Le 1-D/n$, the same algorithm satisfies
 \begin{equation*}
-          n+\mathbb E_{G\sim G(n,p)}\bigl[m\bigr]
-                =n+p\binom n2=\Theta(n+pn^2).
+  \begin{aligned}
+    \mathbb E_{G\sim\mathcal G_F(p)}\biggl[\sup_H T(G,H)\biggr]
+      &\Le C(n+\mu),\\
+    \Pr\nolimits_{G\sim\mathcal G_F(p)}
+      \biggl[\sup_H T(G,H)>C(n+\mu)\biggr]
+      &\Le \exp\bigl(-(\log n)^4\bigr).
+  \end{aligned}
 \end{equation*}
-The labeling and the canonical edge list together occupy $\Theta(n+m)$
-words. Thus the expected time is optimal for the specified output at
-every edge probability. For a uniform graph with exactly $m$ edges the
-same algorithm takes expected time $O(n+m)$ by Corollary~\ref{cor:fixed}.
+More generally, both inequalities hold when the pairs $e$ are present
+independently with individual probabilities $p_e\in[D/n,1-D/n]$,
+using their joint law and $\mu=\sum_e p_e$.
+\end{maintheorem}
 
-For $p=O(1/n)$ the time bound is linear in the number of vertices.
-For $p=\Theta(1/n)$, Section~\ref{sec:lower} proves a matching
-lower bound even for a test returning just one bit. This includes $p\sim c/n$ for every fixed $c>0$.
-If one independently samples $H$ as well, the two edge counts alone can
-often decide the question. Proposition~\ref{prop:independent} in
-Appendix~\ref{sec:independent} gives the optimal bounds in that model.
+Neither $p$ nor $F$ is supplied to the algorithm. In both theorems the
+budget is linear in the number of vertices plus the expected number of
+edges. Indeed for $\mathcal G(n,p)$,
+\begin{equation*}
+             n+\mathbb E_{G\sim\mathcal G(n,p)}\bigl[m\bigr]
+               = n+p\binom n2=\Theta(n+pn^2).
+\end{equation*}
+Writing the labeling and edge list takes $\Omega(n+m)$ operations,
+so both expected bounds are optimal for these outputs. The probability
+bounds also hold with $C(n+m)$, the budget for the observed size,
+by Proposition~\ref{prop:excess}. Corollary~\ref{cor:fixed} treats
+sampling a fixed number of pairs.
 
-\subsection{Previous bounds}
+For $p\sim c/n$ with any fixed $c>0$, Theorem~\ref{thm:main} gives
+linear expected time in $n$. Even a single decision bit requires this
+much time against an arbitrary target, as Section~\ref{sec:lower} shows.
+For independently sampled $G,H$, a test can often reject by reading
+only the edge counts. Proposition~\ref{prop:independent} in
+Appendix~\ref{sec:independent} determines the optimal expectation in
+that model. For $p=c/n$ with fixed $c\Ge D$,
+Theorem~\ref{thm:template} gives expected time $\Theta_c(n+|E(\overline F)|)$
+since $\mu=(1-2p)|E(\overline F)|+p\binom n2$.
+At $p=0$ the second model would include every graph as a deterministic
+input. We make no such worst-case claim.
 
-For $p=1/2$ every labeled graph has the same probability.
-The average linear time bound of \citet{BK79} in this model is quadratic
-in $n$. The simpler algorithm of \citet{BES80} works for almost all
-graphs. Table~\ref{tab:previous} distinguishes an expected bound
-from a bound holding with high probability, that is, with probability
-tending to one. To deduce an expected bound we also have to pay for
-the remaining inputs. Even a probability smaller than every fixed
-inverse power of $n$ need not offset a quasipolynomial running time.
+\subsection{Earlier bounds for random graphs}
+
+We say an event holds with high probability if its probability tends
+to one. A time bound on such an event need not give a bound on the
+expectation. Even an exceptional probability smaller than every fixed
+inverse power of $n$ may leave a substantial contribution from a
+quasipolynomial computation. At $p=1/2$ all labeled graphs have the
+same probability. The linear average time of \citet{BK79} in this case
+is quadratic in $n$. The simpler algorithm of \citet{BES80} succeeds on
+almost all graphs. Table~\ref{tab:previous} places these results alongside
+bounds for varying $p$.
+
 \begin{table}[!htb]
   \centering
   \input{figures/comparison}
-  \caption{Time bounds for canonical labeling of a graph drawn from $G(n,p)$.}
+  \caption{Canonical labeling under $\mathcal G(n,p)$. Here whp means
+  with high probability. The three rows above the sparse bound take
+  $p\Le1/2$, $C$ large and $\varepsilon>0$ fixed. The rows marked
+  $*$ combine earlier results.}
   \label{tab:previous}
 \end{table}
 
-For $p\Le1/2$, comparing the multisets of neighbor degrees takes
-$O(n+m)$ time and succeeds with high probability when
-$np\ln\ln n/\ln^4n$ tends to infinity
-\citep[Theorems~2.1, 2.2 and 3.8]{CP08}.
-For every fixed $\varepsilon>0$, the rooted neighborhoods of radius
-three are pairwise nonisomorphic with high probability as soon as
-$np\Ge(1+\varepsilon)\ln n$ in this range
-\citep[Theorem~1.2]{GRS25}. At smaller probabilities one must account
-for automorphisms. Repeatedly deleting vertices of degree below two
-leaves the $2$-core. The rigidity of this core when $np$ tends to
-infinity in the sparse range was studied by \citet{LM17}. For bounded
-$np$, \citet{VZ25} gave the $O(n\log n)$ bound in the table.
+Comparing neighbor degree multisets takes two rounds of color
+refinement. For $p\Le1/2$, \citet[Theorems~2.1, 2.2 and 3.8]{CP08}
+give the first such bound in the table. The proof of
+\citet[Lemma~18]{JKRS26} gives distinct multisets with high probability
+from $np=C\ln^2 n/(\ln\ln n)^3$ up to $p=n^{-9/10}$. For
+$np=o(\ln^2 n/(\ln\ln n)^3)$ some rooted neighborhoods of radius two
+are isomorphic with high probability \citep[Theorem~1.1]{GRS25},
+forcing equal second colors.
 
-For their result covering all $p$, \citet[Section~1.4]{AKM25} ask
-about improving the running time and the exceptional probability.
-They suggest that near-linear time might be possible.
-Proposition~\ref{prop:excess} gives the tail bound of
-Theorem~\ref{thm:main} even for a fixed multiple of $n+m$, where $m$
-is the actual number of edges of $G$. The algorithm remains correct
-even when it exceeds this time.
+For $(1+\varepsilon)\ln n\Le np$ and $p\Le1/2$, the rooted neighborhoods
+of radius three are pairwise nonisomorphic with high probability
+\citep[Theorem~1.2]{GRS25}. For $p\Le n^{-9/10}$ in this range
+the signatures of \citet[Theorem~2.1]{GRS25} use degrees modulo a
+fixed integer, counts of these residues among neighbors and multisets
+of the count vectors. Three rounds determine them in linear time by
+Lemma~\ref{lem:lists}. For $n^{-9/10}<p\Le1/2$ use \citet{CP08}
+in both cases.
 
-Two further comparisons follow by combining earlier results.
-First, call the vertices of degree at least three in the $2$-core its
-\emph{branch vertices}. For $p\Le1/2$, stable color refinement separates
-all branch vertices with high probability \citep[Theorem~7.1]{AKM25}.
-A canonical stable coloring can be computed in $O((n+m)\log n)$ time
-\citep[Theorem~11]{BBG17}. Once the branch vertices are ordered, the
-trees, cycles and paths can be restored in linear time as in
-Section~\ref{sec:kernel}. If separation fails and at least a quarter of
-all possible edges are present, one can afford to try the complement too.
-For $p>1/2$ the edge count permits this with high probability, and
-the separation result applies to the branch vertices of the complement.
-Both the separation test and the edge count are invariant, so this
-choice preserves canonicity. The comparison gives no cost guarantee
-on the exceptional inputs. Thus one obtains an
-$O((n+m)\log n)$ bound with high probability throughout the range of $p$.
+At lower densities one must also cope with automorphisms. Repeatedly
+deleting vertices of degree below two leaves the $2$-core. Its rigidity
+for growing $np$ in the sparse range was studied by \citet{LM17}.
+Call its vertices of degree at least three \emph{branch vertices}.
+For $p\Le1/2$, stable color refinement separates the branch vertices
+with high probability \citep[Theorem~7.1]{AKM25}. A canonical stable
+coloring takes $O((n+m)\log n)$ time \citep[Theorem~11]{BBG17}.
+Once the branch vertices have an order, Section~\ref{sec:kernel} shows
+how to restore the remaining vertices in linear time. If separation
+fails and at least a quarter of all possible edges are present, one
+can afford to try the complement too. For $p>1/2$ this edge count
+condition holds with high probability. The tests are invariant and
+the complement has parameter $1-p$, giving the stable coloring row.
 
-Second, for $np\Le 1+O(n^{-1/3})$ a linear expectation already follows
-from a tail bound for the total excess, the sum over components of the
-positive part of the number of edges minus the number of vertices.
-In each component with nonempty core this difference is unchanged by
-peeling off trees. Summing the core degree less two over core vertices
-gives twice this difference. Thus a graph with total excess $s$ has
-at most $2s$ branch vertices. One may canonize all branch
-vertices together in additional time $\exp(\log^{O(1)}(s+2))$ by the
-relation algorithm of \citet[Theorem~5]{Wiebking20} and the encoding in
-Section~\ref{sec:kernel}. For comparison, check the edge counts and then the
-two excesses before invoking this subroutine.
+There is also a range where a linear expectation can be deduced from
+earlier estimates. For $np\Le 1+O(n^{-1/3})$, let $s$ be the total
+excess, the sum over components of the positive part of the number
+of edges minus the number of vertices. In a component with nonempty
+core the difference is unchanged by peeling. The sum of the core degrees
+minus two per core vertex is $2s$. Thus there are at most $2s$ branch
+vertices. One can canonize them together in additional time
+$\exp(\log^{O(1)}(s+2))$ by \citet[Theorem~5]{Wiebking20} and the
+encoding in Section~\ref{sec:kernel}. Check edge counts and excesses
+before making this call on the second graph.
 
-To see the expectation bound, choose a fixed $\mu\Ge1$ exceeding the
-upper bound on $n^{1/3}(np-1)$ by at least one. Take
-$\lceil(n+\mu n^{2/3})/2\rceil$ edges in the random multigraph model of
-\citet[Lemma~5]{JKLP93}. With deficiency threshold zero, the second
-estimate there bounds the probability of excess $r$ by $O(e^{-c r})$
-for $r\Ge\mu^3$ and some $c>0$. Rounding changes $\mu$ by $O(n^{-2/3})$.
-Summation gives an exponential upper tail, with constants depending
-on the fixed choice of $\mu$.
-Given simplicity of the first $i$ edges, the next independent ordered
-pair of endpoints preserves simplicity with probability
-$1-1/n-2i/n^2$. The product is bounded away from zero. Thus conditioning on
-simplicity increases the tail bound by at most a constant factor and
-gives the uniform graph with that many edges. Couple it
-to $G(n,p)$ by the same random edge ordering. The excess is increasing
-under edge addition, and the probability that the binomial count exceeds
-the chosen count is $\exp(-\Omega(n^{1/3}))$ by a binomial tail bound.
-The exponential tail gives bounded expectation for the nondecreasing
-quasipolynomial bound in $s$. The last probability absorbs even
-$\exp(\log^{O(1)}(n+2))$, the worst bound on $n$ vertices.
-This argument leaves open the comparison for fixed $c>1$ at $p\sim c/n$.
+To see the expectation bound choose a fixed $\lambda\Ge1$ exceeding the
+upper bound on $n^{1/3}(np-1)$ by at least one. In the random multigraph
+model of \citet[Lemma~5]{JKLP93} take $\lceil(n+\lambda n^{2/3})/2\rceil$
+edges. With deficiency threshold zero the second estimate there bounds
+the probability of excess $r$ by $O(e^{-c r})$ for $r$ above a fixed
+constant and some $c>0$. Rounding changes $\lambda$ by $O(n^{-2/3})$.
+Given simplicity of the first $i$ edges, the next ordered pair preserves
+simplicity with probability $1-1/n-2i/n^2$. The product is bounded away
+from zero, so conditioning on simplicity gives the same exponential
+tail up to a constant for the uniform simple graph with that many edges.
+Couple it to $\mathcal G(n,p)$ by a random edge ordering. Excess is
+increasing under edge addition, and the binomial count exceeds the
+chosen count with probability $\exp(-\Omega(n^{1/3}))$ or less.
+The exponential tail gives bounded expectation for the quasipolynomial
+cost in $s$. The last probability absorbs even the cost on all $n$
+vertices. This argument does not reach $p\sim c/n$ for fixed $c>1$.
 
-\subsection{How the algorithm works}
+\subsection{Earlier bounds for two edge probabilities}
 
-There are two ways in which the work could exceed a linear bound.
-Distinguishing most vertices may require too many scans of the graph.
-Even after doing so, a general algorithm on the remaining vertices
-may still cost too much. We address both issues in each of two ranges.
+The law $\mathcal G_F(p)$ also occurs in smoothed analysis. For
+$p\Le1/2$ the edges of $\overline F$ have probability $1-p\Ge p$.
+The first row of Table~\ref{tab:smoothed} gives the range stated in
+\citet[Theorem~1.3]{GRS25}. It assumes that every radius-two
+neighborhood in $\overline F$ has at most $n^\lambda$ vertices
+for a fixed $0<\lambda<1$.
 
-In the sparse range we keep track of leaves before peeling. They supply
-random marks on the branch vertices. We inspect neighborhoods around a
-small set of candidates and use those of unique type as starting points.
-Two messages arriving from different branches can locate a vertex
-between their sources. All messages together require only one pass over
-the directed incidences. We bound both the volume inspected and the
-number of branch vertices still to be ordered.
+\begin{table}[!htb]
+  \centering
+  \input{figures/template}
+  \caption{Independent edge sampling under $\mathcal G_F(p)$. Only the
+  first row restricts $\overline F$. Above the last row take $p\Le1/2$
+  by symmetry, $C$ large and $\varepsilon>0$ fixed.}
+  \label{tab:smoothed}
+\end{table}
 
-As the expected degree grows, leaves become scarce. After two full
-rounds of color refinement we use whole color classes of small size
-and bounded total degree. When most vertices have individual colors,
-each newly distinguished vertex is used just once. We bound the total
-work on the residual components by counting how many of each order can
-occur. This accounts for the cost of many small components.
+For any $F$, combining \citet[Theorem~1.2]{AKM25} with the
+implementation of \citet{BBG17} gives the first row's time bound
+throughout that range.
+At $p=100/n$ even $F=K_n$ leaves many isolated vertices. To handle
+symmetries, \citet[Theorem~1.3]{AKM25} use two-dimensional
+Weisfeiler--Leman refinement, discrepancies from block densities
+and exact labeling on small sets.
 
-Section~\ref{sec:compare} gives the comparison algorithm. The sparse
-procedure and its probability estimate are in
-Sections~\ref{sec:kernel} and~\ref{sec:sparse}. The second procedure
-and its analysis occupy Sections~\ref{sec:selection} and~\ref{sec:finish}.
-The choice of procedure depends only on tests performed on the input.
-Section~\ref{sec:time} combines the estimates and proves
-Theorem~\ref{thm:main}. Section~\ref{sec:experiments} reports running
-times for isomorphic pairs. Appendix~\ref{sec:constant} gives a shorter
-proof for each fixed $0<p<1$.
+In Section~1.4 of their paper, \citet{AKM25} discuss near-linear time
+for both models and the probability of exceptional inputs. Here the
+algorithm always returns the required outputs and the time bound holds
+in expectation as well as outside an explicit exceptional event.
+Theorem~\ref{thm:template} gives this conclusion for the same order $1/n$
+of the smaller probability. Its constant $D$ is large, and the proof gives no
+linear time guarantee down to the specific constant $100$ in their
+theorem. Nor does it require that color refinement distinguish every
+vertex.
+
+\subsection{How the two proofs fit together}
+
+The procedure in Section~\ref{sec:compare} serves both laws.
+First try two rounds of color refinement.
+Appendix~\ref{sec:constant} extends the two-round bound in
+Table~\ref{tab:previous} to independent edges with different probabilities.
+Next try to name the branch vertices of the core. In the sparse
+homogeneous model, pendant leaves supply random marks. Two messages
+arriving along different branches locate a vertex between their sources.
+All messages together require only a linear number of operations.
+Sections~\ref{sec:kernel} and~\ref{sec:sparse} bound both the work of
+finding the sources and the number of branch vertices left to order.
+
+For general $F$ we need a different source of names. Even at $p=c/n$
+most vertices can have degree of order $n$. We split by
+degree parity twice and use disjoint batches of vertices to send their
+colors to neighbors. Sections~\ref{sec:batches} and~\ref{sec:selection}
+show that the resulting singleton colors contain, up to a small set,
+four independent random samples. The samples appear only in the proof.
+
+Even a small fraction of vertices can be too expensive to canonize
+together. Sections~\ref{sec:blocks}--\ref{sec:finish} change dense
+blocks by complementation and order small components in phases.
+Two snapshots of the colors suffice to control how components join.
+We bound the number of vertices and incidences still active after each
+phase. This pays both for further refinement and for all the exact
+calls. Section~\ref{sec:time} combines the estimates.
+Section~\ref{sec:experiments} reports timings for isomorphic pairs
+in the homogeneous model.

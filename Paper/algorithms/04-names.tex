@@ -1,0 +1,27 @@
+% PP Pseudo-Proofs/anchors.md#anchors::def::sides
+\begin{algorithm}[!htbp]
+\caption{Naming vertices on two sides}\label{alg:name}
+\Fn{\FSelect{$G$}}{
+  $V_i\gets\{x:\deg_G(x)\equiv i\bmod 2\}$ for $i=0,1$\;
+  \lIf{$\min(|V_0|,|V_1|)<n/4$}{\KwRet{$\bot$}}
+  \For{$i=0,1$}{
+    $S\gets V_i$, $N\gets|S|$\;
+    $(A,B)\gets$ the even and odd degree classes of $G[S]$\;
+    \lIf{$\min(|A|,|B|)<N/10$}{\KwRet{$\bot$}}
+    Partition $B$ by increasing degree in $G[B]$\;
+    \lIf{a cell exceeds $2^{-r_0}N$}{\KwRet{$\bot$}}
+    $B_0\gets$ the shortest prefix of cells reaching $N/32$ points\;
+    Partition $A$ by increasing number of neighbors in $B_0$\;
+    \lIf{a cell exceeds $2^{-r_0}N$}{\KwRet{$\bot$}}
+    $R\gets$ the shortest prefix of these cells reaching $N/32$ points\;
+    $W\gets A\setminus R$, $P\gets$ the remaining ordered cells of $A$\;
+    $K_i\gets$ \FBatch{$W,P,N$}\;
+    \lIf{$K_i=\bot$}{\KwRet{$\bot$}}
+  }
+  $K\gets K_0$ followed by $K_1$, \quad $J\gets G[V(G)\setminus K]$\;
+  \ForEach{$x\in V(J)$}{
+    $P(x)\gets$ rank of the side of $x$ and the list of its neighbors' names in $K$\;
+  }
+  \KwRet{$(K,J,P)$}\;
+}
+\end{algorithm}

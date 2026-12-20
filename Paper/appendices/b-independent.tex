@@ -1,7 +1,7 @@
 \section{Two independent random graphs}\label{sec:independent}
 
 % PP Pseudo-Proofs/optimality.md#optimality::def::independent
-Here $G$ and $H$ are independent samples from $G(n,p)$ and we require
+Here $G$ and $H$ are independent samples from $\mathcal G(n,p)$ and we require
 only an exact decision. The algorithm must be correct on every pair.
 We maximize over the two edge orders for each pair before taking the
 expectation over both graphs. There is no supplied degree information.
@@ -30,7 +30,7 @@ Theorem~\ref{thm:main}. Given $G$, the counts agree with probability
 $r_m$. The extra work is at most $\sup_{H'}T(G,H')$, giving
 expected time at most
 \begin{equation*}
-        O(1)+\max_j r_j\,\mathbb E_{G\sim G(n,p)}
+        O(1)+\max_j r_j\,\mathbb E_{G\sim \mathcal G(n,p)}
                   \biggl[\sup_{H'}T(G,H')\biggr]=O(\sqrt n).
 \end{equation*}
 
@@ -49,10 +49,10 @@ is incorrect. Thus the test needs at least $\eta n$ probes on this
 event, proving the first lower bound.
 
 For sequential streams, both graphs have at least $5\eta n$ edges
-with probability tending to one. Until $\eta n$ probes have been made,
-neither end marker has been reached. The two prefixes can be completed
-to their union, or one can add a further unseen edge to just one
-completion. Both answers are possible. This gives the linear lower
-bound. The single-pass input algorithm of Theorem~\ref{thm:main}
-gives the upper bound.
+with probability tending to one. Before $\eta n$ probes the test sees
+neither end marker. Complete the two prefixes to their union, or
+add one further unseen edge to just one
+completion. Both answers remain possible, proving the linear lower
+bound. The single-pass algorithm of Theorem~\ref{thm:main} gives the
+upper bound.
 \end{proof}

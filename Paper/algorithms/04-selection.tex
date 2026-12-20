@@ -1,24 +1,41 @@
-% PP Pseudo-Proofs/refinement.md#refinement::def::select
-% PP Pseudo-Proofs/refinement.md#refinement::lem::cost
+% PP Pseudo-Proofs/propagation.md#propagation::def::schedule
 \begin{algorithm}[!htbp]
-\caption{Refinement by whole color classes}\label{alg:selection}
-\Fn{\FSelect{$G$}}{
-  $\mathcal P\gets\{V(G)\}$\;
-  \lFor{$i\gets1$ \KwTo $2$}{$\mathcal P\gets$ \FRefine{$\mathcal P,V(G)$}}
-  $z\gets\min(n,\ell^6)$\;
-  \While{\KwTrue}{
-    $t\gets\sum_{C\in\mathcal P,\ |C|>n/z}|C|$\;
-    \lIf{$t>\delta n$}{\KwRet{$\bot$}}
-    \lIf{$z=n$}{\KwRet{$\mathcal P$}}
-    $A\gets\varnothing$\;
-    \ForEach{cell $C\in\mathcal P$ in color order}{
-      \lIf{$|C|>n/z$ or the common degree in $C$ exceeds $4m/n$}{\KwContinue}
-      $A\gets A\cup C$\;
-      \lIf{$|A|\Ge n/\ell$}{\KwBreak}
-    }
-    \lIf{$|A|<n/\ell$}{\KwRet{$\bot$}}
-    $\mathcal P\gets$ \FRefine{$\mathcal P,A$}\;
-    $z\gets\min(n,z^2)$\;
+\caption{Naming receivers by disjoint batches}\label{alg:batches}
+\Fn{\FSend{$S$}}{
+  Remove the vertices in $S$ from the current unused set $U$\;
+  \lIf{$|U|<N/32$}{decline}
+  \ForEach{cell $C$ in the ordered batch $S$}{
+      \ForEach{incidence $xy$ with $x\in C$ and $y\in U$}{
+          Append the local rank of $C$ to the new word at $y$\;
+      }
   }
+  \KwRet the ordered classes of equal nonempty words\;
+}
+\BlankLine
+\Fn{\FBatch{$W,P,N$}}{
+  $U\gets W$, $(h,r)\gets(h_0,r_0)$, $i\gets0$, $z\gets\lfloor(\log N)/16\rfloor$\;
+  \lIf{$z\Le r_0$}{\KwRet{$\bot$}}
+  $S\gets$ \FPrefix{$P,h,r$}\;
+  \While{true}{
+    $P\gets$ \FSend{$S$}\;
+    $(h,r)\gets(2h,2(r-h)-20)$\;
+    $S\gets$ \FPrefix{$P,h,r$}\;
+    \eIf{$r\Ge z$}{
+      $g\gets h_0$\;
+    }{
+      $g\gets h_0+i+1$\;
+    }
+    \While{$h>g$}{
+      $P\gets$ \FSend{$S$}\;
+      $(h,r)\gets(h-1,r-h-20)$\;
+      $S\gets$ \FPrefix{$P,h,r$}\;
+    }
+    \lIf{$g=h_0$}{\KwBreak}
+    $i\gets i+1$\;
+  }
+  $P\gets$ \FSend{$S$}\;
+  $K\gets$ the singleton vertices of $P$ in cell order\;
+  \lIf{$|K|<\eta N$}{\KwRet{$\bot$}}
+  \KwRet{$K$}\;
 }
 \end{algorithm}

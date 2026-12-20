@@ -1,63 +1,71 @@
-\section{Two rounds at constant density}\label{sec:constant}
+\section{When do two rounds suffice?}\label{sec:constant}
 
 % PP Pseudo-Proofs/refinement.md#refinement::prop::two_rounds
-For $p=1/3$ just as for $p=1/2$, the expected length of the canonical
-edge list is quadratic in $n$. We give a short proof that two full rounds
-of refinement already suffice for the expected time bound at any fixed
-density. We use the argument of \citet{CP08} based on deleting two
-vertices. The implied constants in this appendix may depend on $p$.
+To extend the two-round bound in Table~\ref{tab:previous} to unequal
+probabilities, we delete two vertices as in \citet{CP08} and group
+the remaining vertices by degree.
 
 \begin{proposition}\label{prop:constant}
-Fix $0<p<1$. Starting from one color on $G\sim G(n,p)$, the probability
-that any two vertices still have the same color after two full rounds
-is at most $\exp(-\Omega(\sqrt n))$.
+Let the edges be independent with $d/n\Le p_e\Le1-d/n$ for all $e$,
+where $d$ exceeds an absolute constant. Starting from one color, the
+probability that some two vertices have equal colors after two rounds
+is at most
+\begin{equation*}
+             n^2\exp\bigl(-c\sqrt d\,(\ln d)^{3/2}\bigr)
+\end{equation*}
+for an absolute $c>0$. If $d\Ge C\ln^2 n/(\ln\ln n)^3$ for large
+enough $C$, all colors are distinct whp.
 \end{proposition}
 
 \begin{proof}
-Fix distinct vertices $x,y$. First expose the graph obtained by deleting
-them. We claim that outside an event of probability
-$\exp(-\Omega(\sqrt n))$ each degree class of this graph has size
-at most $C_p\sqrt n$ for some constant $C_p$.
+Delete $x,y$ and split the rest into nearly equal halves. Given both
+induced graphs, degrees on one side use disjoint crossing pairs. Each
+avoids any prescribed $r=\lfloor\sqrt{d\ln d}/64\rfloor$ integers
+with probability at least $d^{-1/8}$.
 
-To see this, split the $n-2$ vertices into two nearly equal sets and
-condition first on the graph induced on each set. On a fixed side the
-remaining increments of the degrees are independent binomial variables,
-since different vertices use disjoint sets of crossing edges.
-By Lemma~\ref{lem:tails} the conditional probability of reaching any
-prescribed degree is at most $C/\sqrt n$ for a constant $C$ depending
-on $p$. On that side the number reaching this degree has mean at most
-$C\sqrt n$. Apply Lemma~\ref{lem:tails} at $4eC\sqrt n$ and sum over
-both sides and all degrees. This proves the claim without requiring
-independence between the sides.
+Each crossing pair independently uses a fair bit with probability
+$d/n$ and otherwise a bit of mean $(p_e-d/(2n))/(1-d/n)$. A fixed row
+gets at least $k=\lfloor d/8\rfloor$ fair bits with probability at
+least $1/2$ by Lemma~\ref{lem:tails}. Fix all but the values of the
+first $k$ fair bits in this row. The degree is a translate of
+$\operatorname{Bin}(k,1/2)$, whose central mass is at least $1/(4\sqrt k)$
+by Chebyshev's inequality and unimodality. For $r$ steps either way
+from $\lfloor k/2\rfloor$, successive mass ratios are at least $1-4r/k$.
+At least $r$ translated values avoid the set. As $k\Ge d/16$ and
+$4r/k\Le1/2$ for large $d$, the avoidance probability is at least
+\begin{equation*}
+          \frac{r}{8\sqrt k}\exp(-8r^2/k)
+              \Ge\frac{r}{8\sqrt k}d^{-1/32}\Ge d^{-1/8}.
+\end{equation*}
 
-Fix the exposed graph. If the second-round colors of $x,y$ agree,
-their degrees agree. The contributions of the edge $xy$, if present,
-then cancel in comparing neighbor degrees, as do those of all common
-neighbors. An exposed vertex of degree $k$ adjacent to exactly one of
-$x,y$ contributes on that side with degree $k+1$. Hence in every
-nonempty exposed degree class $B$ we must have
+Put $h=n/(8d^{1/8})$. The mean number avoiding the set on the first
+side is at least $n/(3d^{1/8})$. By Lemma~\ref{lem:tails}, except with
+probability $\exp(-\Omega(h))$, every set of at most $r$ degree values
+misses at least $h$ vertices. Indeed $n^r$ sets of size $r$ suffice
+and $r\ln n+\sqrt d\,(\ln d)^{3/2}=o(h)$ since $d\Le n/2$.
+Accumulate whole degree classes in increasing order until a group has
+at least $h/r$ vertices, then start again. There are at least $r$
+complete groups. Otherwise removing the last class of each complete
+group leaves fewer than $h$ vertices, including the incomplete group.
+
+Now fix the graph without $x,y$. Equal second colors imply equal
+degrees and equal multisets of neighbor degrees. The mutual edge
+and common neighbors cancel. A vertex of exposed degree $i$ adjacent
+to just one of $x,y$ contributes degree $i+1$ on that side. Hence for
+each degree class and by summation for each complete group $B$,
 \begin{equation*}
            \sum_{v\in B}
            \bigl(\mathbf 1_{\{xv\in E(G)\}}-
                  \mathbf 1_{\{yv\in E(G)\}}\bigr)=0.
 \end{equation*}
-The sums for distinct classes are independent given the exposed graph.
-Even after fixing every term but one in a class, the probability of
-the required value is at most $p^2+(1-p)^2<1$, the largest atom of
-the difference of two independent Bernoulli variables. We have used
-the equality of the final degrees as an implication only.
-
-On the event in the claim there are at least a constant times $\sqrt n$
-nonempty classes. Multiplying their bounds and adding the exceptional
-probability gives $\exp(-\Omega(\sqrt n))$ for the pair. Summing over
-all pairs preserves this bound.
+The group equations use disjoint pairs. Writing $-Y=(1-Y)-1$ for the
+second indicator gives a translated sum of independent bits of variance
+at least $d|B|/n\Ge d^{7/8}/(8r)\Ge d^{1/4}$. Each equation holds with
+probability $O(d^{-1/8})$ by Lemma~\ref{lem:tails}. Multiply for $r$
+groups, add the smaller exceptional probability and sum over $x,y$.
 \end{proof}
 
-Keep the input checks of Algorithm~\ref{alg:comparison} and replace
-\textsc{Order} by the following procedure on the original graph.
-Run two full rounds and check whether the partition is discrete.
-If so, order the vertices by color. Otherwise call \textsc{Exact}.
-Thus a general call on $H$ requires one on $G$ as well.
-The two rounds cost $O(n+m)$, and the
-probability in Proposition~\ref{prop:constant} absorbs the entire cost
-in \eqref{eq:exact}. This gives Theorem~\ref{thm:main} at fixed $p$.
+The rounds cost $O(n+m)$ by Lemma~\ref{lem:lists}. If they separate $G$,
+neither graph needs the kernel trial. For $d=\Theta(n)$ the error
+absorbs \eqref{eq:worst}. At $p=1/3$ as at $p=1/2$ the expected time
+under $\mathcal G(n,p)$ is quadratic in $n$, linear in output size.

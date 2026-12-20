@@ -14,7 +14,7 @@ We need a bound on how many kernel vertices see a cycle at short range. The boun
 <a id="pairing::def::range"></a>`def::range` << [model::def::laws](model.md#model::def::laws), [model::def::scales](model.md#model::def::scales)
 
 **Definition (Sparse range).**
-The sparse range is $0\le np\le D\ell$. Its middle part is $1/16\le np\le D\ell$. All estimates below concern the homogeneous law in [laws](model.md#model::def::laws).
+Fix any constant $D\ge1$. The sparse range is $0\le np\le D$. Its middle part is $1/16\le np\le D$. All estimates below concern the homogeneous law in [laws](model.md#model::def::laws).
 
 ---
 
@@ -38,7 +38,7 @@ The following conclusions hold outside negligible events, in their respective ra
 
    where the last expression is an upper bound, including when $p=0$. When the core has size at most $L$, the first test has left side at most $L(1+L)^{3r+2}=\exp(O(\ell^3))=n^{o(1)}$. Also $u\le L\le U_*$ for large $n$, by [seeds](kernel.md#kernel::def::seeds).
 
-2. **Degree bound.** A union bound and [tails](model.md#model::lem::tails) give probability at most $n(eD\ell/L)^L$ for a violation. This is negligible. $\blacksquare$
+2. **Degree bound.** A union bound and [tails](model.md#model::lem::tails) give probability at most $n(eD/L)^L$ for a violation. This is negligible. $\blacksquare$
 
 ---
 
@@ -48,7 +48,8 @@ The following conclusions hold outside negligible events, in their respective ra
 Conditional on the exact vertex set $C$ of the $2$-core and the degrees inside $C$, its internal simple graph is uniform over the realizations of that degree sequence.
 
 **Proof.**
-Every such realization gives internal minimum degree at least two when $C$ is nonempty. By [decomposition](kernel.md#kernel::lem::decomposition) the outside graph must be a forest with at most one attachment per component. Conversely any such exterior peels completely while the vertices of $C$ remain. The conditions on the exterior are therefore identical for every realization. All realizations contain the same number of edges and have the same probability. $\blacksquare$
+Every such realization gives internal minimum degree at least two when $C$ is nonempty. By [decomposition](kernel.md#kernel::lem::decomposition) the outside graph must be a forest with at most one attachment per component. Conversely any such exterior peels completely while the vertices of $C$ remain.
+The conditions on the exterior are therefore identical for every realization. All realizations contain the same number of edges and have the same probability. $\blacksquare$
 
 ---
 
@@ -68,7 +69,8 @@ $$
 
 By Markov's inequality at least half of all pairings have at most $c_0L^2$ defects for some constant $c_0$. Fix one of them. While a defect remains, choose an offending edge $xy$, possibly with $x=y$. Choose a nonloop edge $ab$ with both endpoints outside the closed neighborhoods of $x$ and $y$. At most $O(L^2)$ edges meet these neighborhoods and there are at most $c_0L^2$ loops. The size assumption guarantees an available edge for large $n$.
 
-Re-pair those four half-edges to make edges $xa,yb$. The new edges are distinct, neither creates a defect and at least one defect disappears. The process terminates after at most $c_0L^2$ steps. From a fixed simple pairing, an inverse step has at most $O(M^2)$ choices. Recording the number of steps and the choices bounds the number of preimages by $M^{O(L^2)}$. This gives the asserted probability since $M\le nL$. Each simple realization is produced by exactly $\prod_v d_v!$ pairings, proving uniformity. $\blacksquare$
+Re-pair those four half-edges to make edges $xa,yb$. The new edges are distinct, neither creates a defect and at least one defect disappears. The process terminates after at most $c_0L^2$ steps. From a fixed simple pairing, an inverse step has at most $O(M^2)$ choices.
+Recording the number of steps and the choices bounds the number of preimages by $M^{O(L^2)}$. This gives the asserted probability since $M\le nL$. Each simple realization is produced by exactly $\prod_v d_v!$ pairings, proving uniformity. $\blacksquare$
 
 ---
 

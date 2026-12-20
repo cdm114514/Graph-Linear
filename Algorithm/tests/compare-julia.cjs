@@ -7,7 +7,7 @@ const src=path.resolve(process.argv[2] || path.join(__dirname,'../../Codes/src/G
 const draw=S.seeded(2291), cases=[];
 const modes=['auto','kernel','refine','paper'];
 function add(g,h){for(const mode of modes) cases.push({g,h,mode});}
-for(const key of ['intro','seeds','refinement','switched','regular','trees','dense','pentagon']) {
+for(const key of ['intro','template','seeds','refinement','switched','regular','trees','dense','pentagon']) {
   const {g,h}=S.preset(key); add(g,h);
 }
 const seeded=S.preset('seeds').g;

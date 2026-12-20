@@ -39,9 +39,10 @@ const params=new URLSearchParams(location.search);
 if(['en','zh'].includes(params.get('lang')))lang=params.get('lang');
 const t=(zh,en)=>lang==='zh'?zh:en;
 const sideName=j=>j?'H':'G';
-const paperPages=[0,7,12,13,20,24];
+const paperPages=[0,8,13,14,21,24,29,35];
 const exampleNames={
   intro:['打乱编号的随机图','A relabeled random graph'],switched:['保度换边','A degree-preserving switch'],
+  template:['按固定图取边','Two edge probabilities'],
   seeds:['种子与消息传播','Seeds and messages'],refinement:['选色与单点传播','Refinement in batches'],
   regular:['同度数的两张正则图','Two regular graphs'],trees:['森林、环与孤立点','Trees, a cycle and an isolate'],
   dense:['从稠密图转向补图','Working with a dense graph'],
@@ -74,6 +75,7 @@ function staticText() {
   });
   $('lang').textContent=t('EN','中文');$('lang').lang=t('en','zh-CN');
   $('kind').value=current.kind;
+  samplingLabel();
   changeKind();
 }
 function notify(msg) {
@@ -86,7 +88,7 @@ function message(error) {
     p:t('边概率应在 0 和 1 之间。','Enter an edge probability between 0 and 1.'),
     n:t('请输入 1 至 64 的整数。','Enter a whole number from 1 to 64.'),
     noSwitch:t('无法在这张图上做保度换边。请试试其他方式或“示例图对”。','No degree-preserving switch is possible. Try another construction or an example.'),
-    noPair:t('翻转一条边至少需要两个顶点。','A flip requires at least two vertices.'),
+    noPair:t('增删一条边至少需要两个顶点。','Adding or removing an edge requires at least two vertices.'),
     header:t('首行请输入顶点数 n，可选填边数 m。','Start with the vertex count n and optional edge count m.'),
     count:t('首行的边数与实际边数不同。','The edge count in the header does not match.'),
     edge:t(`第 ${i} 个非空行无效。每行需有两个不同的编号，均在 0 至 n−1 内。`,`Invalid entry on nonempty line ${i}. Use two distinct integers in 0…n−1.`),
@@ -115,19 +117,35 @@ function changeKind() {
   $('drawH').title=manual?t('编辑 H 的边表','Edit H’s edge list'):t('保留 G，重新构造 H','Keep G and rebuild H');
   $('drawH').setAttribute('aria-label',$('drawH').title);
 }
+function samplingLabel(){
+  const fixed=!!current.F;
+  $('sampling').querySelector('span').textContent=fixed?t('固定 F','Fixed F'):t('取边模型','Sampling');
+  $('sampling').classList.toggle('fixed',fixed);
+  $('n').disabled=fixed;
+  const label=fixed?t('顶点数由 F 决定。打开取边模型修改 F。','F determines n. Open sampling settings to edit F.'):
+    t('顶点数，范围 1 至 64','Vertices, from 1 to 64');
+  $('n').title=label;
+  $('n').setAttribute('aria-label',label);
+  const tip=fixed?t('在 F 的边上以 p 取边，其余点对以 1−p 取边','Use p on the edges of F and 1−p on its nonedges'):
+    t('每个点对独立取边的概率','Independent edge probability');
+  document.querySelector('label[for=p]').title=tip;
+  document.querySelector('label[for=p]').setAttribute('aria-label',tip);
+  $('p').setAttribute('aria-label',tip);
+  $('prob').setAttribute('aria-label',tip);
+}
 function setParameters() {
   $('n').value=current.g.n;$('p').value=current.p;$('prob').value=current.p;
   $('ph').value=current.ph;
   markRange($('prob'));$('kind').value=current.kind;$('route').value=current.mode;
-  changeKind(); dirty();
+  samplingLabel();changeKind();dirty();
 }
 function pendingG(){return $('n').valueAsNumber!==current.g.n || $('p').valueAsNumber!==current.p;}
 function dirty() {
   const g=pendingG(),h=current.kind==='random'&&$('ph').valueAsNumber!==current.ph;
   $('drawG').classList.toggle('pending',g);
   $('drawH').classList.toggle('pending',h);
-  $('minus').disabled=$('n').valueAsNumber<=1;
-  $('plus').disabled=$('n').valueAsNumber>=64;
+  $('minus').disabled=!!current.F || $('n').valueAsNumber<=1;
+  $('plus').disabled=!!current.F || $('n').valueAsNumber>=64;
   if(g||h)stop();
   transport();
 }
@@ -148,12 +166,15 @@ function example(id) {
   const sample=Samples.preset(id);
   load({...sample,ph:sample.p,sample:id});
 }
+function drawPair(n,p,F){
+  const g=Samples.random(n,p,Math.random,F);
+  const kind=current.kind,ph=kind==='random'?readNum('ph'):p;
+  const h=kind==='manual'?current.h:Samples.generate(g,kind,ph);
+  load({g,h,p,ph,F,kind,mode:current.mode,sample:''},false,kind==='manual');
+}
 function sampleG(){
   try {
-    const n=readNum('n'),p=readNum('p'),g=Samples.random(n,p);
-    const kind=current.kind, ph=kind==='random'?readNum('ph'):p;
-    const h=kind==='manual'?current.h:Samples.generate(g,kind,ph);
-    load({g,h,p,ph,kind,mode:current.mode,sample:''},false,kind==='manual');
+    drawPair(readNum('n'),readNum('p'),current.F);
     return true;
   } catch(e){notify(message(e));return false;}
 }
@@ -363,6 +384,10 @@ function draw(motion){
   views.forEach((view,j)=>{
     const m=Playback.visual(s,j,current,canonicalIDs);
     view.draw(m,coords(j),motion);
+    if(j===0 && s.kind==='input' && current.F){
+      const adj=GL.adjacency(current.F);
+      for(const {a,b,item} of view.shapes) item.classList.add(adj[a].includes(b)?'in-f':'outside-f');
+    }
     const badge=overlay(s,j,m);
     view.note.hidden=!badge;view.note.textContent=badge;
     const stats=$('stats'+sideName(j)), g=j?current.h:current.g, count=m.work?m.edges.length:g.edges.length;
@@ -399,8 +424,15 @@ function evidence(s) {
     return;
   }
   if(s.kind==='input'&&current.sample&&current.sample!=='intro')add('sample',t('示例 · ','Example · ')+nameOf(current.sample));
-  if(s.kind==='input'&&current.mode==='paper') add('notice',t('论文阈值用于渐近分析。64 个点以内不会选出种子。','Paper cutoffs are asymptotic. No seeds can be chosen at this scale.'));
-  if(s.kind==='input'&&current.kind==='manual'&&!current.sample) add('sample',t('自定义图对 · 更改 n 和 p 后可重新抽取 G','Custom pair · n and p apply to the next sample of G'));
+  if(s.kind==='input'&&current.F){
+    const {F,p}=current;
+    const count=F.edges.length,pairs=F.n*(F.n-1)/2;
+    legend('in-f',t('G 中来自 F 的边','Edges of G in F')+' · p = '+decimal(p));
+    legend('outside-f',t('G 中其余的边','Other edges of G')+' · 1−p = '+decimal(1-p));
+    add('hint',t('期望边数','Expected edges')+' μ = '+decimal(p*count+(1-p)*(pairs-count)));
+  }
+  if(s.kind==='input'&&current.mode==='paper') add('notice',t('原型的对照阈值在此规模下不会选出种子。','The legacy cutoffs select no seeds at this scale.'));
+  if(s.kind==='input'&&current.kind==='manual'&&!current.sample&&!current.F) add('sample',t('自定义图对 · 更改 n 和 p 后可重新抽取 G','Custom pair · n and p apply to the next sample of G'));
   if(s.kind==='input'&&['seeds','refinement'].includes(current.sample)) add('hint',current.mode==='refine'?
     t('切换到自动路线，可以看这对图的种子传播。','Switch to automatic mode to see seed propagation on this pair.'):
     t('切换到颜色细化，可以对照同一图对的另一条路线。','Switch to refinement to compare the other route.'));
@@ -480,6 +512,7 @@ function render(motion=false) {
   if(at&&!final) {
     if(s.kind==='degrees')$('subline').append(t('原型预检','Prototype precheck'));
     else if(['trial','search'].includes(s.kind))$('subline').append(t('精确排序 · 原型实现','Exact ordering · prototype'));
+    else if(!s.num)$('subline').append(t('细化与分量排序 · 原型实现','Refinement and ordering · prototype'));
     else {
       const link=document.createElement('a');
       link.href='../Paper/main.pdf#page='+paperPages[s.num];link.target='_blank';link.rel='noopener';
@@ -515,6 +548,103 @@ function save(name,txt,type='text/plain') {
   const url=URL.createObjectURL(new Blob([txt],{type}));
   const a=document.createElement('a');a.download=name;a.href=url;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
 }
+function decimal(x){
+  const rounded=Number(x.toPrecision(10));
+  // Keep a probability strictly below one distinguishable from the endpoint.
+  return String(x<1 && rounded===1 ? x : rounded);
+}
+function samplingDialog(){
+  const n=$('n').valueAsNumber;
+  let order=Number.isInteger(n)&&n>=1&&n<=64?n:current.g.n;
+  const proposed=order===current.g.n?current.g:(order>=3?Samples.cycle(order):{n:order,edges:[]});
+  const initial=current.F||proposed;
+  open(t('独立取边','Edge sampling'),`
+    <div class="laws">
+      <label><input type="radio" name="law" value="uniform" ${current.F?'':'checked'}>${t('统一概率 p','One probability p')}</label>
+      <label><input type="radio" name="law" value="fixed" ${current.F?'checked':''}>${t('按固定图 F 取边','Fixed graph F')}</label>
+    </div>
+    <p id="law-description"></p>
+    <div id="template-controls">
+      <div class="template-tools">
+        <label for="template-edges">${t('F 的边表','Edges of F')}</label>
+        <button id="use-source" class="text-btn">${t('用当前 G','Use current G')}</button>
+        <button id="use-cycle" class="text-btn" ${order<3?'disabled':''}>${t('用环','Cycle')}</button>
+        <button id="use-complete" class="text-btn">${t('用完全图','Complete graph')}</button>
+      </div>
+      <div class="template-grid">
+        <textarea id="template-edges" spellcheck="false" maxlength="40000">${esc(Samples.format(initial))}</textarea>
+        <svg id="template-preview" viewBox="0 0 202 176" role="img" aria-label="${t('固定图 F','Fixed graph F')}"></svg>
+      </div>
+      <p class="muted">${t('首行写 n 或 n m，随后每行一条边，编号从 0 开始。重抽时保留 F。','Start with n or n m, then one edge per line. Labels start at 0. Resampling keeps F fixed.')}</p>
+    </div>
+    <div class="model-params">
+      <label for="model-p" class="math">p</label>
+      <input type="range" id="model-range" min="0" max="1" step="0.01" aria-label="${t('取边概率滑块','Sampling probability slider')}">
+      <input type="number" id="model-p" min="0" max="1" step="any" inputmode="decimal">
+    </div>
+    <output id="sampling-mean" for="template-edges model-p"></output>
+    <p class="error" role="alert" id="sampling-error" hidden></p>
+    <div class="form-actions">
+      <a class="text-btn" href="../Paper/main.pdf#page=2" target="_blank" rel="noopener">${t('定理 1 和 2','Theorems 1 and 2')} ${icon('external')}</a>
+      <button id="sample-apply" class="btn primary">${icon('refresh')}${t('抽取 G','Sample G')}</button>
+    </div>`,'sampling-dialog');
+  const prob=$('model-p'),slider=$('model-range'),field=$('template-edges'),preview=$('template-preview');
+  const error=$('sampling-error'),mean=$('sampling-mean');
+  prob.value=$('p').value;
+  const fixed=()=>modal.querySelector('[name=law]:checked').value==='fixed';
+  function explain(e) {
+    error.hidden=false;error.textContent=message(e);
+  }
+  function settings(){
+    const F=fixed()?Samples.parse(field.value):undefined;
+    return {F,n:F?F.n:readNum('n'),p:readNum('model-p')};
+  }
+  function update(){
+    const two=fixed();
+    $('template-controls').hidden=!two;
+    $('law-description').textContent=two?
+      t('各点对独立取边。F 中的边取入概率为 p，其余点对为 1−p。定理 2 的时间界要求 D/n ≤ p ≤ 1−D/n。','Sample pairs independently with probability p on edges of F and 1−p elsewhere. The time bound in Theorem 2 requires D/n ≤ p ≤ 1−D/n.'):
+      t('每个点对独立地以概率 p 取为边。这相当于取 F 为完全图。','Sample each pair independently with probability p. This is the special case where F is complete.');
+    slider.value=prob.value; markRange(slider);
+    error.hidden=true;mean.value='';preview.replaceChildren();
+    try {
+      const {F,n,p}=settings(),pairs=n*(n-1)/2;
+      const count=F?F.edges.length:pairs;
+      if(F){
+        order=F.n;
+        $('use-cycle').disabled=order<3;
+        const pts=Array.from({length:n},(_,v)=>{
+          const angle=2*Math.PI*v/n;
+          return n===1?[101,88]:[101+75*Math.sin(angle),88-75*Math.cos(angle)];
+        });
+        const edges=F.edges.map(([a,b])=>`M${pts[a]} L${pts[b]}`).join(' ');
+        const radius=n<=16?10:Math.min(6,180/n);
+        preview.innerHTML=`<path d="${edges}" stroke="#83a9a3" stroke-width="${n>24?.65:1.5}" fill="none"/>`+
+          pts.map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${radius}" fill="#086c61" stroke="white"/>`+
+            (n<=16?`<text x="${x}" y="${y}" dy=".35em" text-anchor="middle" font-size="11" fill="white">${i}</text>`:'')).join('');
+      }
+      const mu=p*count+(1-p)*(pairs-count);
+      const term=F?`${count} × ${decimal(p)} + ${pairs-count} × ${decimal(1-p)}`:`${pairs} × ${decimal(p)}`;
+      const sign=Math.abs(Number(decimal(mu))-mu)>Number.EPSILON*mu*2?'≈':'=';
+      mean.value=`n = ${n}   ·   ${t('期望边数','Expected edges')} μ = ${term} ${sign} ${decimal(mu)}`;
+    } catch(e) {explain(e);}
+  }
+  items('[name=law]',modal).forEach(r=>r.onchange=update);
+  $('use-source').onclick=()=>{field.value=Samples.format(current.g);update();};
+  $('use-cycle').onclick=()=>{field.value=Samples.format(Samples.cycle(order));update();};
+  $('use-complete').onclick=()=>{field.value=Samples.format(GL.complement({n:order,edges:[]}));update();};
+  field.oninput=prob.oninput=update;
+  slider.oninput=()=>{prob.value=slider.value;update();};
+  $('sample-apply').onclick=()=>{
+    try {
+      const {F,n,p}=settings();
+      drawPair(n,p,F);
+      modal.close();
+    } catch(e){explain(e);error.scrollIntoView({block:'center'});}
+  };
+  prob.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('sample-apply').click();}};
+  update();
+}
 function editor(j) {
   const which=sideName(j),g=j?current.h:current.g;
   open(t('编辑图 ','Edit graph ')+which,
@@ -533,7 +663,7 @@ function editor(j) {
   $('apply-edges').onclick=()=>{
     const v=value();if(!v)return;
     modal.close();
-    load({...current,[j?'h':'g']:v,kind:'manual',sample:''},j===1,j===0);
+    load({...current,[j?'h':'g']:v,F:j?current.F:undefined,kind:'manual',sample:''},j===1,j===0);
   };
 }
 function evidenceDialog(){
@@ -581,6 +711,7 @@ function evidenceDialog(){
   });
   $('save-json').onclick=()=>{
     save('graph-linear.json',JSON.stringify({G:current.g,H:current.h,mode:current.mode,
+      sampling:current.F?{F:current.F,p:current.p}:undefined,
       isomorphic:r.isomorphic,mapping:r.mapping,canonical:can,canonicalH:other,
       rejectedBy:r.rejection,routeG:r.left.route,routeH:r.right.route||null},null,2),'application/json');
   };
@@ -600,6 +731,7 @@ function highlightPair(k,u,v) {
 function examples(){
   const notes={
     intro:t('14 个顶点，观察规范编号怎样给出双射。','Track the bijection on a 14-vertex graph.'),
+    template:t('固定一个十点环 F。环边的取边概率为 0.85，其余点对为 0.15。','Use a 10-cycle F. Its edges have probability 0.85 and other pairs 0.15.'),
     switched:t('两条边交换端点，路径的度数序列不变。','Exchange endpoints on a six-vertex path.'),
     seeds:t('为 Heawood 图添三片叶，追踪三颗种子的消息。','Trace three seeds in a Heawood graph with three extra leaves.'),
     refinement:t('同一张 17 点图，观察选色和三批单点传播。','On the same 17 vertices, select classes and name three batches.'),
@@ -618,19 +750,29 @@ function examples(){
 }
 function help(){
   const rows=[
-    [1,7,t('比较与最终核验','Comparison and verification'),t('先对 G 做规范标号，再按记录检查 H。演示同步回放可比的阶段。若使用补图，最终仍比较两张原图的规范边表。通过后逐边核验双射。','First canonize G, then check H against the record. We replay matching stages together. Even after using complements, the final comparison uses the original graphs. Each mapped edge is verified.')],
-    [2,12,t('2 核与压缩路径','2-core and paths'),t('反复移走孤立点和叶子，得到 2 核。把内部顶点度数为 2 的路径压成一条边，保留平行路径、环和挂树。','Peel vertices of degree below two. Compress degree-two paths in the core, retaining parallel paths, cycles and attached trees.')],
-    [3,13,t('种子消息','Seed messages'),t('给带叶标记的局部树中类型唯一的候选点命名。消息不能立刻沿原边折返，每点保留从不同入射弧到达的至多两条消息，允许来源相同。','Name candidates with unique marked tree types. Messages do not immediately reverse. Keep up to two arrivals on distinct arcs, possibly from the same seed.')],
-    [4,20,t('选取完整色类','Selected color classes'),t('先按度数、再按邻居度数的多重集细化。之后只从部分完整色类收集颜色。两张图的局部色号各自计算，画布按实际签名共同配色。','Refine by degree and neighbor-degree multisets. Then refine using selected whole classes. Solver ranks are local. The display uses a shared signature dictionary.')],
-    [5,24,t('单点色与剩余分量','Singletons and components'),t('独占颜色的点可以依次固定。把这些点的名字沿边传给活动点，最后分别处理尚未分开的分量。','Name singleton vertices and propagate their names to the remaining vertices. Finish by ordering unresolved components separately.')]
+    [1,t('比较与最终核验','Comparison and verification'),t('先给 G 做规范标号，再按记录检查 H。演示并排回放可比的步骤。即使中途取过补图，最终也比较原图的规范边表。','First label G and check H against the record. The demo replays comparable stages together. The final comparison always uses the original graphs.')],
+    [2,t('2 核与压缩路径','The 2-core and paths'),t('反复移去度数小于 2 的点，再压缩核中内部顶点度数为 2 的路径，保留平行路径、环和挂树。','Peel vertices of degree below two. Compress degree-two paths in the core, keeping parallel paths, cycles and attached trees.')],
+    [3,t('种子消息','Seed messages'),t('用带叶标记的局部树识别种子。消息不沿原边立即折返，每点保留从不同入射弧到达的至多两条消息，来源可以相同。','Use distinct local trees with leaf marks to identify seeds. Messages never immediately reverse. Keep up to two arrivals on distinct arcs, possibly from the same seed.')],
+    [4,t('分批发送颜色','Disjoint batches'),t('每批取完整色类。发送过的点退出，尚未使用的邻居按收到的记录分组。','Send colors from whole classes in disjoint batches. Remove each batch and group unused neighbors by their messages.')],
+    [5,t('按度数的奇偶性分组','Degree parity'),t('先按度数的奇偶性划分两侧，再分别在各侧内部划分。用算法 4 在两侧为顶点命名。','Split by degree parity, repeat within each side and use Algorithm 4 to name vertices on both sides.')],
+    [6,t('稠密块变换','Changing dense blocks'),t('利用色类内的邻居计数作块变换，在两次细化快照中控制度数和分量。','Use neighbor counts in color classes to change dense blocks. Two stages of refinement control how components join.')],
+    [7,t('分阶段排序','Ordering components'),t('逐步提高规模上限。为足够小的分量精确排序，保留其余顶点进入下一阶段。','Raise the size limit in phases. Order small components exactly and keep the other vertices for the next phase.')]
   ];
+  const links=list=>`<div class="guide-section">${list.map(([i,title,body])=>`<section><a href="../Paper/main.pdf#page=${paperPages[i]}" target="_blank" rel="noopener">${t('算法 ','Algorithm ')}${i}  ${icon('external')}</a><b>${title}</b><p>${body}</p></section>`).join('')}</div>`;
   open(t('怎样阅读演示','Reading this demonstration'),`
-    <p>${t('位置和编号可以改变。同构要求一一对应，并且每一对点的相邻关系都保持不变。颜色的含义见每一步的图例，同色本身不足以证明两点对应。','Positions and labels may change. An isomorphism preserves the adjacency of every pair. Equal colors alone do not prove a match.')}</p>
-    <div class="guide-section">${rows.map(([i,page,title,body])=>`<section><a href="../Paper/main.pdf#page=${page}" target="_blank" rel="noopener">${t('算法 ','Algorithm ')}${i}  ${icon('external')}</a><b>${title}</b><p>${body}</p></section>`).join('')}</div>
+    <p>${t('同构要求一个保持所有点对相邻关系的双射。位置和编号可以改变，同色本身不足以证明对应关系。','An isomorphism is a bijection preserving adjacency for every pair. Positions and numbers can change. Equal colors alone do not prove a match.')}</p>
+    <h3>${t('怎样抽取 G','Sampling G')}</h3>
+    <p>${t('点 G 旁的取边菜单。默认让每个点对以概率 p 取为边。固定图 F 时，F 中的边以概率 p 取入 G，其他点对以概率 1−p 取入 G。p 为 1 时得到 F，为 0 时得到补图。','Use the menu beside G. By default every pair has probability p. With F fixed, use p on its edges and 1−p elsewhere. At p = 1 you get F and at p = 0 its complement.')}</p>
+    <p>${t('所有点对独立抽样。求解器看不到 F、概率或重标号置换。演示允许尝试全部概率，定理 2 的时间界要求各取边概率都在 [D/n, 1−D/n] 内。','All pairs are sampled independently. The solver never sees F, the probabilities or the relabeling. You can try all probabilities here. Theorem 2 requires every probability to lie in [D/n, 1−D/n].')}</p>
+    <a class="text-btn" href="../Paper/main.pdf#page=2" target="_blank" rel="noopener">${t('查看定理 1 和 2','Read Theorems 1 and 2')} ${icon('external')}</a>
+    <h3>${t('比较与稀疏图步骤','Comparison and sparse graphs')}</h3>
+    ${links(rows.slice(0,3))}
+    <h3>${t('论文中的后续步骤','Further steps in the paper')}</h3>
+    <p>${t('下面四个链接指向论文伪代码。网页和 Julia 原型另用选色、单点传播和分量搜索，回放中会标明原型步骤。','These four links lead to the paper’s pseudocode. The browser and Julia prototypes use their own class selection, singleton propagation and component search. The replay identifies these prototype steps.')}</p>
+    ${links(rows.slice(3))}
     <h3>${t('路线与实现范围','Routes and scope')}</h3>
-    <p>${t('默认沿用 Julia 原型，先预检度数分布。工作图至多有 6n 条边时先试核分解，超出预算再走颜色细化。边更多时直接细化。也可手动选路线，同一图在不同路线下的规范编号可能不同。论文阈值用于对照，在这里的图规模下不会产生种子。','Automatic mode follows the Julia prototype. It checks degrees first, tries the kernel for up to 6n working edges, and uses refinement for larger graphs or after a failed budget check. Modes can give different canonical labels. Paper cutoffs produce no seeds at this scale.')}</p>
-    <p>${t('网页限制为 1–64 个顶点。参数 p 只用于抽样。演示使用比较排序和可能耗时指数级的个体化与细化搜索。超出预算只会停止，不会判作不同构。论文的期望线性时间保证针对论文算法。','This viewer accepts 1–64 vertices. Only sampling uses p. The demo uses comparison sorting and an exact individualization/refinement search that can take exponential time. Hitting a limit returns no verdict. The expected linear bound applies to the paper algorithm.')}</p>
-    <a class="text-btn" href="../Paper/main.pdf#page=2" target="_blank" rel="noopener">${t('查看主定理','Read Theorem 1')} ${icon('external')}</a>`,'help-dialog');
+    <p>${t('默认先预检度数分布。工作图至多有 6n 条边时先试核分解，超出预算再走颜色细化。边更多时直接细化。同一图在不同路线下的规范编号可能不同。原型阈值选项保留早期版本的参数。','Automatic mode checks degrees first, tries the kernel for at most 6n working edges, and uses refinement for larger graphs or after a failed budget check. Modes can give different canonical labels. Legacy cutoffs retain the earlier prototype parameters.')}</p>
+    <p>${t('网页支持 1–64 个顶点。比较排序和最坏可能耗时指数级的精确搜索不享有论文的期望时间保证。搜索超限时显示“尚未判定”。','The viewer accepts 1–64 vertices. It uses comparison sorting and exact search that can take exponential time. The expected time bounds apply to the paper algorithm. A search limit gives no verdict.')}</p>`,'help-dialog');
 }
 
 function expand(j) {
@@ -659,6 +801,7 @@ modal.addEventListener('click',e=>{
   }
 });
 $('examples').onclick=examples;
+$('sampling').onclick=samplingDialog;
 $('help').onclick=help;
 $('result').onclick=evidenceDialog;
 $('steps').onclick=()=>{

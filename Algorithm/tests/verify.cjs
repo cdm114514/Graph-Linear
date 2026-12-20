@@ -44,7 +44,26 @@ for(let n=1;n<=maxN;n++) {
   }
 }
 console.log(small+" small-graph runs checked against all permutations.");
-for(const id of ["intro","switched","seeds","refinement","regular","dense","trees","pentagon"]) {
+// One independent draw per unordered pair. Check the two probabilities
+// against explicit outcomes as well as their endpoint identities.
+for(const n of [1,2,3,6,10,64]){
+  const F=S.random(n,.35,S.seeded(n)),complete=GL.complement({n,edges:[]});
+  const sample=(p,f)=>S.random(n,p,S.seeded(20),f);
+  assert.deepEqual(sample(1,F),F);
+  assert.deepEqual(sample(0,F),GL.complement(F));
+  assert.deepEqual(sample(.5,F),sample(.5));
+  for(const p of [0,.25,.5,.75,1]){
+    assert.deepEqual(sample(p,complete),sample(p));
+    assert.deepEqual(sample(p,F),sample(1-p,GL.complement(F)));
+  }
+}
+const path=S.parse("4\n0 1\n1 2\n2 3");
+const draws=[.1,.5,.8,.3,.2,.9];
+assert.deepEqual(S.random(4,.25,()=>draws.shift(),path).edges,[[0,1],[0,2],[1,3]]);
+assert.equal(draws.length,0);
+assert.throws(()=>S.random(5,.5,draw,path),/^Error: n$/);
+assert.throws(()=>S.random(4,1.1,draw,path),/^Error: p$/);
+for(const id of ["intro","template","switched","seeds","refinement","regular","dense","trees","pentagon"]) {
   const {g,h,mode}=S.preset(id), r=GL.solve(g,h,mode);
   verify(g,h,r);checked++;
   if(id==="seeds") assert.equal(r.left.frames.find(f=>f.kind==="seeds").data.seeds.length,3);

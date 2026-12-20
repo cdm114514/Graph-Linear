@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
-  <meta name="description" content="随机生成两张图，逐步观察图同构判定、规范标号和顶点映射。">
+  <meta name="description" content="用统一概率或按固定图 F 独立取边，逐步查看图同构判定、规范标号和顶点映射。">
   <title>图同构演示 · Graph Linear</title>
   <link rel="icon" href="mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
@@ -26,7 +26,7 @@
     <nav aria-label="菜单" data-label="菜单|Menu">
       <button id="examples" class="nav-item" aria-haspopup="dialog"><i data-icon="grid"></i><span data-en="Examples">示例图对</span></button>
       <button id="help" class="nav-item" aria-haspopup="dialog" data-tip="算法说明|Algorithm guide"><i data-icon="book"></i><span data-en="Guide">算法说明</span></button>
-      <a class="nav-item paper" href="../Paper/main.pdf#page=7" target="_blank" rel="noopener"><span data-en="Paper">论文</span><i data-icon="external"></i></a>
+      <a class="nav-item paper" href="../Paper/main.pdf#page=8" target="_blank" rel="noopener"><span data-en="Paper">论文</span><i data-icon="external"></i></a>
       <button id="lang" lang="en" data-tip="Switch to English|切换到中文">EN</button>
     </nav>
   </div>
@@ -35,7 +35,7 @@
   <div id="stage">
     <section class="board" id="panelG" aria-labelledby="headG">
       <header class="board-head">
-        <h2 id="headG"><em>G</em><span data-en="Source">源图</span></h2>
+        <h2 id="headG"><em>G</em><button id="sampling" aria-haspopup="dialog" data-tip="设置 G 的取边模型|Choose how to sample G"><span>取边模型</span><i data-icon="down"></i></button></h2>
         <span class="counts" id="statsG"></span>
         <span class="overlay" hidden></span>
         <div class="board-actions">
@@ -84,7 +84,7 @@
             <option value="random" data-en="Independent sample">独立随机图</option>
             <option value="count" data-en="Same edge count">同边数重抽</option>
             <option value="switch" data-en="Degree-preserving switch">保度换边</option>
-            <option value="flip" data-en="Flip one edge">翻转一条边</option>
+            <option value="flip" data-en="Add or remove an edge">增删一条边</option>
             <option value="complement" data-en="Complement of G">G 的补图</option>
             <option value="manual" data-en="Custom edge list">自定义边表</option>
           </select>
@@ -127,7 +127,7 @@
           <option value="auto" data-en="Automatic">自动路线</option>
           <option value="kernel" data-en="Kernel">核分解</option>
           <option value="refine" data-en="Refinement">颜色细化</option>
-          <option value="paper" data-en="Paper cutoffs">论文阈值</option>
+          <option value="paper" data-en="Legacy cutoffs">原型阈值</option>
         </select>
         <i data-icon="down"></i>
       </div>

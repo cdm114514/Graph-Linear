@@ -1,27 +1,40 @@
 \begingroup
 \small
-\setlength{\tabcolsep}{3.8pt}
-\renewcommand{\arraystretch}{1.26}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcl@{}}
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.20}
+\begin{tabularx}{\linewidth}{@{}l>{\centering\arraybackslash}p{.277\linewidth}X@{}}
 \toprule
 \textbf{Source} & \textbf{Edge probability} & \textbf{Time and guarantee}\\
 \midrule
 Babai and Ku\v{c}era \citep{BK79}
-  & \multirow{2}{*}{$p=1/2$} & $O(n^2)$ in expectation\\
+ & \multirow{2}{*}{$p=1/2$} & $O(n^2)$ in expectation\\
 Babai, Erd\H{o}s and Selkow \citep{BES80}
-  & & $O(n^2)$ with high probability\\
+ & & $O(n^2)$ whp\\
 \midrule
-Verbitsky and Zhukovskii \citep[Theorem~1]{VZ25}
-  & $p=O(1/n)$ & $O(n\log n)$ with high probability\\
+Czajka and Pandurangan \citep{CP08}
+ & \multirow{2}{*}{$\displaystyle\frac{np\ln\ln n}{\ln^4 n}\to\infty$}
+ & $O(n+m)$ with failure\\
+ & & $O(n^{-a})$ for each fixed $a>0$\\
+\addlinespace[2pt]
+Two rounds$^*$ \citep{JKRS26,CP08}
+ & $\displaystyle np\Ge C\frac{\ln^2 n}{(\ln\ln n)^3}$ & $O(n+m)$ whp\\
+\addlinespace[3pt]
+Three rounds$^*$ \citep{GRS25,CP08}
+ & $np\Ge(1+\varepsilon)\ln n$ & $O(n+m)$ whp\\
 \midrule
-Verbitsky and Zhukovskii \citep[Corollary~2]{VZ25}
-  & \multirow{2}{*}{All $p\in[0,1]$} & \multirow{2}{*}{Polynomial with high probability}\\
-Anastos, Kwan and Moore \citep[Theorem~1.4]{AKM25}
-  & & \\
+Verbitsky and Zhukovskii \citep{VZ25}
+ & $p=O(1/n)$ & $O(n\log n)$ whp\\
+\midrule
+Verbitsky and Zhukovskii \citep{VZ25}
+ & \multirow{3}{*}{All $p\in[0,1]$} & \multirow{2}{*}{Polynomial whp}\\
+Anastos, Kwan and Moore \citep{AKM25}
+ & & \\
+Stable coloring$^*$ \citep{BBG17,AKM25}
+ & & $O((n+m)\log n)$ whp\\
 \midrule
 \multirow{2}{*}{\textbf{Theorem~\ref{thm:main}}}
-  & \multirow{2}{*}{All $p\in[0,1]$} & $O(n+pn^2)$ in expectation\\
-  & & and with probability $\Ge 1-e^{-(\log n)^4}$\\
+ & \multirow{2}{*}{All $p\in[0,1]$} & $O(n+pn^2)$ in expectation\\
+ & & and with probability $\Ge 1-e^{-(\log n)^4}$\\
 \bottomrule
-\end{tabular*}
+\end{tabularx}
 \endgroup

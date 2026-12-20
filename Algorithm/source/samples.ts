@@ -20,11 +20,21 @@ function createSamples() {
     }
     return a;
   }
-  function random(n:number,p:number,draw:Draw=Math.random) {
+  // With no F every pair has probability p, as for F = K_n.
+  function random(n:number,p:number,draw:Draw=Math.random, F?:Graph) {
     if(!(p>=0 && p<=1)) throw Error("p");
+    if(F && F.n!==n) throw Error("n");
+    const adjacent=F && GL.adjacency(GL.normalize(F)).map(row=>new Set(row));
     const edges:Edge[]=[];
-    for(let u=0;u<n;u++) for(let v=u+1;v<n;v++) if(draw()<p) edges.push([u,v]);
+    for(let u=0;u<n;u++) for(let v=u+1;v<n;v++) {
+      const probability=!adjacent || adjacent[u].has(v) ? p : 1-p;
+      if(draw()<probability) edges.push([u,v]);
+    }
     return GL.normalize({n,edges});
+  }
+  function cycle(n:number):Graph {
+    if(n<3) throw Error("cycle");
+    return GL.normalize({n,edges:array(n).map(v=>[v,(v+1)%n])});
   }
   function swap(g:Graph,draw:Draw) {
     const {n,edges}=g;
@@ -70,11 +80,14 @@ function createSamples() {
       default:throw Error("manual");
     }
   }
-  function preset(id:string):{g:Graph;h:Graph;p:number;kind:Kind;mode:Route} {
-    let g:Graph,h:Graph|undefined,mode:Route="auto",kind:Kind="shuffle",p=.21;
+  function preset(id:string):{g:Graph;h:Graph;p:number;kind:Kind;mode:Route; F?:Graph} {
+    let g:Graph,h:Graph|undefined,F:Graph|undefined,mode:Route="auto",kind:Kind="shuffle",p=.21;
     switch(id) {
       case "intro":
         g=random(14,p,seeded(287));break;
+      case "template":
+        F=cycle(10); p=.85;
+        g=random(F.n,p,seeded(27),F);break;
       case "seeds":case "refinement": {
         const edges:Edge[]=[[0,14],[1,15],[7,16]];
         for (let i=0;i<7;i++) for(const j of [0,1,3]) edges.push([i,7+(i+j)%7]);
@@ -97,14 +110,14 @@ function createSamples() {
       case "dense":
         p=.8;g=random(11,p,seeded(56));break;
       case "pentagon":
-        g=GL.normalize({n:5,edges:array(5).map(v=>[v,(v+1)%5])});
+        g=cycle(5);
         h=GL.complement(g); kind="complement";p=.5;break;
       case "trees":
         g=GL.normalize({n:14,edges:[[0,1],[1,2],[2,3],[3,4],[4,0],[1,5],[5,6],[3,7],
           [8,9],[9,10],[9,11],[11,12]]});p=.13;break;
       default:throw Error("preset");
     }
-    return {g,h:h??generate(g,"shuffle",p,seeded(134)),p,kind,mode};
+    return {g,h:h??generate(g,"shuffle",p,seeded(134)),p,kind,mode,F};
   }
   const format=(g:Graph)=>[g.n+" "+g.edges.length,...g.edges.map(e=>e.join(" "))].join("\n");
   function parse(text:string):Graph {
@@ -123,7 +136,7 @@ function createSamples() {
     if(m!==undefined && m!==edges.length) throw Error("count");
     return GL.normalize({n,edges});
   }
-  return {seeded,random,generate,preset,format,parse};
+  return {seeded,random,generate,preset,format,parse,cycle};
 }
 
 const Samples=createSamples();

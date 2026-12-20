@@ -31,10 +31,10 @@ regard the vertex itself and all the trees attached there as one tree
 rooted at that vertex.
 
 Recall that a branch vertex has degree at least three in $G[C]$.
-Set aside components of $G[C]$ that are cycles. In the remaining
-components replace each maximal path with internal vertices of core
-degree two by an edge between its branch endpoints. The endpoints may
-coincide. Direct edges between branch vertices remain. The resulting
+Set aside the cycle components of $G[C]$. Elsewhere replace each
+maximal path with internal vertices of core degree two by an edge
+between its branch endpoints, which may coincide. Direct edges
+between branch vertices remain. The resulting
 \emph{kernel} $J$ is a multigraph of minimum degree at least three
 if nonempty. Write $\Delta$ for its maximum degree, taking zero for
 the empty kernel and counting a loop twice.
@@ -93,17 +93,17 @@ positive. A candidate has at least $\ell^5$ such neighbors. The bit suffices
 for the comparison of local trees.
 
 A ball in $J$ is the rooted multigraph induced by the vertices within
-the stated distance of its center. In particular a tree ball has no
-loop or pair of parallel edges. The first test in
-Algorithm~\ref{alg:kernel} limits the total work for looking at balls.
+the stated distance of its center. A tree ball has no loop or
+parallel edges. The first test in
+Algorithm~\ref{alg:kernel} limits the total cost of examining balls.
 Among candidates with a tree ball of radius $3r$ we compare the rooted
-trees of radius $r$ with their vertex marks. A candidate of a type
-occurring just once in this comparison is a \emph{seed}. Order the
+trees of radius $r$ with their vertex marks. A candidate is a
+\emph{seed} if its type occurs only once in this comparison. Order the
 seeds by type and give them consecutive names.
-The seeds supply invariant colors for the other branch vertices by
-Algorithm~\ref{alg:messages} below. A singleton color is one occurring
-just once in the kernel. Our second test limits the number of branch
-vertices whose color is not a singleton.
+Algorithm~\ref{alg:messages} uses the seeds to give the other branch
+vertices invariant colors. A singleton color occurs just once in
+the kernel. The second test limits the number of branch
+vertices with nonsingleton colors.
 
 % PP Pseudo-Proofs/kernel.md#kernel::def::trial
 \input{algorithms/02-kernel}
@@ -188,9 +188,9 @@ a prefix determines which continuations are allowed. The order of
 tied arrivals can change the saved arc but cannot change any outgoing
 minimum or the list of pairs.
 
-Only a first arrival scans an entire adjacency list. The second takes
-constant time, and the queue has one insertion at most per arc.
-Rank the resulting lists by Lemma~\ref{lem:lists}, using $R=O(n)$
+Only the first arrival scans the adjacency list. The second takes
+constant time. Each arc enters the queue at most once.
+Rank the lists by Lemma~\ref{lem:lists}, using $R=O(n)$
 and at most $n$ seed names.
 \end{proof}
 

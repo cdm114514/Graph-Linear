@@ -20,7 +20,7 @@ compact subinterval of $(0,\infty)$.
 
 % PP Pseudo-Proofs/optimality.md#optimality::thm::optimal
 \begin{proposition}\label{prop:lower}
-Let $G\sim G(n,p)$ with $p=\Theta(1/n)$. With probability $1-O(1/n)$,
+Let $G\sim\mathcal G(n,p)$ with $p=\Theta(1/n)$. With probability $1-O(1/n)$,
 every exact isomorphism test on two separately stored copies of $G$
 must probe $\Omega(n)$ entries of the second copy.
 \end{proposition}
@@ -28,26 +28,26 @@ must probe $\Omega(n)$ entries of the second copy.
 % PP Pseudo-Proofs/optimality.md#optimality::lem::paths
 \begin{lemma}\label{lem:paths}
 For $p=\Theta(1/n)$ there is a constant $\eta>0$ such that with
-probability $1-O(1/n)$ at least $\eta n$ components of $G(n,p)$
+probability $1-O(1/n)$ at least $\eta n$ components of $G\sim\mathcal G(n,p)$
 are paths on six vertices.
 \end{lemma}
 
 \begin{proof}
-For a six-element set $F$ let $X_F$ indicate that $F$ is the vertex
-set of such a component, and put $X=\sum_F X_F$. There are $6!/2$
-undirected paths on $F$. Each requires five edges, forbids ten more
-within $F$ and forbids every edge from $F$ to its complement. Thus
+For a six-element set $S$ let $X_S$ indicate that $S$ is the vertex
+set of such a component, and put $X=\sum_S X_S$. There are $6!/2$
+undirected paths on $S$. Each requires five edges, forbids ten more
+within $S$ and forbids every edge from $S$ to its complement. Thus
 \begin{equation*}
  \mathbb E\bigl[X\bigr]
   =\binom n6\frac{6!}{2}p^5(1-p)^{10+6(n-6)}
   =\Bigl(\frac{(np)^5}{2}e^{-6np}+o(1)\Bigr)n.
 \end{equation*}
 The coefficient is bounded away from zero. Two distinct overlapping
-sets cannot both be components. For disjoint $F,F'$ the only common
+sets cannot both be components. For disjoint $S,S'$ the only common
 conditions exclude the $36$ edges between the sets. Hence
 \begin{equation*}
- \mathbb E\bigl[X_F X_{F'}\bigr]
-   =(1-p)^{-36}\mathbb E\bigl[X_F\bigr]\,\mathbb E\bigl[X_{F'}\bigr].
+ \mathbb E\bigl[X_S X_{S'}\bigr]
+   =(1-p)^{-36}\mathbb E\bigl[X_S\bigr]\,\mathbb E\bigl[X_{S'}\bigr].
 \end{equation*}
 It follows that
 \begin{equation*}
@@ -62,12 +62,11 @@ and apply Chebyshev's inequality.
 % PP Pseudo-Proofs/optimality.md#optimality::lem::switch
 \begin{proof}[Proof of Proposition~\ref{prop:lower}]
 Suppose the second copy has $t$ such components. With fewer than $t$
-probes of that copy the test misses every entry of at least one of
-these paths. Write its vertices in order as $a,b,c,d,e,f$. Replace
+probes there, the test misses at least one entire path.
+Write its vertices in order as $a,b,c,d,e,f$. Replace
 $ab,de$ by $ae,bd$ as in Figure~\ref{fig:switch}. The new components
 are a path on $a,e,f$ and a triangle on $b,c,d$.
-Every vertex keeps its degree, but the total number of components
-increases by one.
+Every degree stays the same and the component count increases by one.
 
 In the edge array put the new edges in the two unread slots. In the
 neighbor representation rewrite the lists on the six vertices, sorting
@@ -101,18 +100,17 @@ Lemma~\ref{lem:paths} proves the assertion.
 % PP Pseudo-Proofs/optimality.md#optimality::cor::ingest
 \subsection{The input representation}
 
-If both lists must be read to the end, one can charge the unread suffix
-after rejection to the size of $H$. This adds at most $O(n+|E(H)|)$
-operations, and reading $|E(H)|$ edges is compulsory in this convention.
-For $G\sim G(n,p)$ with $p=O(1/n)$, the expected time remains $O(n)$
-when the maximum is restricted to targets with at most $Cn$ edges for
-a fixed $C$. An unrestricted target alone can take $\Theta(n^2)$ time
-to read.
+If both lists must be read in full, charge the unread suffix after
+rejection to the size of $H$. This adds at most $O(n+|E(H)|)$
+operations. In total one must read all $|E(H)|$ edges.
+For $G\sim\mathcal G(n,p)$ with $p=O(1/n)$, the expected time remains $O(n)$
+when maximizing over targets with at most $Cn$ edges for fixed $C$.
+Reading an unrestricted target alone can take $\Theta(n^2)$ time.
 
 Now suppose the inputs are symmetric adjacency matrices with one entry
 per address and no supplied edge counts, degrees or other summaries.
 On two identical matrices the test must probe at least one of the two
 positions for each unordered pair of distinct vertices in the second
-matrix. Otherwise toggling both positions changes the edge count and
+matrix. Otherwise changing the two symmetric entries changes the edge count and
 preserves all answers to probes. The resulting quadratic lower bound
 holds even when the first graph is empty.

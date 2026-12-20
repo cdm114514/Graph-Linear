@@ -1,90 +1,86 @@
-# Graph isomorphism in linear expected time at every edge probability
+# Graph isomorphism in linear expected time
 
-Let $G,H$ be simple undirected graphs on $[n]=\{0,\ldots,n-1\}$. Given only these graphs, a [single deterministic algorithm](linear.md#linear::cor::joint) always outputs a canonical copy of $G$ and its labeling, decides whether $G$ and $H$ are isomorphic, and returns an isomorphism $\sigma$ when one exists.
+A single deterministic [algorithm](linear.md#linear::def::algorithm) reads raw lists, writes a full canonical numbering and sorted canonical edge list for $G$, and compares $G$ with any $H$ of the same order. It returns an isomorphism on agreement. Costs include preparation. The bound takes the supremum over $H$ inside the expectation, with worst input orders for both graphs.
 
-Let $T(G,H)$ count [word operations](model.md#model::def::cost) in the worst case over numberings and list orders of both inputs. The supremum ranges over all $H$ on $[n]$. For an absolute constant $C$, all $n\ge1$ and all $p\in[0,1]$,
+## Two main results
+
+Write $\mathcal G(n,p)$ for the independent homogeneous edge law. Under $\mathcal G_F(p)$ include every pair independently with probability $p$ on the edges of the fixed graph $F$ and $1-p$ elsewhere. In particular $\mathcal G(n,p)=\mathcal G_{K_n}(p)$. The algorithm sees only $G,H$. The two theorems give the following budgets for $T(G)=\sup_H T(G,H)$.
+
+| Law of $G$ | Range | Budget up to an absolute factor |
+|---|---|---|
+| [Binomial random graph](linear.md#linear::thm::uniform) | All $p\in[0,1]$ | $n+pn^2$ |
+| [Two probabilities on a fixed graph](linear.md#linear::thm::template) | $D/n\le p\le1-D/n$ | $n+\mu$ |
+
+Here $\mu=p|E(F)|+(1-p)|E(\overline F)|$ for $\mathcal G_F(p)$ and $D$ is a sufficiently large absolute constant. The second result holds more generally for independent edge probabilities in the same interval. Using $\mu=\mathbb E\bigl[|E(G)|\bigr]$ for the relevant law, both results give
 
 $$
- \begin{aligned}
-   \mathbb E_{G\sim G(n,p)}\biggl[\sup_H T(G,H)\biggr]
-       &\le C(n+pn^2),\\
-   \Pr\nolimits_{G\sim G(n,p)}\biggl[\sup_H T(G,H)>C(n+pn^2)\biggr]
-       &\le \exp\bigl(-(\log n)^4\bigr).
- \end{aligned}
+ \mathbb E\biggl[\sup_H T(G,H)\biggr]\le K(n+\mu),\qquad
+ \Pr\biggl[\sup_H T(G,H)>K(n+\mu)\biggr]\le e^{-(\log n)^4}.
 $$
 
-The algorithm does not use $p$. The time includes forming the working representation from raw lists. The expected time is optimal for the explicit output. Even when the running time exceeds the stated bound, the answer is correct.
+The probability bounds concern running time. The algorithm is correct on every input. The [observed-size bound](linear.md#linear::prop::excess) also controls all fixed positive moments of excess time, and [snapshots](linear.md#linear::cor::snapshots) treats sampling a prescribed number of pairs. The explicit outputs give [matching lower bounds](optimality.md#optimality::thm::optimal). When $p\sim c/n$ with fixed $c>0$ in the first law, even the decision bit against an arbitrary target costs order $n$ in expectation.
 
-At $p\sim c/n$ for each fixed $c>0$, the [upper bound](linear.md#linear::cor::sparse) and [decision lower bound](optimality.md#optimality::thm::optimal) match at $\Theta_c(n)$ even if only a decision bit is required. For [two independent samples](optimality.md#optimality::thm::independent), knowing the edge counts can change the optimal decision time. The [full theorem](linear.md#linear::thm::uniform) controls every fixed positive moment of the time in excess of a linear budget. A [short separate proof](refinement.md#refinement::prop::two_rounds) explains fixed probabilities such as $1/3$ and $1/2$.
+The [two-round shortcut](refinement.md#refinement::prop::two_rounds) gives distinct colors with high probability once every $p_e$ and $1-p_e$ is at least $C\ln^2 n/(n(\ln\ln n)^3)$, for an absolute $C$. The proof for $\mathcal G_F(p)$ uses large absolute constants. In particular it gives no threshold of $100/n$ for linear time. The numerical experiment in the paper covers only the homogeneous law. The proof uses a quasipolynomial canonization theorem for relations and a linear algorithm for circular strings. It does not assume a fixed-parameter algorithm for graph isomorphism.
 
-The paper counts word operations. An encoding that writes each label in unary would already take quadratic bit cost for one permutation. No automorphism generators are required. The proof uses a published quasipolynomial algorithm for relations and a linear circular-string algorithm. It uses no fixed-parameter tractability assumption.
+## Dependency graph
 
-The probability estimates are asymptotic. For instance one estimate uses $\ell\ge D^2$ with $D=10^{15}$ and $\ell$ of order $\log\log n$. The [prototype](../.work/ALGORITHM.md) uses finite cutoffs and a different, exponential exact search. Its measurements do not establish the theorem.
-
-## Dependency Graph
-
-Arrows go from prerequisites to users. Dashed arrows denote external inputs.
+Arrows run from prerequisites to users. Dashed arrows indicate references to published methods.
 
 ```mermaid
 flowchart TD
-    ref["references.md"]
+    lit["references.md"]
     md["model.md"]
     rec["records.md"]
     ker["kernel.md"]
     pair["pairing.md"]
     seed["seeds.md"]
-    col["refinement.md"]
     prop["propagation.md"]
+    anc["anchors.md"]
+    col["refinement.md"]
+    row["disparity.md"]
+    iso["isolation.md"]
     cmp["components.md"]
     lin["linear.md"]
     opt["optimality.md"]
-    ref -.-> md
-    ref -.-> rec
+    lit -.-> md
+    lit -.-> rec
+    lit -.-> col
     md --> rec
-    md --> ker
-    rec --> ker
-    md --> pair
-    ker --> pair
-    md --> seed
-    ker --> seed
-    pair --> seed
-    md --> col
-    rec --> col
-    md --> prop
-    rec --> prop
-    ker --> prop
-    col --> prop
-    md --> cmp
-    col --> cmp
-    prop --> cmp
-    md --> lin
-    ker --> lin
-    seed --> lin
-    prop --> lin
-    cmp --> lin
-    md --> opt
-    lin --> opt
+    md & rec --> ker
+    md & ker --> pair
+    md & ker & pair --> seed
+    md & rec --> prop
+    md & rec & prop --> anc
+    md & rec --> col
+    md & anc & col --> row
+    md & anc & col & row --> iso
+    md & rec & anc & col & row & iso --> cmp
+    md & ker & seed & anc & col & cmp --> lin
+    md & lin --> opt
 ```
 
-## File Overview
+## File overview
 
-| Module | Role and key tags |
-| --- | --- |
-| [references.md](references.md) | Published inputs and context, `ref::Wiebking_2020`, `ref::Shiloach_1981`. |
-| [model.md](model.md) | Cost including raw access, `def::input`, `def::cost`, `lem::relations`, `def::scales`. |
-| [records.md](records.md) | Integer lists, trees, cycles and component orders, `lem::lists`, `prop::residual`. |
-| [kernel.md](kernel.md) | Compression and restoration, `def::seeds`, `lem::queue`, `prop::completion`. |
-| [pairing.md](pairing.md) | Local structure after suppression, `lem::simple`, `prop::balls`. |
-| [seeds.md](seeds.md) | Fresh exposure of leaves and the sparse estimate, `lem::occupancy`, `lem::reach`, `thm::sparse`. |
-| [refinement.md](refinement.md) | Selection of whole cells and simultaneous estimates, `lem::rectangles`, `thm::selection`, `prop::two_rounds`. |
-| [propagation.md](propagation.md) | Local indexing and decay of active sets, `lem::active`, `lem::high`, `lem::half`. |
-| [components.md](components.md) | Size and multiplicity bounds, `lem::aggregate`, `thm::dense`. |
-| [linear.md](linear.md) | Combination, orientation and moments, `thm::uniform`, `cor::joint`, `cor::sparse`, `cor::snapshots`. |
-| [optimality.md](optimality.md) | Lower bounds and input conventions, `thm::optimal`, `thm::independent`, `cor::stream`. |
+| Module | Role | Main items |
+|---|---|---|
+| [references](references.md) | External inputs and prior work | [Wiebking_2020](references.md#references::ref::Wiebking_2020), [Shiloach_1981](references.md#references::ref::Shiloach_1981) |
+| [model](model.md) | Presentation, probability laws and exact routine | [laws](model.md#model::def::laws), [cost](model.md#model::def::cost), [relations](model.md#model::lem::relations) |
+| [records](records.md) | Linear ranking and assembly | [lists](records.md#records::lem::lists), [pieces](records.md#records::lem::pieces) |
+| [kernel](kernel.md) | A bounded trial on the suppressed core | [completion](kernel.md#kernel::prop::completion) |
+| [pairing](pairing.md) | Short cycles throughout the sparse range | [balls](pairing.md#pairing::prop::balls) |
+| [seeds](seeds.md) | Pendant counts and nonbacktracking messages | [sparse](seeds.md#seeds::thm::sparse) |
+| [propagation](propagation.md) | Naming with disjoint batches | [names](propagation.md#propagation::prop::names) |
+| [anchors](anchors.md) | Degree parities and four independent samples | [success](anchors.md#anchors::lem::success), [transfer](anchors.md#anchors::prop::transfer) |
+| [refinement](refinement.md) | Two block operations and the dense shortcut | [thin](refinement.md#refinement::lem::thin), [small](refinement.md#refinement::lem::small) |
+| [disparity](disparity.md) | Row differences within a cell | [down](disparity.md#disparity::lem::down), [up](disparity.md#disparity::lem::up) |
+| [isolation](isolation.md) | Components and homogeneous boundaries | [third](isolation.md#isolation::lem::third), [fourth](isolation.md#isolation::lem::fourth) |
+| [components](components.md) | Removing small components and counting work | [active](components.md#components::lem::active), [independent](components.md#components::thm::independent) |
+| [linear](linear.md) | Both main theorems and tails | [uniform](linear.md#linear::thm::uniform), [template](linear.md#linear::thm::template) |
+| [optimality](optimality.md) | Output size and decision probes | [optimal](optimality.md#optimality::thm::optimal), [independent](optimality.md#optimality::thm::independent) |
 
-## Reading Order
+## Reading order
 
-1. [External inputs](references.md), [model](model.md), [records](records.md).
-2. [Kernel algorithm](kernel.md), [conditional pairing](pairing.md), [sparse success](seeds.md).
-3. [Selection](refinement.md), [propagation](propagation.md), [component costs](components.md).
-4. [Full-range theorem](linear.md), [optimality and contrasting input models](optimality.md).
+1. Read references, model and records for the common conventions.
+2. Read kernel, pairing and seeds for the sparse homogeneous range.
+3. Read propagation and anchors, then refinement, disparity, isolation and components for the independent-edge range.
+4. Read linear and optimality for the joint algorithm, the probability estimates and the lower bounds.

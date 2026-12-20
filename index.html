@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Random Graph Isomorphism in Linear Expected Time at Every Edge Probability</title>
+<title>Linear Expected Time for Graph Isomorphism under Independent Edge Sampling</title>
 <meta name="author" content="Xuda Ye">
-<meta name="description" content="A deterministic algorithm compares a random graph with any second graph in linear expected time at every edge probability. Read the paper and try the interactive graph isomorphism demo.">
+<meta name="description" content="One deterministic algorithm canonically labels G and compares it with any H in linear expected time for all binomial random graphs and for independent edges with unequal probabilities in the stated range.">
 <meta name="theme-color" content="#104940">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="icon" sizes="32x32" href="assets/icon-32.png">
@@ -15,24 +15,24 @@
 <link rel="alternate" hreflang="en" href="https://xuda-ye-math.github.io/Graph-Linear/">
 <link rel="alternate" hreflang="zh" href="https://xuda-ye-math.github.io/Graph-Linear/index-zh.html">
 <link rel="alternate" hreflang="x-default" href="https://xuda-ye-math.github.io/Graph-Linear/">
-<meta name="citation_title" content="Random Graph Isomorphism in Linear Expected Time at Every Edge Probability">
+<meta name="citation_title" content="Linear Expected Time for Graph Isomorphism under Independent Edge Sampling">
 <meta name="citation_author" content="Ye, Xuda">
 <meta name="citation_author_institution" content="Purdue University">
 <meta name="citation_publication_date" content="2026/12/19">
 <meta name="citation_pdf_url" content="https://xuda-ye-math.github.io/Graph-Linear/Paper/main.pdf">
 <meta property="og:type" content="article">
-<meta property="og:title" content="Random Graph Isomorphism in Linear Expected Time at Every Edge Probability">
+<meta property="og:title" content="Linear Expected Time for Graph Isomorphism under Independent Edge Sampling">
 <meta property="og:url" content="https://xuda-ye-math.github.io/Graph-Linear/">
-<meta property="og:description" content="A deterministic algorithm compares a random graph with any second graph in linear expected time at every edge probability. Read the paper and try the interactive graph isomorphism demo.">
+<meta property="og:description" content="One deterministic algorithm canonically labels G and compares it with any H in linear expected time for all binomial random graphs and for independent edges with unequal probabilities in the stated range.">
 <meta property="og:image" content="https://xuda-ye-math.github.io/Graph-Linear/assets/card.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Random Graph Isomorphism in Linear Expected Time at Every Edge Probability · Xuda Ye">
+<meta property="og:image:alt" content="Linear Expected Time for Graph Isomorphism under Independent Edge Sampling · Xuda Ye">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{
   "@context": "https://schema.org",
   "@type": "ScholarlyArticle",
-  "headline": "Random Graph Isomorphism in Linear Expected Time at Every Edge Probability",
+  "headline": "Linear Expected Time for Graph Isomorphism under Independent Edge Sampling",
   "author": {
     "@type": "Person",
     "name": "Xuda Ye",
@@ -44,6 +44,7 @@
   },
   "inLanguage": "en",
   "datePublished": "2026-12-19",
+  "dateModified": "2026-12-20",
   "url": "https://xuda-ye-math.github.io/Graph-Linear/",
   "encoding": {
     "@type": "MediaObject",
@@ -64,12 +65,12 @@ window.MathJax = {
 <body>
 <header>
   <div class="top">
-    <span>Paper · 19 December 2026</span>
+    <span>Revised · 20 December 2026</span>
     <a href="index-zh.html" lang="zh-CN"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></svg>中文</a>
   </div>
   <div class="intro">
     <div>
-      <h1>Random Graph Isomorphism<br>in Linear Expected Time<br>at Every Edge Probability</h1>
+      <h1>Linear Expected Time for<br>Graph Isomorphism under<br>Independent Edge Sampling</h1>
 
       <p class="authors" lang="en"><a href="https://xuda-ye.com/">Xuda Ye</a></p>
       <p class="affil">Department of Mathematics, Purdue University</p>
@@ -98,7 +99,7 @@ window.MathJax = {
     </a>
   </div>
   <nav class="links" aria-label="Project resources">
-    <a class="main" href="Paper/main.pdf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2h9l5 5v15H5zM14 2v6h5M9 12h6m-6 4h6"/></svg>Paper <small>PDF · 34 pages</small></a>
+    <a class="main" href="Paper/main.pdf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2h9l5 5v15H5zM14 2v6h5M9 12h6m-6 4h6"/></svg>Paper <small>PDF · 44 pages</small></a>
     <a class="run" href="Algorithm/index.html?lang=en"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M10 8.3v7.4l6-3.7z" fill="currentColor" stroke-width="1.1"/></svg>Algorithm demo</a>
     <a href="#guide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4q5-2 10 1 5-3 10-1v16q-5-2-10 1-5-3-10-1zM12 5v16"/></svg>Reading guide</a>
     <a href="#experiments"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18M6 16l5-6 3 2 6-7M16 5h4v4"/></svg>Experiments</a>
@@ -109,20 +110,32 @@ window.MathJax = {
 </header>
 <main>
 <section class="thm" aria-labelledby="statement">
-  <h2 class="label" id="statement">Main theorem <span><a href="Paper/main.pdf#page=2">Theorem 1 · p. 2</a><a href="Paper/main.pdf#page=28">Proof · p. 28</a></span></h2>
-  <p>Draw $G$ from $G(n,p)$. <strong>Choose any graph $H$ on the same vertices</strong>, even after seeing $G$. Given only the two graphs, one deterministic algorithm always outputs a canonical copy of $G$ and its labeling. It returns an isomorphism from $G$ to $H$ if one exists and reports when none exists.</p>
-  <p>For an absolute constant $C$, all $n\ge 1$ and all $p\in[0,1]$, the running time satisfies</p>
+  <h2 class="label" id="statement">Main results <span><a href="Paper/main.pdf#page=2">Theorems 1 and 2 · p. 2</a><a href="Paper/main.pdf#page=39">Proof · p. 39</a></span></h2>
+  <p>Draw a simple undirected graph $G$ on $n\ge 1$ vertices. <strong>Choose any $H$ on the same vertices</strong>, even after seeing $G$. Given only $G$ and $H$, one deterministic algorithm always returns a canonical copy of $G$ and its labeling. It finds an isomorphism to $H$ or reports that none exists.</p>
+  <p>In both models below, let $\mu=\mathbb E\bigl[|E(G)|\bigr]$ be the expected number of edges. For an absolute constant $C$,</p>
   <div class="equation">
-    \[\mathbb E_{G\sim G(n,p)}\biggl[\sup_H T(G,H)\biggr]\le C(n+pn^2).\]
+    \[\mathbb E\biggl[\sup_H T(G,H)\biggr]\le C(n+\mu).\]
   </div>
-  <p>The probability that $\sup_H T(G,H)$ exceeds this bound is at most $\exp\bigl(-(\log_2 n)^4\bigr)$. The algorithm always gives the correct answer and does not need $p$.</p>
+  <div class="models">
+    <section id="binomial">
+      <h3>Theorem 1 <span>$\mathcal G(n,p)$</span></h3>
+      <p>For <strong>all $p\in[0,1]$</strong>, include each pair independently with probability $p$. Here $\mu=p\binom n2$, so the expected time is $O(n+pn^2)$.</p>
+    </section>
+    <section id="independent">
+      <h3>Theorem 2 <span>$\mathcal G_F(p)$</span></h3>
+      <p>Fix any graph $F$ and take <strong>$D/n\le p\le 1-D/n$</strong>. Sample each pair independently with probability $p$ on the edges of $F$ and $1-p$ on its nonedges.</p>
+    </section>
+  </div>
+  <p>Theorem 2 also allows a different probability $p_e$ for each pair, provided all pairs are independent and every $p_e$ lies in the same interval. Here $D$ is an absolute constant. The algorithm needs neither $F$ nor the probabilities.</p>
+  <p>In both theorems, the probability that $\sup_H T(G,H)$ exceeds $C(n+\mu)$ is at most $\exp\bigl(-(\log_2 n)^4\bigr)$. This bounds running time. Every answer is correct.</p>
 </section>
 <h2 id="linear">What makes the bound linear?</h2>
-<p>The number of vertices plus the expected number of edges is $n+p\binom n2=\Theta(n+pn^2)$. The time $T(G,H)$ counts word operations in the worst case over both graphs’ vertex numberings and list orders. It includes all work from the raw edge lists or neighbor lists through preprocessing and output. Writing the labeling and canonical edge list alone takes this much time in expectation.</p>
-<p>For $p=O(1/n)$ the expected time is linear in $n$. For $p=\Theta(1/n)$, <a href="Paper/main.pdf#page=5">even a decision bit</a> requires linear expected time against an arbitrary $H$. For a graph sampled uniformly with exactly $m$ edges, <a href="Paper/main.pdf#page=30">Corollary 8.2</a> gives expected time $O(n+m)$.</p>
+<p>Writing the labels and sorted canonical edges takes one record per vertex and per edge. The expected time is therefore optimal up to a constant factor. The cost $T(G,H)$ includes reading raw edge or neighbor lists, preprocessing and output, maximized over numberings and list orders. The algorithm may stop reading $H$ when it finds a mismatch.</p>
+<p>Under $\mathcal G(n,p)$, the expected time is linear in $n$ for $p=O(1/n)$. When $p=\Theta(1/n)$, <a href="Paper/main.pdf#page=6">even exact decision alone</a> requires linear expected time against an arbitrary target. For a uniform graph with exactly $k$ edges, <a href="Paper/main.pdf#page=39">Corollary 11.2</a> gives $O(n+k)$ expected time.</p>
+<p>Under $\mathcal G_F(p)$, the mean is $\mu=p|E(F)|+(1-p)|E(\overline F)|$. Taking $F=K_n$ gives $\mathcal G(n,p)=\mathcal G_{K_n}(p)$. For other choices of $F$, even small $p$ can produce dense graphs. <a href="Paper/main.pdf#page=38">Proposition 11.1</a> also bounds the time in terms of the observed edge count.</p>
 <section id="examples" aria-labelledby="demo-heading">
   <div class="section-title"><h2 id="demo-heading">Watch the algorithm work</h2><a href="Algorithm/index.html?lang=en">Open demo ↗</a></div>
-  <p>Start with a random relabeling or try one of the pairs below. Step through the comparison, then select a vertex to inspect its image or the first discrepancy.</p>
+  <p>Follow a random relabeling or open the <a href="Algorithm/index.html?lang=en&amp;example=template">two-probability example</a> to sample from a fixed graph $F$. Step through a comparison, then select a vertex to inspect the mapping or the first discrepancy.</p>
   <nav class="cases" aria-label="Examples in the algorithm demo">
     <a href="Algorithm/index.html?lang=en&amp;example=switched"><svg aria-hidden="true" viewBox="0 0 302 110"><path fill="none" stroke="#78a8a0" stroke-width="1.9" d="M20.26,74.44 L42.11,32.86 M42.11,32.86 L63.96,74.44 M63.96,74.44 L86.04,32.86 M86.04,32.86 L107.89,74.44 M107.89,74.44 L129.74,32.86"/><circle cx="20.26" cy="74.44" fill="#086c61" stroke="#fff" stroke-width="1.5" r="5.8"/><circle cx="42.11" cy="32.86" fill="#086c61" stroke="#fff" stroke-width="1.5" r="5.8"/><circle cx="63.96" cy="74.44" fill="#086c61" stroke="#fff" stroke-width="1.5" r="5.8"/><circle cx="86.04" cy="32.86" fill="#086c61" stroke="#fff" stroke-width="1.5" r="5.8"/><circle cx="107.89" cy="74.44" fill="#086c61" stroke="#fff" stroke-width="1.5" r="5.8"/><circle cx="129.74" cy="32.86" fill="#086c61" stroke="#fff" stroke-width="1.5" r="5.8"/><path fill="none" stroke="#c99b82" stroke-width="1.9" d="M172.26,74.44 L193.65,32.86 M239.42,74.44 L260.58,26.38 M239.42,74.44 L281.74,74.44 M260.58,26.38 L281.74,74.44 M193.65,32.86 L215.04,74.44"/><circle cx="172.26" cy="74.44" fill="#b3552c" stroke="#fff" stroke-width="1.5" r="5.8"/><circle cx="239.42" cy="74.44" fill="#b3552c" stroke="#fff" stroke-width="1.5" r="5.8"/><circle cx="260.58" cy="26.38" fill="#b3552c" stroke="#fff" stroke-width="1.5" r="5.8"/><circle cx="281.74" cy="74.44" fill="#b3552c" stroke="#fff" stroke-width="1.5" r="5.8"/><circle cx="193.65" cy="32.86" fill="#b3552c" stroke="#fff" stroke-width="1.5" r="5.8"/><circle cx="215.04" cy="74.44" fill="#b3552c" stroke="#fff" stroke-width="1.5" r="5.8"/></svg><strong>A degree-preserving switch <span aria-hidden="true">↗</span></strong><span>All six degrees agree. Which graph still contains a cycle after peeling the leaves?</span></a>
     <a href="Algorithm/index.html?lang=en&amp;example=seeds"><svg aria-hidden="true" viewBox="0 0 302 110"><defs><marker id="go" orient="auto" refX="4" refY="2" markerWidth="4" markerHeight="4"><path fill="#bd731d" d="M0 0L4 2 0 4Z"/></marker></defs><path fill="none" stroke="#78a8a0" stroke-width="1.9" d="M200.41,32.07 L205.73,74.7 M200.41,32.07 L138.8,17.72 M200.41,32.07 L186.52,67.57 M200.41,32.07 L244.29,17.31 M95.89,27.68 L138.8,17.72 M95.89,27.68 L108.7,71.45 M95.89,27.68 L140.07,35.04 M95.89,27.68 L57.71,12.08 M153.94,68.47 L108.7,71.45 M153.94,68.47 L186.52,67.57 M153.94,68.47 L128.83,49.38 M138.35,79.94 L186.52,67.57 M138.35,79.94 L140.07,35.04 M138.35,79.94 L101.28,93.99 M177.55,42.67 L205.73,74.7 M177.55,42.67 L140.07,35.04 M177.55,42.67 L128.83,49.38 M92.84,51.1 L138.8,17.72 M92.84,51.1 L128.83,49.38 M92.84,51.1 L101.28,93.99 M151.27,97.92 L205.73,74.7 M151.27,97.92 L108.7,71.45 M151.27,97.92 L101.28,93.99 M205.73,74.7 L244.29,91.77"/><path stroke="#bd731d" stroke-width="2.3" marker-end="url(#go)" d="M95.89,27.68 L132.27,19.23"/><path stroke="#bd731d" stroke-width="2.3" marker-end="url(#go)" d="M95.89,27.68 L106.82,65.02"/><path stroke="#bd731d" stroke-width="2.3" marker-end="url(#go)" d="M95.89,27.68 L133.46,33.94"/><path stroke="#bd731d" stroke-width="2.3" marker-end="url(#go)" d="M205.73,74.7 L181.98,47.7"/><path stroke="#bd731d" stroke-width="2.3" marker-end="url(#go)" d="M205.73,74.7 L157.43,95.29"/><path stroke="#bd731d" stroke-width="2.3" marker-end="url(#go)" d="M200.41,32.07 L145.33,19.24"/><path stroke="#bd731d" stroke-width="2.3" marker-end="url(#go)" d="M200.41,32.07 L188.96,61.33"/><circle cx="200.41" cy="32.07" fill="#925311" stroke="#fff" stroke-width="1.5" r="7.1"/><circle cx="200.41" cy="32.07" r="8.3" fill="none" stroke="#db952d" stroke-width="1.5"/><circle cx="95.89" cy="27.68" fill="#925311" stroke="#fff" stroke-width="1.5" r="7.1"/><circle cx="95.89" cy="27.68" r="8.3" fill="none" stroke="#db952d" stroke-width="1.5"/><circle cx="153.94" cy="68.47" fill="#086c61" stroke="#fff" stroke-width="1.5" r="5.3"/><circle cx="138.35" cy="79.94" fill="#086c61" stroke="#fff" stroke-width="1.5" r="5.3"/><circle cx="177.55" cy="42.67" fill="#086c61" stroke="#fff" stroke-width="1.5" r="5.3"/><circle cx="92.84" cy="51.1" fill="#086c61" stroke="#fff" stroke-width="1.5" r="5.3"/><circle cx="151.27" cy="97.92" fill="#086c61" stroke="#fff" stroke-width="1.5" r="5.3"/><circle cx="205.73" cy="74.7" fill="#925311" stroke="#fff" stroke-width="1.5" r="7.1"/><circle cx="205.73" cy="74.7" r="8.3" fill="none" stroke="#db952d" stroke-width="1.5"/><circle cx="138.8" cy="17.72" fill="#086c61" stroke="#fff" stroke-width="1.5" r="5.3"/><circle cx="108.7" cy="71.45" fill="#086c61" stroke="#fff" stroke-width="1.5" r="5.3"/><circle cx="186.52" cy="67.57" fill="#086c61" stroke="#fff" stroke-width="1.5" r="5.3"/><circle cx="140.07" cy="35.04" fill="#086c61" stroke="#fff" stroke-width="1.5" r="5.3"/><circle cx="128.83" cy="49.38" fill="#086c61" stroke="#fff" stroke-width="1.5" r="5.3"/><circle cx="101.28" cy="93.99" fill="#086c61" stroke="#fff" stroke-width="1.5" r="5.3"/><circle cx="244.29" cy="17.31" fill="#abc5c0" stroke="#fff" stroke-width="1.5" r="5.3"/><circle cx="57.71" cy="12.08" fill="#abc5c0" stroke="#fff" stroke-width="1.5" r="5.3"/><circle cx="244.29" cy="91.77" fill="#abc5c0" stroke="#fff" stroke-width="1.5" r="5.3"/></svg><strong>Messages from three seeds <span aria-hidden="true">↗</span></strong><span>Three leaves mark a 17-vertex graph. Follow the arrows to see which vertices acquire unique names.</span></a>
@@ -132,23 +145,25 @@ window.MathJax = {
 <section aria-labelledby="guide">
   <div class="section-title"><h2 id="guide">Reading the paper</h2><a href="https://github.com/xuda-ye-math/Graph-Linear/blob/main/Pseudo-Proofs/README.md">Proof outline ↗</a></div>
   <nav class="reading" aria-label="Sections of the paper">
-    <a href="Paper/main.pdf#page=2"><span class="part">§§ 1–2</span><span><strong>One random graph, one arbitrary graph</strong>The main result, earlier bounds, and the six-vertex switch behind the lower bound.</span><span class="pages">pp. 2–6</span></a>
-    <a href="Paper/main.pdf#page=6"><span class="part">§ 3</span><span><strong>Canonical labeling and comparison</strong>Record invariant checks while labeling $G$. Repeat them on $H$ and stop at the first mismatch.</span><span class="pages">pp. 6–10</span></a>
-    <a href="Paper/main.pdf#page=10"><span class="part">§§ 4–5</span><span><strong>Finding landmarks in the 2-core</strong>Keep leaf marks before peeling. Use distinctive neighborhoods to name vertices and propagate their names.</span><span class="pages">pp. 10–19</span></a>
-    <a href="Paper/main.pdf#page=19"><span class="part">§§ 6–7</span><span><strong>Refinement by selected color classes</strong>Select whole color classes, name singleton vertices and order the remaining connected components.</span><span class="pages">pp. 19–28</span></a>
-    <a href="Paper/main.pdf#page=28"><span class="part">§§ 8–9</span><span><strong>From exceptional inputs to expected time</strong>Bound the cost above a linear budget and compare the Julia timings for isomorphic pairs.</span><span class="pages">pp. 28–31</span></a>
-    <a href="Paper/main.pdf#page=32"><span class="part">Apps. A–B</span><span><strong>Constant density and two independent graphs</strong>A short proof for fixed edge probabilities and a separate analysis when both inputs are random.</span><span class="pages">pp. 32–33</span></a>
+    <a href="Paper/main.pdf#page=2"><span class="part">§§ 1–2</span><span><strong>Two models and a lower bound</strong>Compare the two theorems with earlier bounds. A six-vertex path shows why exact decision can require linear work.</span><span class="pages">pp. 2–7</span></a>
+    <a href="Paper/main.pdf#page=7"><span class="part">§ 3</span><span><strong>Canonical labeling and comparison</strong>Record invariant checks while labeling $G$. Repeat them on $H$ and stop at the first mismatch.</span><span class="pages">pp. 7–11</span></a>
+    <a href="Paper/main.pdf#page=11"><span class="part">§§ 4–5</span><span><strong>Finding vertices in the 2-core</strong>Use leaf marks to find seeds, then propagate their names along the compressed paths.</span><span class="pages">pp. 11–20</span></a>
+    <a href="Paper/main.pdf#page=20"><span class="part">§§ 6–7</span><span><strong>Naming vertices in disjoint batches</strong>Split vertices by degree parity and let disjoint batches send their colors to neighbors.</span><span class="pages">pp. 20–28</span></a>
+    <a href="Paper/main.pdf#page=28"><span class="part">§§ 8–10</span><span><strong>Ordering the remaining components</strong>Change dense blocks, compare two stages of color refinement and order small components in phases.</span><span class="pages">pp. 28–38</span></a>
+    <a href="Paper/main.pdf#page=38"><span class="part">§ 11</span><span><strong>Expected time and tail bounds</strong>Bound the cost beyond a linear budget in both models and handle samples with a prescribed number of pairs.</span><span class="pages">pp. 38–40</span></a>
+    <a href="Paper/main.pdf#page=41"><span class="part">§ 12</span><span><strong>Experiments with binomial random graphs</strong>Compare single-threaded Julia timings for a graph and a random relabeling at four values of $c$ in $p=c/n$.</span><span class="pages">p. 41</span></a>
+    <a href="Paper/main.pdf#page=42"><span class="part">Apps. A–B</span><span><strong>Two rounds of refinement and two random inputs</strong>When do two rounds give distinct colors? How fast is decision if both inputs are independent samples?</span><span class="pages">pp. 42–43</span></a>
   </nav>
-  <p class="fine"><a href="https://github.com/xuda-ye-math/Graph-Linear/blob/main/Paper/main.tex">LaTeX source</a> · <a href="Paper/main.pdf#page=3">Table 1 · Previous bounds</a> · <a href="Paper/main.pdf#page=7">Algorithm 1 · Comparison</a></p>
+  <p class="fine"><a href="https://github.com/xuda-ye-math/Graph-Linear/blob/main/Paper/main.tex">LaTeX source</a> · <a href="Paper/main.pdf#page=3">Table 1 · Binomial graphs</a> · <a href="Paper/main.pdf#page=5">Table 2 · Two probabilities</a> · <a href="Paper/main.pdf#page=8">Algorithm 1 · Comparison</a></p>
 </section>
 <section class="experiment" id="experiments" aria-labelledby="exp-title">
   <a href="Paper/figures/runtime.pdf"><img src="Codes/results/formal/figures/runtime.png" alt="Mean time for isomorphic pairs at four edge probabilities. The dashed line has slope one." width="1800" height="1520" loading="lazy"></a>
   <div>
     <h2 id="exp-title">Running times for isomorphic pairs</h2>
-    <p>For each $G\sim G(n,c/n)$, the Julia prototype compared $G$ with a uniformly relabeled copy. Each point averages 30 pairs on one thread. At $n=262{,}144$ and $c=6$, the mean time was <strong>545 ms</strong>.</p>
-    <p>The dashed line has slope one. The prototypes use an exact search that can take exponential time. The expected time guarantee applies to the algorithm in the paper.</p>
+    <p>For each $G\sim\mathcal G(n,c/n)$, the Julia prototype compared $G$ with a uniformly relabeled copy. Each point averages 30 pairs on one thread. At $n=262{,}144$ and $c=6$, the mean time was <strong>545 ms</strong>.</p>
+    <p>The plot covers only the binomial model. The dashed line has slope one. The prototype uses an exact search that can take exponential time. The expected time bounds apply to the paper algorithm.</p>
     <nav aria-label="Code and data">
-      <a href="Paper/main.pdf#page=31">Section 9</a>
+      <a href="Paper/main.pdf#page=41">Section 12 · Figure 3</a>
       <a href="https://github.com/xuda-ye-math/Graph-Linear/blob/main/Codes/README.md">Julia code</a>
       <a href="https://github.com/xuda-ye-math/Graph-Linear/blob/main/Codes/results/REPORT.md">Report</a>
       <a href="Codes/results/Graph-Linear-measurements.zip" download>Data · ZIP ↓</a>
@@ -159,7 +174,7 @@ window.MathJax = {
   <div class="section-title"><h2 id="cite">Cite</h2><a href="citation.bib" download>Download BibTeX ↓</a></div>
   <pre>@misc{Ye2026GraphLinear,
   author = {Ye, Xuda},
-  title  = {Random Graph Isomorphism in Linear Expected Time at Every Edge Probability},
+  title  = {Linear Expected Time for Graph Isomorphism under Independent Edge Sampling},
   year   = {2026},
   url    = {https://xuda-ye-math.github.io/Graph-Linear/}
 }</pre>

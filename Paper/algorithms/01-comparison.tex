@@ -1,15 +1,18 @@
 % PP Pseudo-Proofs/linear.md#linear::def::algorithm
-% PP Pseudo-Proofs/linear.md#linear::cor::joint
+% PP Pseudo-Proofs/linear.md#linear::lem::exact
 \begin{algorithm}[!htbp]
 \caption{Canonical labeling and comparison}\label{alg:comparison}
 \Fn{\FOrder{$X$}}{
   \lIf{$|V(X)|\Le1$}{\KwRet the unique numbering}
+  $P\gets$ \FRefine{$X$, one cell, $2$}\;
+  \lIf{\FCheck{$P$ is discrete}}{\KwRet the order of $P$}
   \lIf{\FCheck{$2|E(X)|>\binom n2$}}{$X\gets\overline X$}
   $\pi\gets$ \FKernel{$X$}\;
   \lIf{$\pi\ne\bot$}{\KwRet{$\pi$}}
-  $\mathcal P\gets$ \FSelect{$X$}\;
-  \eIf{\FCheck{$\mathcal P\ne\bot$}}{
-    \KwRet{\FFinish{$X,\mathcal P$}}\;
+  $S\gets$ \FSelect{$X$}\;
+  \eIf{\FCheck{$S\ne\bot$}}{
+    $(K,J,P)\gets S$\;
+    \KwRet the order of $K$ followed by \FFinish{$J,P$}\;
   }{
     \KwRet{\FExact{$X$}}\;
   }

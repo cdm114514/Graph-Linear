@@ -1,0 +1,28 @@
+% PP Pseudo-Proofs/refinement.md#refinement::def::thin
+% PP Pseudo-Proofs/refinement.md#refinement::def::cut
+\begin{algorithm}[!htbp]
+\caption{Two changes of blocks, using lists of nonzero entries}\label{alg:blocks}
+\Fn{\FThin{$J,Q$}}{
+  $Q^+\gets$ \FRefine{$J,Q,1$}, \quad $Q^{++}\gets$ \FRefine{$J,Q^+,1$}\;
+  $R\gets J$\;
+  \ForEach{column of $R$ and each $Q$ cell with a one in that column}{
+    \lIf{at least half its entries are ones}{complement the column on that cell}
+  }
+  \ForEach{row of $R$ and each $Q^+$ cell with a one in that row}{
+    \lIf{at least half its entries are ones}{complement the row on that cell}
+  }
+  \KwRet{$(R^{\rm sym},Q^{++})$ using the order of $Q^{++}$}\;
+}
+\BlankLine
+\Fn{\FCut{$A,Q,t$}}{
+  $Q_t\gets$ \FRefine{$A,Q,t$}, \quad $Q_{5t}\gets$ \FRefine{$A,Q_t,4t$}\;
+  $Q_{5t+1}\gets$ \FRefine{$A,Q_{5t},1$}, \quad $R\gets A$\;
+  \ForEach{row of $R$ and each $Q_t$ cell with a one in that row}{
+    \lIf{at least half its entries are ones}{complement the row on that cell}
+  }
+  \ForEach{row of $R$ and each $Q_{5t}$ cell with a one in that row}{
+    \lIf{all its entries are ones}{clear the row on that cell}
+  }
+  \KwRet{$(R^{\rm sym},Q_{5t+1})$ using the order of $Q_{5t+1}$}\;
+}
+\end{algorithm}

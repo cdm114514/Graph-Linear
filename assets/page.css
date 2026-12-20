@@ -55,6 +55,15 @@ h2 {font:700 28px/1.25 var(--serif);margin:39px 0 14px}
 .thm p:last-child {margin-bottom:0}
 .equation {text-align:center;color:#084e47;font:clamp(21px,2.45vw,27px)/1.5 var(--serif);margin:12px 0 16px;max-width:100%;overflow-x:auto;padding-block:4px}
 .equation mjx-container[display="true"] {margin:0 !important}
+.models {display:grid;grid-template-columns:1fr 1fr;border-block:1px solid #ccdfdb;margin:16px 0;padding-block:16px}
+.models section {min-width:0}
+.models section:first-child {padding-right:24px}
+.models section+section {border-left:1px solid #ccdfdb;padding-left:24px}
+.models h3 {margin:0 0 6px;display:flex;align-items:baseline;gap:12px;color:var(--teal);font:650 16px/1.4 var(--sans)}
+.models h3 span {font:20px/1.25 var(--serif)}
+/* The off-screen MathML can be wider than the visible TeX. */
+mjx-assistive-mml {max-width:1px;overflow:hidden!important}
+.math-end {white-space:nowrap}
 .section-title {display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 20px;justify-content:space-between;margin:38px 0 14px}
 .section-title h2,.experiment h2 {margin:0}
 .section-title a,.experiment nav {font:600 14px/1.6 var(--sans)}
@@ -116,6 +125,11 @@ html:lang(zh) .cases a>span {line-height:1.75}
   .links a {font-size:13px;padding:8px 4px;gap:6px}
   .links small {font-size:11px}
   .thm {margin-top:18px;padding:15px 17px;font-size:17px}
+  .models {grid-template-columns:1fr;padding-block:12px;margin:13px 0}
+  .models section:first-child {padding:0}
+  .models section+section {padding:12px 0 0;margin-top:12px;border:0;border-top:1px solid #ccdfdb}
+  .models h3 {font-size:15px}
+  .models h3 span {font-size:18px}
   .label span {gap:7px 14px}
   .label a {font-size:12px}
   .fine {font-size:13px}

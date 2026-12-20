@@ -1,49 +1,57 @@
-# Random Graph Isomorphism in Linear Expected Time at Every Edge Probability
+# Linear Expected Time for Graph Isomorphism under Independent Edge Sampling
 
 **Xuda Ye** · Department of Mathematics, Purdue University
 
 [Project page](https://xuda-ye-math.github.io/Graph-Linear/) · [中文主页](https://xuda-ye-math.github.io/Graph-Linear/index-zh.html) · [Interactive demo](https://xuda-ye-math.github.io/Graph-Linear/Algorithm/?lang=en) · [算法演示](https://xuda-ye-math.github.io/Graph-Linear/Algorithm/?lang=zh)
 
-[Paper (PDF)](Paper/main.pdf) · [LaTeX source](Paper/main.tex) · [Proof outline](Pseudo-Proofs/README.md) · [Julia code](Codes/README.md) · [Experiments](Codes/results/REPORT.md) · [BibTeX](citation.bib)
+[Paper (44 pages)](Paper/main.pdf) · [LaTeX source](Paper/main.tex) · [Proof outline](Pseudo-Proofs/README.md) · [Julia code](Codes/README.md) · [Experiments](Codes/results/REPORT.md) · [BibTeX](citation.bib)
 
 [English](#english) · [中文](#中文)
 
 ## English
 
-How quickly can we decide whether a random graph $G$ is isomorphic to an arbitrary graph $H$? **Only $G$ needs to be random.** The second graph can even be chosen after seeing $G$.
+How quickly can we compare a random graph $G$ with **any graph $H$**, even one chosen after seeing $G$? One deterministic algorithm works for both sampling models below. Given only two simple undirected graphs, it always returns a canonical copy of $G$ and its labeling. It also returns an isomorphism from $G$ to $H$ or reports that none exists.
 
-[**Theorem 1**](Paper/main.pdf#page=2) gives one deterministic algorithm for all simple undirected graphs $G,H$ on $n$ vertices. It always returns a canonical copy of $G$ and the labeling that produces it. It also returns an isomorphism from $G$ to $H$ if one exists and reports when none exists. The algorithm takes only the two graphs as input and does not need $p$.
+### Two theorems, one algorithm
 
-Let $T(G,H)$ count word operations in the worst case over vertex numberings and list orders of both inputs. The supremum ranges over all $H$ on $n$ vertices. For an absolute constant $C$, all $n\ge 1$ and all $p\in[0,1]$,
+Each unordered pair of distinct vertices is sampled independently. Write $\mu=\mathbb E\bigl[|E(G)|\bigr]$ for the expected number of edges. The algorithm needs neither the probabilities nor the graph $F$.
+
+| Distribution of $G$ | Sampling rule | Range | Expected time |
+| --- | --- | --- | --- |
+| [Theorem 1](Paper/main.pdf#page=2) · $\mathcal G(n,p)$ | Probability $p$ for every pair | All $p\in[0,1]$ | $O(n+pn^2)$ |
+| [Theorem 2](Paper/main.pdf#page=2) · $\mathcal G_F(p)$ | Probability $p$ on edges of any fixed graph $F$ and $1-p$ on nonedges | $D/n\le p\le 1-D/n$ | $O(n+\mu)$ |
+
+For $\mathcal G_F(p)$, we have $\mu=p|E(F)|+(1-p)|E(\overline F)|$. In particular, $\mathcal G(n,p)=\mathcal G_{K_n}(p)$. Theorem 2 also allows arbitrary individual probabilities $p_e\in[D/n,1-D/n]$, with $\mu=\sum_e p_e$. The restriction on the probabilities is essential to the statement for general $F$. At $p=1$ the sample would always equal $F$.
+
+Let $T(G,H)$ be the maximum running time over vertex numberings and list orders of both inputs. The supremum ranges over all simple graphs $H$ on the same $n\ge 1$ vertices. For absolute constants $C,D$, both results give
 
 $$
 \begin{aligned}
-  \mathbb E_{G\sim G(n,p)}\biggl[\sup_H T(G,H)\biggr]
-      &\le C(n+pn^2),\\
-  \Pr_{G\sim G(n,p)}\biggl[\sup_H T(G,H)>C(n+pn^2)\biggr]
-      &\le \exp\bigl(-(\log n)^4\bigr).
+ \mathbb E\biggl[\sup_H T(G,H)\biggr]&\le C(n+\mu),\\
+ \Pr\biggl[\sup_H T(G,H)>C(n+\mu)\biggr]&\le\exp\bigl(-(\log_2 n)^4\bigr).
 \end{aligned}
 $$
 
-The logarithm has base two. The tail bound concerns running time. The answer is correct on every valid input. The cost starts at the raw edge lists or neighbor lists and includes preprocessing and output. A mismatch can end the scan of $H$ early.
+The tail bound concerns running time. The answer is correct on every valid input. The cost starts at raw edge lists or neighbor lists and includes preprocessing and explicit output. A mismatch can end the scan of $H$ early. [Proposition 11.1](Paper/main.pdf#page=38) also controls the time in terms of the observed edge count.
 
-**What does linear mean?** The expected output size is proportional to $n+p\binom n2$, the number of vertices plus the expected number of edges of $G$. The expected time is therefore optimal for this output. When $p=O(1/n)$ it is $O(n)$. At $p=\Theta(1/n)$, [Section 2](Paper/main.pdf#page=5) proves a matching lower bound even for exact decision alone. For a uniform graph with exactly $m$ edges, [Corollary 8.2](Paper/main.pdf#page=30) gives expected time $O(n+m)$.
+**Why linear?** Writing a label per vertex and a sorted canonical edge list already costs $\Omega(n+|E(G)|)$ word operations. Both expected bounds are therefore optimal up to a constant factor. For $\mathcal G(n,p)$ we have $n+\mu=n+p\binom n2=\Theta(n+pn^2)$, which is linear in $n$ for $p=O(1/n)$. At $p=\Theta(1/n)$, [Proposition 2.1](Paper/main.pdf#page=6) proves a matching lower bound even for exact decision against an arbitrary target. For a uniform graph with exactly $k$ edges, [Corollary 11.2](Paper/main.pdf#page=39) gives expected time $O(n+k)$.
 
 ### Reading the paper
 
 | Question | Where to start |
 | --- | --- |
-| How does the bound compare with earlier work? | [Table 1](Paper/main.pdf#page=3) and the [algorithm overview](Paper/main.pdf#page=4) |
-| How can the algorithm check an arbitrary $H$? | [Algorithm 1](Paper/main.pdf#page=7) records invariant checks while labeling $G$ and repeats them on $H$. |
-| What happens to leaves and paths in a sparse graph? | [Algorithm 2](Paper/main.pdf#page=12) compresses paths in the 2-core. [Algorithm 3](Paper/main.pdf#page=13) propagates names from distinctive vertices. |
-| How does the second procedure limit the work of color refinement? | [Algorithm 4](Paper/main.pdf#page=20) selects whole color classes. [Algorithm 5](Paper/main.pdf#page=24) fixes singleton colors and orders the residual components. |
-| How do these steps give the expected time and tail bounds? | [Section 8](Paper/main.pdf#page=28) bounds the cost above a linear budget. [Appendix B](Paper/main.pdf#page=33) treats two independent random inputs. |
+| How do the two results compare with earlier work? | [Table 1](Paper/main.pdf#page=3) covers the binomial model. [Table 2 and the overview](Paper/main.pdf#page=5) cover two probabilities and the common algorithm. |
+| How can the algorithm check an arbitrary $H$? | [Algorithm 1](Paper/main.pdf#page=8) records invariant checks while labeling $G$ and repeats them on $H$. |
+| How do leaves help in sparse binomial graphs? | [Algorithm 2](Paper/main.pdf#page=13) compresses paths in the 2-core. [Algorithm 3](Paper/main.pdf#page=14) propagates names from distinctive vertices. |
+| How are vertices named for unequal probabilities? | [Algorithm 4](Paper/main.pdf#page=21) sends colors in disjoint batches. [Algorithm 5](Paper/main.pdf#page=24) uses degree parity to choose the two sides. |
+| How are the remaining components ordered? | [Algorithm 6](Paper/main.pdf#page=29) changes dense blocks. [Algorithm 7](Paper/main.pdf#page=35) orders small components in phases. |
+| How do the time bounds follow? | [Section 11](Paper/main.pdf#page=38) controls exceptional inputs and [proves both theorems](Paper/main.pdf#page=39). [Appendix A](Paper/main.pdf#page=42) treats two rounds of refinement. [Appendix B](Paper/main.pdf#page=43) treats two independent inputs. |
 
-### Try two six-vertex examples
+### Try the examples
 
-Open the [interactive demo](https://xuda-ye-math.github.io/Graph-Linear/Algorithm/?lang=en) or run [Algorithm/index.html](Algorithm/index.html) locally. The default example relabels $G$ at random. Try [a degree-preserving switch](https://xuda-ye-math.github.io/Graph-Linear/Algorithm/?lang=en&example=switched) to see how a six-vertex path can split into a triangle and a three-vertex path without changing any vertex degree. The [demo guide](Algorithm/README.md) covers custom inputs and step-by-step playback.
+The [interactive demo](https://xuda-ye-math.github.io/Graph-Linear/Algorithm/?lang=en) starts with a random relabeling. In the [two-probability example](https://xuda-ye-math.github.io/Graph-Linear/Algorithm/?lang=en&example=template), the fixed graph $F$ is a cycle. Vary $p$ or replace $F$ with your own edge list. The [degree-preserving switch](https://xuda-ye-math.github.io/Graph-Linear/Algorithm/?lang=en&example=switched) shows how a six-vertex path can split into a triangle and a three-vertex path without changing any vertex degree. The [demo guide](Algorithm/README.md) explains the controls. [Algorithm/index.html](Algorithm/index.html) also works offline.
 
-From the project root, run the same path against a relabeling and then against the switched graph. The [Julia prototype](Codes/README.md) uses only the standard library.
+From the project root, run the six-vertex path against a relabeling and then against the switched graph. The [Julia prototype](Codes/README.md) uses only the standard library.
 
 ```sh
 julia --startup-file=no Codes/gi.jl compare .work/examples/path.txt .work/examples/renamed.txt
@@ -54,37 +62,47 @@ Both commands return the same canonical graph for $G$. The first also returns a 
 
 ### Measurements
 
-[Section 9](Paper/main.pdf#page=31) compares $G\sim G(n,c/n)$ with a uniformly relabeled copy on one Julia thread. Each point averages 30 graph pairs. At $n=262{,}144$ and $c=6$, the mean time was **545 ms**.
+[Section 12 and Figure 3](Paper/main.pdf#page=41) cover only $G\sim\mathcal G(n,c/n)$ compared with a uniformly relabeled copy. Each point averages 30 isomorphic pairs, with three measurements per pair on one Julia thread. At $n=262{,}144$ and $c=6$, the mean time was **545 ms**.
 
-[<img src="Codes/results/formal/figures/runtime.png" alt="Mean single-threaded Julia time versus vertex count for four values of c, with a slope-one reference line." width="535">](Paper/figures/runtime.pdf)
+[<img src="Codes/results/formal/figures/runtime.png" alt="Single-threaded Julia time versus vertex count for four values of c. The dashed line has slope one." width="535">](Paper/figures/runtime.pdf)
 
-The Julia and browser prototypes use finite cutoffs, comparison sorting for some records, and an exact search that can take exponential time. The expected time guarantee applies to the paper algorithm. The dashed line has slope one. The measured time per vertex still varies with $n$.
+The Julia and browser prototypes illustrate the comparison and sparse procedures. They use a different refinement routine, comparison sorting for some records and exact search that can take exponential time. The measurements do not test Algorithms 4–7 or the time guarantee of Theorem 2. The dashed line has slope one. The measured time per vertex still varies with $n$.
 
-[Experimental report](Codes/results/REPORT.md) · [Summary CSV](Codes/results/formal/summary.csv) · [Raw timings](Codes/results/formal/raw.csv) · [Reproduction archive](Codes/results/Graph-Linear-measurements.zip)
+[Report](Codes/results/REPORT.md) · [Summary CSV](Codes/results/formal/summary.csv) · [Raw timings](Codes/results/formal/raw.csv) · [Reproduction archive](Codes/results/Graph-Linear-measurements.zip)
 
 ## 中文
 
-给定两张简单无向图 $G,H$，其中 $G\sim G(n,p)$，能多快判定它们是否同构？**只有 $G$ 需要随机抽取。** 即使看过 $G$ 后再选择最难比较的 $H$，下述时间界仍然成立。
+**独立取边下图同构的线性期望时间**
 
-[**定理 1**](Paper/main.pdf#page=2) 给出一个对所有输入都正确的确定性算法。它只读取两张图，无需知道 $p$。无论判定结果如何，算法都输出 $G$ 的规范图和相应标号。若两图同构，还会返回一个具体的同构映射。
+随机抽取一张简单无向图 $G$，即使看过 $G$ 后再任选同一顶点集上的图 $H$，能多快判定两图是否同构？同一个确定性算法只读取 $G,H$，无需知道取边概率或固定图 $F$。无论判定结果如何，它都输出 $G$ 的规范图和相应标号。若两图同构，还会给出一个具体的同构映射。
 
-令 $T(G,H)$ 表示对两图的顶点编号和输入次序取最坏情形后的字操作次数。上确界遍历所有 $n$ 个顶点的简单无向图 $H$。存在绝对常数 $C$，使得对一切 $n\ge 1$ 和 $p\in[0,1]$，
+### 两条主定理
+
+各无序点对独立取边。记 $\mu=\mathbb E\bigl[|E(G)|\bigr]$ 为期望边数。
+
+| $G$ 的分布 | 取边规则 | 适用范围 | 期望时间 |
+| --- | --- | --- | --- |
+| [定理 1](Paper/main.pdf#page=2) · $\mathcal G(n,p)$ | 每个点对的取边概率都是 $p$ | 所有 $p\in[0,1]$ | $O(n+pn^2)$ |
+| [定理 2](Paper/main.pdf#page=2) · $\mathcal G_F(p)$ | 任意固定图 $F$。在 $F$ 中相邻的点对以概率 $p$ 取为边，其余点对以概率 $1-p$ 取为边 | $D/n\le p\le 1-D/n$ | $O(n+\mu)$ |
+
+对第二种分布，$\mu=p|E(F)|+(1-p)|E(\overline F)|$。特别地，$\mathcal G(n,p)=\mathcal G_{K_n}(p)$。定理 2 还允许各点对使用不同的取边概率 $p_e\in[D/n,1-D/n]$，此时 $\mu=\sum_e p_e$。全范围结论针对齐次模型。对任意 $F$，若取 $p=1$，抽到的图必为 $F$。
+
+令 $T(G,H)$ 表示对两图的顶点编号和输入次序取最坏情形后的运行时间。上确界遍历同一顶点集上的所有简单无向图 $H$。存在绝对常数 $C,D$，使得对所有 $n\ge 1$，在上述各自的范围内都有
 
 $$
 \begin{aligned}
-  \mathbb E_{G\sim G(n,p)}\biggl[\sup_H T(G,H)\biggr]
-      &\le C(n+pn^2),\\
-  \Pr_{G\sim G(n,p)}\biggl[\sup_H T(G,H)>C(n+pn^2)\biggr]
-      &\le \exp\bigl(-(\log n)^4\bigr).
+ \mathbb E\biggl[\sup_H T(G,H)\biggr]&\le C(n+\mu),\\
+ \Pr\biggl[\sup_H T(G,H)>C(n+\mu)\biggr]&\le\exp\bigl(-(\log_2 n)^4\bigr).
 \end{aligned}
 $$
 
-这里的对数以 2 为底。尾界控制的是运行时间，算法对每一对合法输入都给出正确答案。计时从原始边表或邻接表开始，包含预处理和输出。检查 $H$ 时一旦发现差异，就可以提前停止读取。
+尾界只涉及运行时间，算法对每对合法输入都给出正确答案。计时从原始边表或邻接表开始，包含预处理和输出。发现差异时可以提前停止读取 $H$。[命题 11.1](Paper/main.pdf#page=38) 还给出了按实际边数计的尾界。
 
-**线性指什么？** 顶点数加上 $G$ 的期望边数为 $n+p\binom n2=\Theta(n+pn^2)$。仅写出完整标号和规范边表就需要同阶的期望时间。当 $p=O(1/n)$ 时，期望时间为 $O(n)$。当 $p=\Theta(1/n)$ 时，[第 2 节](Paper/main.pdf#page=5) 证明即使只需精确回答是否同构，也有匹配的线性下界。对于均匀抽取的 $m$ 边图，[推论 8.2](Paper/main.pdf#page=30) 给出 $O(n+m)$ 的期望时间。
+**线性指什么？** 写出完整标号和排好序的规范边表就需要 $\Omega(n+|E(G)|)$ 次字操作，所以两条期望时间界都已达到最优量级。在齐次模型下，$n+\mu=n+p\binom n2=\Theta(n+pn^2)$。当 $p=O(1/n)$ 时，它关于 $n$ 线性。当 $p=\Theta(1/n)$ 时，[命题 2.1](Paper/main.pdf#page=6) 证明即使只需精确判定是否同构，面对任意目标图也有匹配的线性下界。对均匀抽取的 $k$ 边图，[推论 11.2](Paper/main.pdf#page=39) 给出 $O(n+k)$ 的期望时间。
 
 ### 从哪里开始
 
-- **直观看算法**。打开[在线演示](https://xuda-ye-math.github.io/Graph-Linear/Algorithm/?lang=zh)或本地的 [Algorithm/index.html](Algorithm/index.html)，点击“开始演示”。默认图对展示如何找回被打乱的编号。[保度换边](https://xuda-ye-math.github.io/Graph-Linear/Algorithm/?lang=zh&example=switched)展示一条六点路径如何在度数不变的情况下变成一个三角形和一条三点路径。可用[演示说明](Algorithm/README.md)中的边表格式输入自己的图。
-- **阅读证明**。先看[已有结果对比](Paper/main.pdf#page=3)和[算法概览](Paper/main.pdf#page=4)，再看[核分解与种子传播](Paper/main.pdf#page=12)、[颜色细化](Paper/main.pdf#page=20)和[总时间分析](Paper/main.pdf#page=28)。[证明提纲](Pseudo-Proofs/README.md)列出各部分的依赖关系。
-- **复现实验**。[Julia 程序](Codes/README.md)和[实验报告](Codes/results/REPORT.md)提供运行方法、[原始计时](Codes/results/formal/raw.csv)和[汇总数据](Codes/results/formal/summary.csv)。图中每个点取 30 对同构图的平均值。原型的精确搜索最坏可能耗时指数级，论文的期望时间保证针对论文算法。
+- [在线演示](https://xuda-ye-math.github.io/Graph-Linear/Algorithm/?lang=zh)默认展示随机重标号。[按固定图取边](https://xuda-ye-math.github.io/Graph-Linear/Algorithm/?lang=zh&example=template)展示如何以一个环为 $F$ 抽取 $G$。可以改变 $p$，也可以输入自己的 $F$。[保度换边](https://xuda-ye-math.github.io/Graph-Linear/Algorithm/?lang=zh&example=switched)展示六点路径如何在所有点度数不变的情况下分成两个分量。详见[演示说明](Algorithm/README.md)。
+- [表 1](Paper/main.pdf#page=3) 和[表 2](Paper/main.pdf#page=5) 分别比较两种模型的已有结果。[算法 1](Paper/main.pdf#page=8) 给出统一的规范标号和比较过程。[算法 2](Paper/main.pdf#page=13) 和[算法 3](Paper/main.pdf#page=14) 处理核分解与种子传播。
+- 对各点对概率不同的情形，先看[分批发送颜色](Paper/main.pdf#page=21)和[度数奇偶划分](Paper/main.pdf#page=24)，再看[稠密块变换](Paper/main.pdf#page=29)和[分阶段处理剩余分量](Paper/main.pdf#page=35)。[第 11 节](Paper/main.pdf#page=38) 汇总两条定理的证明。[证明提纲](Pseudo-Proofs/README.md)列出了依赖关系。
+- [第 12 节和图 3](Paper/main.pdf#page=41) 只测试 $G\sim\mathcal G(n,c/n)$ 与随机重标号副本。每点取 30 对图的单线程平均用时，每对计时 3 次。$n=262{,}144$、$c=6$ 时均值为 **545 毫秒**。图中虚线的斜率为一，实测每点耗时仍随规模变化。网页与 [Julia 原型](Codes/README.md)采用简化的细化流程和最坏可能耗时指数级的精确搜索。这组数据没有测试论文算法 4–7 或定理 2 的时间界。详见[实验报告](Codes/results/REPORT.md)和[原始计时](Codes/results/formal/raw.csv)。

@@ -14,6 +14,9 @@ function check(g,h,mode,kind){
   const why=result.rejection||'equal';reasons[why]=(reasons[why]||0)+1;
   const meta={g,h,result,mode,kind};
   for (const s of slides) {
+    if(['select','batch','full','degrees','trial','search'].includes(s.kind))assert.equal(s.num,0);
+    if(s.kind==='two')assert.equal(s.num,1);
+    assert(Number.isInteger(s.num)&&s.num>=0&&s.num<=3);
     steps[s.kind]=(steps[s.kind]||0)+1;
     for(const en of [false,true]) {
       const [head,text]=Replay.describe(s,(x,y)=>en?y:x,meta);
@@ -26,7 +29,7 @@ function check(g,h,mode,kind){
   }
   count++;
 }
-for(const id of ['seeds','regular','switched','trees','refinement','dense','intro','pentagon']){
+for(const id of ['seeds','regular','switched','trees','refinement','dense','intro','template','pentagon']){
   const {g,h,mode,kind}=Samples.preset(id); check(g,h,mode,kind);
 }
 const seeded=Samples.preset('seeds').g;

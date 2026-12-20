@@ -9,7 +9,7 @@ const {GL,Samples}=require('../engine.js');
 const entry=pathToFileURL(resolve(__dirname,'../index.html')).href;
 const executablePath=process.env.CHROMIUM_PATH;
 const errors=[];
-const scenarios=['intro','switched','seeds','refinement','regular','dense','trees','pentagon'];
+const scenarios=['intro','template','switched','seeds','refinement','regular','dense','trees','pentagon'];
 async function run(browser) {
   const tab=await browser.newPage({offline:true,viewport:{width:1366,height:768},reducedMotion:'reduce'});
   tab.setDefaultTimeout(5000);
@@ -79,7 +79,10 @@ async function run(browser) {
   await key('Escape');
   await click('#expandG');assert.equal(await count('#panelG.big'),1);
   await key('Escape');assert.equal(await count('.board.big'),0);
-  await click('#help');assert.equal(await count('.guide-section a'),5);
+  await click('#help');
+  const pages=[8,13,14,21,24,29,35].map(n=>'../Paper/main.pdf#page='+n);
+  assert.equal(await loc('a.paper').getAttribute('href'),pages[0]);
+  assert.deepEqual(await loc('.guide-section a').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),pages);
   await click('#close');
   console.log('Playback, inspection, mapping, labels, evidence and controls passed.');
 
@@ -91,6 +94,12 @@ async function run(browser) {
     assert.equal(await loc('#route').inputValue(),mode);
     await checkSize('G',g.n,g.edges.length);
     await checkSize('H',h.n,h.edges.length);
+    if(id==='template'){
+      assert(await loc('#n').isDisabled());
+      assert.equal(await count('#graphG .in-f'),9);
+      assert.equal(await count('#graphG .outside-f'),5);
+      assert.match(await txt('#extra'),/13\.75/);
+    }
     await click('#steps');
     const max=Number(await loc('#progress').getAttribute('max'));
     assert.equal(await count('#guide-list button'),max+1);
@@ -98,6 +107,11 @@ async function run(browser) {
     for(let i=1;i<=max;i++){
       await jump(i);total++;
       const title=await txt('#step-title');
+      if(await count('#subline a')){
+        const ref=await loc('#subline a').getAttribute('href');
+        assert(pages.slice(0,3).includes(ref));
+      }
+      assert.equal(await count('#graphG .outside-f'),0);
       assert(!/undefined|NaN/.test(title+' '+await txt('#explain')));
       assert.equal(await count('#guide-list [aria-current=step]'),1);
       if(i<max)assert(await loc('#result').isHidden());
@@ -121,6 +135,8 @@ async function run(browser) {
     await click('#result');
     if(expected.isomorphic)assert.equal(await count('[data-map]'),g.n);
     const result=JSON.parse(await download('#save-json'));
+    if(id==='template')assert.deepEqual(result.sampling,{F:Samples.cycle(10),p:.85});
+    else assert(!('sampling' in result));
     assert.deepEqual(result.mapping,expected.mapping);
     assert.deepEqual(result.rejectedBy,expected.rejection);
     assert.deepEqual(result.canonical.edges,expected.canonical.edges);
@@ -132,6 +148,40 @@ async function run(browser) {
     } else await key('Escape');
   }
   console.log(scenarios.length+' examples and '+total+' replay steps passed.');
+
+  await pair('template');await click('#sampling');
+  assert.equal(await count('#template-preview circle'),10);
+  assert(await loc('input[value=fixed]').isChecked());
+  assert.match(await txt('#sampling-mean'),/13\.75/);
+  assert.match(await txt('#law-description'),/D\/n ≤ p ≤ 1−D\/n/);
+  await fill('#model-p',.99999999);assert.match(await txt('#sampling-mean'),/0\.99999999/);
+  await fill('#template-edges','2');assert(await loc('#use-cycle').isDisabled());
+  await click('#use-complete');assert.equal(await count('#template-preview circle'),2);
+  await fill('#template-edges','4');await click('#use-cycle');
+  assert.deepEqual(Samples.parse(await loc('#template-edges').inputValue()),Samples.cycle(4));
+  await fill('#template-edges','4\n0 1\n1 0');await click('#sample-apply');
+  assert(await loc('#sampling-error').isVisible());
+  await fill('#template-edges','4\n0 1\n1 2');await fill('#model-p',1);
+  assert.equal(await count('#template-preview circle'),4);
+  await click('#sample-apply');await ready();
+  await checkSize('G',4,2);await checkSize('H',4,2);
+  assert.equal(await count('#graphG .in-f'),2);
+  await fill('#p',0);await click('#drawG');await ready();
+  await checkSize('G',4,4);await checkSize('H',4,4);
+  assert.equal(await count('#graphG .outside-f'),4);
+  await click('#drawH');await ready();
+  await choose('#route','refine');await ready();
+  await click('#lang');await click('#sampling');
+  assert.deepEqual(Samples.parse(await loc('#template-edges').inputValue()),Samples.parse('4\n0 1\n1 2'));
+  await click('#use-source');assert.equal(Samples.parse(await loc('#template-edges').inputValue()).edges.length,4);
+  await click('#use-cycle');assert.deepEqual(Samples.parse(await loc('#template-edges').inputValue()),Samples.cycle(4));
+  await click('#use-complete');await fill('#model-p',1);await click('#sample-apply');await ready();
+  await checkSize('G',4,6);
+  await click('#sampling');await loc('input[value=uniform]').check();
+  assert(await loc('#template-controls').isHidden());
+  await fill('#model-p',0);await click('#sample-apply');await ready();
+  await checkSize('G',4,0);assert(await loc('#n').isEnabled());await click('#lang');
+  console.log('Fixed F, edge lists, probability endpoints, mode changes and uniform sampling passed.');
 
   await pair('intro');await choose('#speed','4');
   await click('#play');await loc('#player.yes').waitFor({timeout:10500});
@@ -181,7 +231,7 @@ async function run(browser) {
   console.log('Autoplay, all seven H modes, editing, validation, endpoints and route changes passed.');
 
   await pair('seeds');
-  for (const [width,height] of [[1440,900],[1280,720],[1024,768],[820,1050],[650,850],[539,900],[430,850],[390,844],[360,720],[320,697]]) {
+  for (const [width,height] of [[1440,900],[1280,720],[1024,768],[910,820],[820,1050],[650,850],[539,900],[430,850],[390,844],[360,720],[320,697]]) {
     await tab.setViewportSize({width,height});
     for(const language of ['zh-CN','en']){
       if(await loc('html').getAttribute('lang')!==language)await click('#lang');
@@ -201,7 +251,7 @@ async function run(browser) {
       assert(report.active>0);
     }
   }
-  await click('#examples');assert.equal(await count('.example'),8);
+  await click('#examples');assert.equal(await count('.example'),9);
   await click('[data-example="regular"]');await ready();
   await click('#end');assert.match(await txt('#step-title'),/Not isomorphic/);
   await click('#result');await click('#close');
@@ -209,7 +259,7 @@ async function run(browser) {
   assert.equal(await count('.big'),0);
   await click('#lang');
   await click('#help');await key('Escape');
-  for(const [id,n,yes] of [['pentagon',5,true],['switched',6,false],['seeds',17,true],['regular',8,false]]){
+  for(const [id,n,yes] of [['template',10,true],['pentagon',5,true],['switched',6,false],['seeds',17,true],['regular',8,false]]){
     await tab.goto(entry+'?lang=en&example='+id);await ready();
     assert.equal(await loc('html').getAttribute('lang'),'en');
     assert.equal(await loc('#project').getAttribute('href'),'../index.html');

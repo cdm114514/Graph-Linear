@@ -22,29 +22,11 @@ Work in the middle part of the sparse range. Let $I$ be the isolated vertices in
 <a id="seeds::lem::isolated"></a>`lem::isolated` << [def::exposure](#seeds::def::exposure), [model::def::scales](model.md#model::def::scales)
 
 **Lemma (Many possible leaves).**
-Except with negligible probability,
-$|I|\ge \tfrac12 n e^{-2D\ell}$.
+For some $\gamma_D>0$ we have $|I|\ge\gamma_D n$ except with probability $\exp(-\Omega_D(n))$.
 
 **Proof.**
-Write $X_v$ for the indicator of being isolated in the whole graph and $X=\sum_v X_v$. Then $|I|\ge X$ and $\mathbb E X=n(1-p)^{n-1}\ge n e^{-2D\ell}$ for all sufficiently large $n$.
-
-For nonnegative functions $g_v$ of just the edges incident to $v$,
-
-$$
-     \mathbb E\prod_v g_v\le \prod_v(\mathbb E g_v^2)^{1/2}.
-$$
-
-Indeed integrate over one independent edge at a time. Only two factors involve that edge. Cauchy–Schwarz replaces each by its root mean square in that coordinate. Iteration gives the stated bound. For $Y\in[0,1]$, the function $z\mapsto\ln\mathbb E e^{z(Y-\mathbb EY)}$ and its first derivative vanish at zero. Its second derivative is the variance under exponential tilting, at most $1/4$. Thus $\mathbb E e^{z(Y-\mathbb EY)}\le e^{z^2/8}$.
-
-Taking $g_v=\exp(-t(X_v-\mathbb EX_v))$ for $t>0$ bounds the centered moment for $X$ by $e^{nt^2/4}$. Markov's inequality at $t=\mathbb EX/n$ gives
-
-$$
- \Pr(X\le \mathbb E X/2)
- \le \exp(-(\mathbb E X)^2/(4n))
- \le \exp(-n e^{-4D\ell}/4).
-$$
-
-Since $D$ is fixed, the last quantity is negligible. $\blacksquare$
+Take a fixed set of $k=\lfloor n/(8D)\rfloor$ points. Its internal edge count has mean at most $k/16$. By [tails](model.md#model::lem::tails) it is at most $k/4$ except with probability at most $(e/4)^{k/4}$. Thus at least half its points have no neighbor inside.
+Conditional on the induced graph, each of those points has no neighbor outside with probability $(1-p)^{n-k}\ge e^{-2D}$ for all large $n$, independently across the points. The lower tail in [tails](model.md#model::lem::tails) gives the result since every isolated point belongs to $I$. $\blacksquare$
 
 ---
 
@@ -57,11 +39,11 @@ $$
         \mu=\frac{|I|p}{1-p+cp}
 $$
 
-and multiply the failure bound by $O(\sqrt n)$. In this experiment the bit probability $\pi=\Pr(d_1(v)>0)$ and candidate probability $\rho=\Pr(d_1(v)\ge s)$ satisfy
+and multiply the failure bound by $O(\sqrt n)$. In this independent Poisson experiment, for some $c_D>0$, the bit probability $\pi=\Pr(d_1(v)>0)$ and candidate probability $\rho=\Pr(d_1(v)\ge s)$ satisfy
 
 $$
- \min(\pi,1-\pi)\ge e^{-O_D(\ell)},\qquad
- e^{-O_D(\ell^6)}\le \rho \le e^{-\Omega(\ell^5\log\ell)}.
+ \min(\pi,1-\pi)\ge c_D,\qquad
+ e^{-O_D(\ell^5\log\ell)}\le \rho \le e^{-\Omega(\ell^5\log\ell)}.
 $$
 
 **Proof.**
@@ -73,7 +55,7 @@ $$
 
 Every leaf at a branch vertex is one of these attachments. The vector of counts including the no-neighbor box is multinomial. Take independent Poisson variables with means $|I|$ times the box probabilities. Conditioning their sum to equal $|I|$ gives precisely this multinomial law, by the product mass formula. The sum is Poisson of mean $|I|$, and Stirling's formula bounds the conditioning cost by $O(\sqrt n)$.
 
-Here $e^{-O_D(\ell)}\le\mu\le2D\ell$, using $np\ge1/16$ and the lower bound on $|I|$. The bit probabilities are $1-e^{-\mu}$ and $e^{-\mu}$. For the lower bound on $\rho$ use $e^{-\mu}\mu^s/s!$ with $s=\ell^5$. The upper bound follows from [tails](model.md#model::lem::tails). The statements are vacuous for an empty kernel. $\blacksquare$
+Here, after decreasing $c_D$ if needed, $c_D\le\mu\le2D$, using $np\ge1/16$ and the lower bound on $|I|$. The bit probabilities are $1-e^{-\mu}$ and $e^{-\mu}$. For the lower bound on $\rho$ use $e^{-\mu}\mu^s/s!$ with $s=\ell^5$. The upper bound follows from [tails](model.md#model::lem::tails). The statements are vacuous for an empty kernel. $\blacksquare$
 
 ---
 
@@ -83,7 +65,9 @@ Here $e^{-O_D(\ell)}\le\mu\le2D\ell$, using $np\ge1/16$ and the lower bound on $
 In the middle part of the sparse range the first kernel test passes except with negligible probability.
 
 **Proof.**
-Use [isolated](#seeds::lem::isolated) and [occupancy](#seeds::lem::occupancy). In the independent experiment the candidate count is dominated by a binomial variable with $n$ trials of probability $\rho$. The probability of exceeding $n e^{-\ell^5}$ is negligible even after multiplication by $O(\sqrt n)$, since this threshold is $n^{1-o(1)}$ and the mean is smaller by a factor tending to zero, by [tails](model.md#model::lem::tails). Separately [small](pairing.md#pairing::lem::small) gives $\Delta\le L$ except with negligible probability. Since $(1+L)^{3r+2}=\exp(O(\ell^3))$, these two bounds imply the first test. No conditioning on the full maximum degree was used to generate the marks. $\blacksquare$
+Use [isolated](#seeds::lem::isolated) and [occupancy](#seeds::lem::occupancy). In the independent experiment the candidate count is dominated by a binomial variable with $n$ trials of probability $\rho$.
+The probability of exceeding $n e^{-\ell^5}$ is negligible even after multiplication by $O(\sqrt n)$, since this threshold is $n^{1-o(1)}$ and the mean is smaller by a factor tending to zero, by [tails](model.md#model::lem::tails). Separately [small](pairing.md#pairing::lem::small) gives $\Delta\le L$ except with negligible probability.
+Since $(1+L)^{3r+2}=\exp(O(\ell^3))$, these two bounds imply the first test. No conditioning on the full maximum degree was used to generate the marks. $\blacksquare$
 
 ---
 
@@ -109,7 +93,8 @@ for large $n$, since $h_0$ grows quadratically in $\ell$. At greater height expo
 Except with negligible probability the marked radius-$r$ types of *all* branch vertices with tree balls of radius $3r$ are pairwise distinct.
 
 **Proof.**
-Under [occupancy](#seeds::lem::occupancy) consider two such distinct centers for a fixed kernel. If their radius-$r$ balls are disjoint, expose one and apply [type](#seeds::lem::type) to the other. If their distance is at most $2r$, both balls and the path between their centers lie in a single tree ball of radius $3r$. At either center only one incident branch points along that path. The degree is at least three, so any rooted isomorphism must match at least one branch pointing away from the path to another pointing away. Those two subtrees are disjoint, have height $r-1$ and branch at least twice at each interior vertex.
+Under [occupancy](#seeds::lem::occupancy) consider two such distinct centers for a fixed kernel. If their radius-$r$ balls are disjoint, expose one and apply [type](#seeds::lem::type) to the other. If their distance is at most $2r$, both balls and the path between their centers lie in a single tree ball of radius $3r$.
+At either center only one incident branch points along that path. The degree is at least three, so any rooted isomorphism must match at least one branch pointing away from the path to another pointing away. Those two subtrees are disjoint, have height $r-1$ and branch at least twice at each interior vertex.
 
 A union bound over at most $n^2$ center pairs and $n^2$ choices of matched branches thus gives
 
@@ -128,9 +113,12 @@ Except with negligible probability, every vertex of the kernel with a tree ball 
 
 **Proof.**
 
-1. **Finding names.** In each incident branch of such a vertex $v$ there are at least $2^{R-1}$ vertices at distance $R$. In the experiment of [occupancy](#seeds::lem::occupancy), the probability that some such branch has no candidate at that distance is at most $n^2 e^{-\rho 2^{R-1}}$. This is negligible even after restoring the conditioning since $R=\ell^8$ and $\rho\ge e^{-O_D(\ell^6)}$. Use [isolated](#seeds::lem::isolated) to remove the exceptional revealed data. Every candidate so found has a tree ball of radius $3r$, because $R+3r\le4R$. By [distinct](#seeds::lem::distinct) these candidates are all seeds outside another negligible event.
+1. **Finding names.** In each incident branch of such a vertex $v$ there are at least $2^{R-1}$ vertices at distance $R$. In the experiment of [occupancy](#seeds::lem::occupancy), the probability that some such branch has no candidate at that distance is at most $n^2 e^{-\rho 2^{R-1}}$.
+   This is negligible even after restoring the conditioning since $R=\ell^8$ and $\rho\ge e^{-O_D(\ell^5\log\ell)}$. Use [isolated](#seeds::lem::isolated) to remove the exceptional revealed data. Every candidate so found has a tree ball of radius $3r$, because $R+3r\le4R$.
+   By [distinct](#seeds::lem::distinct) these candidates are all seeds outside another negligible event.
 
-2. **Locating the vertex.** Seeds have unique names by construction. At a nonseed $v$ the two incoming messages come from different branches. All walks of length at most $R$ ending at $v$ stay in its tree ball and a nonbacktracking walk in a tree is a simple path. The two seed names are therefore distinct. Concatenating the first walk with the reversal of the second gives their unique path inside this tree ball, through $v$. Suppose $w$ has the same color.
+2. **Locating the vertex.** Seeds have unique names by construction. At a nonseed $v$ the two incoming messages come from different branches. All walks of length at most $R$ ending at $v$ stay in its tree ball and a nonbacktracking walk in a tree is a simple path. The two seed names are therefore distinct.
+   Concatenating the first walk with the reversal of the second gives their unique path inside this tree ball, through $v$. Suppose $w$ has the same color.
 
    It gives a nonbacktracking walk between those same seeds, with the same two lengths, because distinct incoming arcs prevent a reversal at $w$. Every point on that walk lies within distance $3R$ of $v$ by its total length bound $2R$. The walk must coincide with the unique path. The length from the first named seed fixes the position, so $w=v$. $\blacksquare$
 
@@ -139,7 +127,8 @@ Except with negligible probability, every vertex of the kernel with a tree ball 
 <a id="seeds::thm::sparse"></a>`thm::sparse` << [pairing::def::range](pairing.md#pairing::def::range), [kernel::def::trial](kernel.md#kernel::def::trial), [model::def::scales](model.md#model::def::scales)
 
 **Theorem (Success on the sparse range).**
-Uniformly over $0\le np\le D\ell$ the kernel procedure accepts and returns an exact canonical labeling in $O(n+m)$ time except with negligible probability. On every input its acceptance or decline costs $O(n+m)$.
+Uniformly over $0\le np\le D$ the kernel procedure accepts and returns an exact canonical labeling in $O(n+m)$ time except with negligible probability. On every input its acceptance or decline costs $O(n+m)$.
 
 **Proof.**
-Use [small](pairing.md#pairing::lem::small) at $np\le1/16$. For larger $np$ use [first](#seeds::lem::first) and combine the unconditional bounds of [balls](pairing.md#pairing::prop::balls) and [reach](#seeds::lem::reach). Outside their exceptional events $u\le\exp(O(\ell^9))\le 2^{\ell^{10}}$, giving the second test. The deterministic assertion and correctness follow from [completion](kernel.md#kernel::prop::completion). This covers $np=1+o(1)$ with no assumption about the emerging core's size. $\blacksquare$
+Use [small](pairing.md#pairing::lem::small) at $np\le1/16$. For larger $np$ use [first](#seeds::lem::first) and combine the unconditional bounds of [balls](pairing.md#pairing::prop::balls) and [reach](#seeds::lem::reach). Outside their exceptional events $u\le\exp(O(\ell^9))\le 2^{\ell^{10}}$, giving the second test.
+The deterministic assertion and correctness follow from [completion](kernel.md#kernel::prop::completion). This covers $np=1+o(1)$ with no assumption about the emerging core's size. $\blacksquare$

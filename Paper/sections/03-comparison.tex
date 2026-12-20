@@ -20,16 +20,22 @@ A mismatch rejects the pair immediately, even inside a subroutine.
 Otherwise \textsc{Check} returns its argument. For a condition this
 is just its truth value.
 
-The symbol $\bot$ means that the current procedure has declined.
-If \textsc{Kernel} returns $\bot$, we keep the checks and start
-\textsc{Select} from scratch. It returns an ordered partition
-$\mathcal P$ or $\bot$. The latter calls for general canonization by
-\textsc{Exact}. The run on $H$ can reach this call on the whole graph
-only if the run on $G$ has already done so.
+In a round of color refinement each vertex records its old color
+and the multiset of colors of its neighbors. Rank these records to
+obtain new colors, as described below. Write \textsc{Refine} for
+the indicated number of rounds. A discrete partition, with each cell
+a singleton, gives an invariant order. We first test for this outcome
+after two rounds from one color.
 
-The argument $X$ of \textsc{Order} is local.
-\textsc{SortedEdges} applies the given numbering to the original
-edge list and sorts the result.
+The symbol $\bot$ indicates a decline. When \textsc{Kernel} declines,
+start \textsc{Name} afresh on the same working graph. It either
+returns an ordered set $K$ of named vertices, the remaining induced
+graph $J$ and its coloring $P$, or declines in turn. Only a second
+decline calls for general canonization by \textsc{Exact} on the whole
+graph. A whole-graph call on $H$ requires one on $G$. The argument
+$X$ of \textsc{Order} is local. A returned order $(v_0,\ldots,v_{n-1})$
+represents the numbering $\pi_X(v_i)=i$. Build this inverse index in
+$O(n)$ time and use it in \textsc{SortedEdges} on the original list.
 
 \input{algorithms/01-comparison}
 
@@ -56,8 +62,8 @@ edge first and sort the edges by two stable counting passes.
 If all checks are invariant and the returned copies are canonical,
 isomorphic inputs pass every check and give equal lists. Conversely,
 equal lists give the isomorphism in Algorithm~\ref{alg:comparison}.
-The entire output for $G$ is available even if the first check on $H$
-rejects. We prove the required properties of the subroutines below.
+The output for $G$ is complete even if $H$ fails the first check.
+We verify the subroutine properties below.
 
 \subsection{Ranking integer lists}
 
@@ -83,10 +89,10 @@ value and its address. Sort these records by length, position and value
 in that order of priority. The first two fields are bounded by $P$.
 
 For lists of length $h$ write $a_h$ for their number. At each position
-of these lists replace the values occurring there by consecutive ranks
-and write them back at the saved addresses. The new alphabet for that
-position has size at most $a_h$. This preserves every lexicographic
-comparison between lists of the same length.
+replace the values in these lists by consecutive ranks and write them
+back at the saved addresses. The new alphabet at that position has
+size at most $a_h$. This preserves lexicographic order among lists
+of that length.
 
 Process each nonempty group of equal lengths from the last position
 to the first. Initially the empty suffix has one rank. At a position
@@ -99,11 +105,14 @@ of distinct shorter lists. The total work after the initial sorts is
 linear since $\sum_h(h+1)a_h=P+a$.
 \end{proof}
 
-A fixed number of additional integer fields may be included by further
-counting passes. For example, when refining a cell by a multiset of
+A fixed number of extra integer fields of range $O(a+P+M)$ can
+be included by further counting passes. For example, when refining a cell by a multiset of
 neighbor colors we rank the multiset and then rank the pair consisting
 of the old color and this rank. The first coordinate keeps different
-old cells distinct.
+old cells distinct. Thus one round on $u$ vertices with $h$ neighbor
+entries and colors compressed to $1,\ldots,u$ costs $O(u+h)$.
+The same rule applies to a symmetric zero-one matrix given by its
+list of ones. A diagonal one contributes one entry.
 
 \subsection{Exact labeling on a small set}
 
@@ -114,9 +123,9 @@ On $u$ vertices, a graph with vertex colors, or a set with colors on
 vertices and ordered pairs, admits deterministic canonical labeling
 in time bounded by a nondecreasing function
 \begin{equation}\label{eq:exact}
-                         f(u)=\exp\bigl(O(\log^j(u+2))\bigr)
+                         f(u)=\exp\bigl(A_0\log^j(u+2)\bigr)
 \end{equation}
-for a fixed integer $j\Ge3$. The input colors may be arbitrary word
+for absolute constants $A_0>0$ and integer $j\Ge3$. The input colors may be arbitrary word
 ranks. The cost includes local compression and recovery of the order
 in the original indexing.
 \end{lemma}
@@ -155,8 +164,8 @@ has the empty order.
 Only local indices and ranks of $O(\log(u+2))$ bits enter the bit
 computation. A polynomial overhead for encoding, decoding and sequential
 tape simulation is absorbed in \eqref{eq:exact}, enlarging the fixed
-constants if necessary. No array of the order of the ambient graph is
-initialized for a local call.
+constants if necessary. A local call initializes no array indexed by
+the whole graph.
 \end{proof}
 
 We call this procedure \textsc{Exact}. When components computed with
@@ -168,13 +177,16 @@ with different global colors illustrate why this is necessary.
 
 % PP Pseudo-Proofs/model.md#model::def::scales
 % PP Pseudo-Proofs/model.md#model::lem::budget
-The graph procedures use the two integers
+For the graph of order $n$, set
 \begin{equation}\label{eq:scales}
          b=\lceil\log(n+2)\rceil,\qquad
-         \ell=\max(2,\lceil\log b\rceil).
+         \ell=\max(2,\lceil\log b\rceil),\qquad
+         L=b^{j+3}.
 \end{equation}
 The lower bound $j\Ge3$ in Lemma~\ref{lem:exact} is for convenience.
-Increasing this exponent leaves the algorithm unchanged.
+Raising the exponent leaves the algorithm unchanged. It uses only
+$b$ and $\ell$. All estimates use the original order $n$, even for
+induced subgraphs.
 Call an event \emph{negligible}
 if its probability is at most $\exp(-\Omega(b^{j+2}))$ uniformly in
 the range under discussion. A polynomial number of such bounds with
@@ -198,19 +210,40 @@ mean $\mu$, then
  \Pr(Z\Le\mu/2)\Le e^{-\mu/8},\qquad
  \Pr(Z\Ge t)\Le(e\mu/t)^t \quad(t\Ge\mu,\ t>0).
 \end{equation*}
-For a binomial variable with $h\Ge1$ trials and success probability
-$0<q<1$, the largest point mass is $O(1/\sqrt{hq(1-q)})$.
+For a sum of independent indicators of variance $v>0$, the largest
+point mass is $O(v^{-1/2})$.
 \end{lemma}
 
 \begin{proof}
 For real $s$ we have $\mathbb E\bigl[e^{sZ}\bigr]\Le
 \exp(\mu(e^s-1))$. Apply Markov's inequality with $s=-\ln 2$ or
 $s=\ln(t/\mu)$, treating the degenerate cases directly.
-For the last assertion use Fourier inversion on the integers.
-The modulus of the characteristic function at $x\in[-\pi,\pi]$ is
+For the mass bound use Fourier inversion. With success probabilities
+$q_i$, the characteristic function at $x\in[-\pi,\pi]$ has modulus
 \begin{equation*}
-   \bigl(1-4q(1-q)\sin^2(x/2)\bigr)^{h/2}
-       \Le \exp\bigl(-2hq(1-q)x^2/\pi^2\bigr).
+   \prod_i\bigl(1-4q_i(1-q_i)\sin^2(x/2)\bigr)^{1/2}
+       \Le \exp\bigl(-2v x^2/\pi^2\bigr).
 \end{equation*}
 Integrating and dividing by $2\pi$ gives the bound.
+\end{proof}
+
+% PP Pseudo-Proofs/model.md#model::lem::differences
+\begin{lemma}[Bounded differences]\label{lem:differences}
+Let $Z$ be a function of at most $n$ independent variables. If changing
+one variable changes $Z$ by at most $h>0$, then for $t>0$,
+\begin{equation*}
+       \Pr\bigl(Z>\mathbb E\bigl[Z\bigr]+t\bigr)\Le \exp(-2t^2/(nh^2)).
+\end{equation*}
+\end{lemma}
+
+\begin{proof}
+Reveal the variables successively and track the conditional mean
+of $Z$. Given the past, its next increment has mean zero and lies in
+an interval of length at most $h$, by averaging over the same remaining
+variables. For any such increment the logarithm of its moment generating
+function and its derivative vanish at zero. The second derivative is
+a variance under exponential tilting, at most $h^2/4$ by comparison
+with the midpoint of the interval. Thus each conditional exponential
+moment at $s>0$ is at most $\exp(s^2h^2/8)$. Iterating this bound and
+applying Markov's inequality with $s=4t/(nh^2)$ proves the result.
 \end{proof}

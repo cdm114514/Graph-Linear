@@ -4,8 +4,10 @@ const Playback = (() => {
   const phases = ['size','complement','degrees','peel','kernel','seeds','message','names',
     'decline','two','select','full','batch','parts','search','restore','canonical'];
   const fixed = (n,x) => Array.from({length:n},()=>x);
-  const algorithm = {size:1,complement:1,degrees:1,peel:2,kernel:2,seeds:2,message:3,
-    names:2,decline:2,two:4,select:4,full:4,batch:5,restore:2,canonical:1,result:1};
+  // Only link matching operations. The prototype's class selection and
+  // propagation are different from the paper's Algorithms 4–7.
+  const algorithm = {size:1,complement:1,peel:2,kernel:2,seeds:2,message:3,
+    names:2,decline:2,two:1,restore:2,canonical:1,result:1};
 
   function build(g,h,result) {
     const input={kind:'input',i:0,data:{}};
@@ -29,7 +31,7 @@ const Playback = (() => {
         };
         const a=xs[Math.min(k,xs.length-1)]||heldSide(left),b=ys[Math.min(k,ys.length-1)]||heldSide(right);
         if(!a||!b) throw Error("Unpaired stage: "+kind);
-        const num=algorithm[kind] || (result.left.route==='kernel'?2:5);
+        const num=algorithm[kind] || (kind==='parts' && result.left.route==='kernel'?2:0);
         const slide={kind,num,a,b,k:k+1,held:[k>=xs.length,k>=ys.length],kernel:lists.map(v=>v.kernel)};
         // Build a display-only common dictionary from the actual signatures.
         // No local rank in G is compared directly with a local rank in H.
@@ -125,7 +127,7 @@ const Playback = (() => {
           random:t('两图独立抽取。先检查顶点数和边数，任一不同就能排除同构。','The graphs are independent. A difference in either vertex or edge count rules out an isomorphism.'),
           count:t('H 和 G 的边数相同。下一步要检查哪些顶点有相同的度数。','H has the same number of edges as G. Do their degree counts also match?'),
           switch:t('两条边已交换端点，每个顶点的度数不变。换边后仍可能同构。','Two edges exchanged endpoints. All degrees are unchanged. The switch may or may not change the graph up to isomorphism.'),
-          flip:t('H 翻转了一个点对的邻接关系。观察哪一项检查最先发现差异。','One pair changed adjacency. Which check first detects the difference?'),
+          flip:t('H 比 G 多一条边或少一条边。观察哪一项检查最先发现差异。','One edge was added or removed. Which check first detects the difference?'),
           complement:t('H 恰好含有 G 缺少的边。试着判断 G 是否与自己的补图同构。','H has exactly the edges missing from G. Is G isomorphic to its own complement?'),
           manual:t('顶点的位置和编号都可以改变。要找的是一个保持所有相邻关系的双射。','Positions and labels can change. The goal is a bijection preserving adjacency.')
         };

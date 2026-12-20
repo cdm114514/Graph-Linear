@@ -1,164 +1,115 @@
 ---
 namespace: propagation
 imports:
-  - kernel.md
   - model.md
   - records.md
-  - refinement.md
 ---
 
-# Propagating singleton colors and bounding active lists
+# Disjoint batches of senders
 
-The algorithm repeatedly uses only the vertices that have just become singletons. To estimate the work we count all visits to vertices still waiting for a name.
-
----
-
-<a id="propagation::def::steps"></a>`def::steps` << [refinement::def::select](refinement.md#refinement::def::select), [model::def::scales](model.md#model::def::scales)
-
-**Definition (Active sets).**
-If the selection phase fails, canonize the whole graph by [relations](model.md#model::lem::relations). On success let $S_{-1}=V$ and let $S_0$ be the vertices in nonsingleton cells. For $i=0,\ldots,b-1$ give permanent names to $A_i=S_{i-1}\setminus S_i$ in their current color order, after all older permanent names. Refine the cells on $S_i$ using neighbors in $A_i$, keeping the previous color as part of the signature. Set $S_{i+1}$ equal to the new nonsingleton union.
-
-Name the final new singletons $S_{b-1}\setminus S_b$ in the same way. Put $S=S_b$ and use [residual](records.md#records::prop::residual) with the permanent names and the current colors on $S$. The selection phase followed by these instructions is the second procedure.
+We first give a naming procedure on a set of vertices with ordered initial colors. Its probabilistic input is a bound on conditional probabilities. In particular, conditioning on the colors need not preserve a product distribution.
 
 ---
 
-<a id="propagation::lem::active"></a>`lem::active` << [def::steps](#propagation::def::steps), [model::def::input](model.md#model::def::input), [model::def::canonical](model.md#model::def::canonical), [model::def::scales](model.md#model::def::scales)
+<a id="propagation::def::reservoir"></a>`def::reservoir` << [model::def::input](model.md#model::def::input), [model::def::canonical](model.md#model::def::canonical)
 
-**Lemma (Active work and row agreement).**
-The second procedure is exact and invariant on all inputs. After successful selection its additional time is bounded by
+**Definition (Available rows).**
+Work at order $N$ and put $d=2^{20}$, $h_0=40$ and $r_0=2^{14}$. A set $W$ of at least $N/16$ vertices comes with initial ordered cells of size at most $N2^{-r_0}$. Each edge indicator on $W$ is the sum modulo two of a fixed matrix entry and one auxiliary bit per unordered pair.
+In the analysis expose $W$, the initial ordered partition, the fixed matrix and any other initial information, leaving the actual entries of the induced graph unexposed. In each such conditional law of positive probability, for every bit given all the other bits require that its conditional probability of being one lie in
 
 $$
- O\left(n+m+\sum_{i=0}^{b-1}|S_{i-1}|\right)
-       +\sum_{T\ \mathrm{component\ of}\ G[S]} f(|T|).
+                         [d/(4N),4d/N].
 $$
 
-If $x,y$ are in the same cell of $S_{i+1}$, their adjacency bits agree at every vertex outside $S_i$.
+The requirement applies to all data of positive probability. The graph on $W$ is visible to the algorithm, the fixed matrix and bits are used only in the proof.
+
+---
+
+<a id="propagation::def::batch"></a>`def::batch` << [def::reservoir](#propagation::def::reservoir)
+
+**Definition (Sending a batch).**
+A batch consists of a set $S$ of previously unused senders partitioned into ordered cells. Write $s=2^{-h}$ and $\beta=2^{-r}$. We require
+
+$$
+ sN\le |S|\le 2sN,\qquad |C|\le \beta N\quad\text{for every sender cell }C.
+$$
+
+The unused vertices outside $S$ receive the multiset of colors of their neighbors in $S$ as a sorted word. The eligible cells for the next batch are the classes of identical nonempty words of size at most a specified cutoff. Rank them first by length and then lexicographically.
+Take a prefix of whole eligible cells, stopping as soon as a specified target size is reached. For the first batch do this in the given initial order. A batch retires all its senders. Earlier receiver colors need not be retained.
+
+---
+
+<a id="propagation::lem::renew"></a>`lem::renew` << [def::reservoir](#propagation::def::reservoir), [def::batch](#propagation::def::batch)
+
+**Lemma (A supply of small cells).**
+Suppose $h_0\le h=O(1+\log\log N)$, $r\ge h+1$ and there are at least $N/32$ receivers. For $k\in\{1,2\}$ put $r'=k(r-h)-20$ and assume $1\le r'\le(\log N)/8$. With cutoff $N2^{-r'}$ at least $2s^k N$ vertices are eligible, except with probability at most $\exp(-\Omega(N^{2/3}))$. This holds given any history of the earlier sends in which only incidences at retired vertices have been inspected.
 
 **Proof.**
-Each permanent name is used separately in the first step after it becomes available. Old colors are preserved in the new signatures. Thus by step $i$ all individual adjacency bits to $A_0,\ldots,A_i$ have been tested within each surviving cell. These sets cover $V\setminus S_i$. This proves the row assertion. All names and colors are invariant. The completion by [residual](records.md#records::prop::residual) and the general call on failure both give canonical copies.
+At the start of each batch no edge between two unretired points has been inspected in this procedure. We can reveal each old sender's entire row. No pair between the current senders and the current receivers has been examined. By averaging, the conditional bounds in [reservoir](#propagation::def::reservoir) hold given any subset of the other bits or functions of those bits.
 
-Use local ranks among the ordered cells on $S_{i-1}$, with values at most $|S_{i-1}|$. Keep a global array marking inactive vertices and storing the current local index of each active vertex. Scan the incidences of $A_i$, appending a local rank at each neighbor in $S_i$. Reindex just the current lists by [lists](records.md#records::lem::lists). This takes
+Call a row good when it has exactly $k$ ones among the auxiliary bits into $S$ and these are in distinct cells. Even given every other receiver row into $S$, its probability of being good is at least
 
 $$
- O\left(1+|S_{i-1}|+\sum_{x\in A_i}\deg(x)\right)
+ \frac{(sN/2)^k}{k!}\left(\frac{d}{4N}\right)^k(1-4d/N)^{2sN}
+                         \ge (ds)^k/512.
 $$
 
-operations. Allocate the global array once and never clear $n$ positions per step. The batches are disjoint, the last naming takes at most $O(n)$ and $b=O(n)$. Summing gives the stated time.
+Indeed after choosing one position there are at least $sN/2$ choices outside its cell. Each prescribed pattern can be estimated one bit at a time. The last factor is at least $1/2$ for large $N$. For any prescribed word, the probability of a good row giving it is at most $(4d\beta)^k$. The counts changed from their fixed values specify the $k$ affected cells, each with at most $\beta N$ possible positions.
 
-For a comparison, test the ordered cell sizes after selection and after each step, before starting the next. On a mismatch reject by [exact_comparison](model.md#model::lem::exact_comparison). When sizes agree the other input has the same active lengths. Its incidence scans still sum to at most $2m$. Compare the component order histograms before any local completion calls. These checks use the same bounds. $\blacksquare$
+Fix at most $2^{r'}$ representative receivers and expose their words. Each remaining row, even after earlier rows have been exposed, has probability at least
+
+$$
+ (ds)^k/512-(2^{r'}+1)(4d\beta)^k\ge (ds)^k/1024
+$$
+
+to be good and avoid both those words and the empty word. At least $N/40$ rows remain. Revealing them in sequence, their success count dominates a binomial variable of mean at least $4s^kN$. For example use an independent uniform variable at each step, declaring success when it is below the conditional success probability.
+By [tails](model.md#model::lem::tails) the lower tail costs $\exp(-\Omega(Ns^k))$. There are at most $N^{2^{r'}+1}$ possible sets of representatives. Since $2^{r'}\le N^{1/8}$ and $s$ is inverse polylogarithmic or larger, a union bound gives the claim. In particular one may take a representative for every word whose multiplicity exceeds the cutoff.
+$\blacksquare$
 
 ---
 
-<a id="propagation::def::range"></a>`def::range` << [model::def::laws](model.md#model::def::laws), [model::def::scales](model.md#model::def::scales)
+<a id="propagation::def::schedule"></a>`def::schedule` << [def::reservoir](#propagation::def::reservoir), [def::batch](#propagation::def::batch)
 
-**Definition (Range of the second estimate).**
-For a homogeneous sample assume $p\le3/4$ and $np\ge D\ell$. Call $np\ge1000\log n$ the high range, and $D\ell\le np\le1000\log n$ the intermediate range. In either range selection succeeds and $m\ge n^2p/8$ except with negligible probability, by [selection](refinement.md#refinement::thm::selection) and [tails](model.md#model::lem::tails). Indeed $\mathbb E m=p\binom n2$, and $1-p\ge1/4$.
+**Definition (The naming procedure).**
+Start at $(h_0,r_0)$ by taking the shortest prefix of all initial cells reaching $2^{-h_0}N$. Then apply the following rules, always using the new $h$ to specify the target $2^{-h}N$ and the new $r$ to specify the cutoff $2^{-r}N$.
+
+- A stage starting with $h=h_0+i$, $i=0,1,\ldots$, first uses the update $(h,r)\gets(2h,2(r-h)-20)$.
+- Follow this with $(h,r)\gets(h-1,r-h-20)$ until $h=h_0+i+1$.
+- The first time the doubling update reaches $r\ge\lfloor(\log N)/16\rfloor$, use the decreasing updates down to $h=h_0$ instead and end the stages.
+
+Use the resulting batch once more. Name the receivers with unique nonempty words in word order. The procedure declines on insufficient supply, failure of a size requirement, or if the return value has fewer than $\eta N$ names. Here $\eta=(2^{-h_0}d/8)^{128}/(2000\cdot128!)$.
+It can decline immediately when $\lfloor(\log N)/16\rfloor\le r_0$ or if a batch has fewer than $N/32$ receivers, $r<h+1$, or an update has $r'$ outside $[1,\lfloor(\log N)/8\rfloor]$. These constants serve an existence proof.
 
 ---
 
-<a id="propagation::lem::high"></a>`lem::high` << [def::steps](#propagation::def::steps), [def::range](#propagation::def::range), [model::def::scales](model.md#model::def::scales)
+<a id="propagation::prop::names"></a>`prop::names` << [def::schedule](#propagation::def::schedule), [def::reservoir](#propagation::def::reservoir), [def::batch](#propagation::def::batch), [model::def::input](model.md#model::def::input)
 
-**Lemma (Contraction at high degree).**
-In the high range, outside a negligible event, on successful selection we have
-
-$$
-      |S_{i+1}|\le\max(L,|S_i|/2)\qquad(0\le i<b).
-$$
-
-Consequently $|S|\le L$ and $\sum_{i=0}^{b-1}|S_{i-1}|=O(n)$.
+**Proposition (Linear work and a positive fraction of names).**
+The procedure is invariant and costs $O(N+m)$ on every input of order $N$ and size $m$. Under the conditional bounds in [reservoir](#propagation::def::reservoir) its probability of declining is at most $\exp(-\Omega(N^{2/3}))$ for sufficiently large $N$.
 
 **Proof.**
-In a violation put $a=|S_{i+1}|>L$. Then $|S_i|<2a$ and $|S_i|\le\delta n$. Pair within the next nonsingleton cells, obtaining at least $a/3$ disjoint pairs. By [active](#propagation::lem::active) their rows agree outside $S_i$. For fixed sets and pairs these tests use independent pairs of edges. Their probability is at most
+In a doubling update the target is $s^2N$, and in a decreasing update it is $2sN$. Thus [renew](#propagation::lem::renew) provides enough receivers. A last cell no larger than the target gives the required factor of two for the batch size.
+
+For a complete stage put $h_i=40+i$ and let $r_i$ be its starting exponent. The doubling and the following $h_i-1$ updates give
 
 $$
- (1-2p(1-p))^{(1-\delta)na/3}
-        \le \exp(-anp/8)
+ r_{i+1}\ge 2r_i-4h_i^2,\qquad
+ r_i\ge 2^i\left(r_0-\sum_{l\ge0}4(40+l)^2\,2^{-l-1}\right)>9000\cdot2^i .
 $$
 
-since $1-p\ge1/4$. Choosing a set of fewer than $2a$ vertices and listing at most $a/2$ pairs takes at most $n^{5a}$ records for large $n$. Sum over $a>L$ to obtain a negligible bound. These records cover every step. Iterating the inequality gives $|S_i|\le\max(L,n2^{-i})$. Now $2^b\ge n$ and $bL=o(n)$, as required. $\blacksquare$
+Indeed the loss after doubling is at most $2h_i+20+(h_i-1)(2h_i+20)$. Thus only $O(1+\log\log N)$ stages are needed. The exponents never exceed $(\log N)/8$, and the lower bound at the end of a complete stage ensures $r\ge h+1$ also during that stage. In the last stage the return to $40$ costs $O((1+\log\log N)^2)$ in the exponent. Consequently the last batch has size at least $2^{-40}N$, and each of its cells has at most $N^{1-1/32}$ vertices.
 
----
+The total batch size per complete stage is at most $8\cdot2^{-h_i}N$ by a geometric sum. The last return adds at most $8\cdot2^{-40}N$. Fewer than $N/64$ senders are used, so the receiver requirement holds throughout. A union bound over the conditional failures is sufficient.
 
-<a id="propagation::def::exterior"></a>`def::exterior` << [def::range](#propagation::def::range), [kernel::def::core](kernel.md#kernel::def::core)
-
-**Definition (Auxiliary core).**
-In the intermediate range put $k=\lfloor np/4\rfloor$, let $B$ be the $k$-core and put $U=V\setminus B$. These sets occur only in the probability estimates. The algorithm has no access to $p$ or $k$.
-
----
-
-<a id="propagation::lem::cut"></a>`lem::cut` << [def::exterior](#propagation::def::exterior), [model::def::scales](model.md#model::def::scales)
-
-**Lemma (Small cut).**
-For a fixed set of $u$ vertices with $1\le u\le\lceil n/b^4\rceil$, the probability that fewer than $ku$ edges leave it is at most $e^{-unp/8}$ for large $n$.
-
-**Proof.**
-Its cut size $Y$ is binomial with mean $\mu=up(n-u)\ge 0.9unp$. Using $\mathbb E[2^{-Y}]\le e^{-\mu/2}$ as in [tails](model.md#model::lem::tails),
+For the last send let $k=128$ and $s=2^{-40}$. The same counting gives conditional probability at least $1000\eta$ of a good row, since even excluding $127$ cells leaves at least $sN/2$ positions. The probability of a good row giving any specified word is at most
 
 $$
- \Pr(Y<ku)\le \exp((\ln 2)unp/4-\mu/2)\le e^{-unp/8}.
+                    (4dN^{-1/32})^{128}=O(N^{-4}).
 $$
 
-The estimate does not condition on the auxiliary core. $\blacksquare$
+Thus at least $5\eta N$ good rows have nonempty words except with probability $\exp(-\Omega(N))$, by the same binomial comparison. If fewer than $\eta N$ words are unique, at least $4\eta N$ good rows collide.
+Within each repeated word one may pair at least a third of its good rows with other rows disjointly, using an arbitrary partner if there is just one good row. This gives $a=\lceil\eta N\rceil$ disjoint ordered pairs with the first row good. Given all second rows, expose first rows successively.
+Agreement in the fixed pairs costs at most $(O(N^{-4}))^a$, paying for the $N^{2a}$ choices. The exposed history never includes a pair between two unused vertices.
 
----
-
-<a id="propagation::lem::outside"></a>`lem::outside` << [def::exterior](#propagation::def::exterior), [model::def::scales](model.md#model::def::scales)
-
-**Lemma (Small exterior and bounded maximum degree).**
-In the intermediate range, except with negligible probability, $|U|\le n/b^4$ and $\Delta(G)\le L$, where $\Delta(G)$ is the maximum degree of the original graph.
-
-**Proof.**
-If the peeling removes at least $u=\lceil n/b^4\rceil$ points, take the first $u$. Fewer than $ku$ edges leave this set because each was present when its endpoint was removed. By [cut](#propagation::lem::cut) the probability is at most $\binom nu e^{-unp/8}\le\exp(u(1+4\ln b-np/8))$. This is negligible since $np\ge D\ell$. The maximum degree bound follows from $n(1000e\log n/L)^L$ by [tails](model.md#model::lem::tails). $\blacksquare$
-
----
-
-<a id="propagation::lem::internal"></a>`lem::internal` << [def::exterior](#propagation::def::exterior), [model::def::scales](model.md#model::def::scales)
-
-**Lemma (No dense small set).**
-In the intermediate range, except with negligible probability, for each integer $L<a\le\delta n$ every set of at most $3a$ vertices spans fewer than $ka/24$ edges.
-
-**Proof.**
-Enlarge the set to $3a$ vertices. Its expected internal edge count is at most $9a^2p/2$. The upper tail in [tails](model.md#model::lem::tails) and a union bound give, for a fixed $a$,
-
-$$
- \binom n{3a}\left(\frac{108 e a p}{k}\right)^{ka/24}
-       \le \exp\big(-\Omega(ka\log(n/a))\big).
-$$
-
-Indeed $np/k\le5$ for large $n$ and $540e\,a/n\le(a/n)^{1/2}$ for $a/n\le10^{-10}$. The logarithm of the binomial factor is $O(a\log(n/a))$ and $k\to\infty$. Summation for $a>L$ proves the claim. $\blacksquare$
-
----
-
-<a id="propagation::lem::half"></a>`lem::half` << [def::steps](#propagation::def::steps), [def::exterior](#propagation::def::exterior), [model::def::scales](model.md#model::def::scales)
-
-**Lemma (Contraction in the auxiliary core).**
-In the intermediate range, outside a negligible event, on successful selection we have
-
-$$
-     |B\cap S_{i+1}|\le\max(L,|B\cap S_i|/2)
-             \qquad(0\le i<b).
-$$
-
-Consequently $|S\setminus U|\le L$ and $\sum_{i=0}^{b-1}|S_{i-1}|=O(n)$ outside a negligible event.
-
-**Proof.**
-
-1. **Disjoint pairs.** In a violation put $I=B\cap S_i$ and $a=|B\cap S_{i+1}|$. Then $L<a\le\delta n$ and $|I|<2a$. Within each new nonsingleton cell first pair its points in $B$ with each other. When the cell has just one such point pair it with another point there. For larger odd counts drop the last one. This yields between $a/3$ and $a$ disjoint ordered pairs $(x_j,y_j)$ with $x_j\in B\cap S_{i+1}$. Put $P=I\cup\bigcup_j\{x_j,y_j\}$. Then $|P|\le3a$.
-
-2. **Many common neighbors.** By [internal](#propagation::lem::internal), except on a negligible event, the number of incidences from the $x_j$ to $B\setminus P$ is at least
-
-   $$
-        ka/3-2|E(G[P])|\ge ka/4
-   $$
-
-   since $B$ has minimum internal degree $k$. Every vertex in $B\setminus P$ lies outside $S_i$. By [active](#propagation::lem::active) each of these neighbors is shared with the corresponding $y_j$.
-
-3. **A test free of the core.** For a fixed record of $I$ and the pairs count every pair and column $z\notin P$ for which both edges $x_jz,y_jz$ occur. This only enlarges the previous count. The indicators are independent because the pairs are disjoint and all columns are outside the endpoints. The total mean is at most $anp^2$. Hence by [tails](model.md#model::lem::tails) the probability of reaching $ka/4$ is at most
-
-   $$
-        \left(\frac{4e n p^2}{k}\right)^{ka/4}\le n^{-ka/8}.
-   $$
-
-   Indeed $np\le1000\log n$ and $np/k\le5$. There are at most $n^{6a}$ records, including the choices of sizes. Summing over $a>L$ gives a negligible bound since $k\to\infty$. This avoids conditioning on the output of any peeling or refinement.
-
-Iterate the contraction and use [outside](#propagation::lem::outside). We get $|S\setminus U|\le L$ and the sum is $O(n+b(|U|+L))=O(n)$. $\blacksquare$
+All choices use ordered cells and integer tests. Floors of logarithms can be computed from bit lengths, and products can be capped at the comparisons required. The fixed threshold involving $\eta$ uses only a constant number of words. For each send, number the sender cells locally. Only receivers of nonempty words need entries in the temporary array.
+Provide local row indices by a single array of size $N$ with batch stamps. By [lists](records.md#records::lem::lists) the work is $O(1+|S|+\sum_{x\in S}\deg(x))$ including the scan for the next batch. Empty words are never selected. Disjointness pays for all scans, including on a declined attempt. $\blacksquare$
